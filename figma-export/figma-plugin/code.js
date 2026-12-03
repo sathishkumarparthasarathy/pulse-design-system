@@ -1615,22 +1615,22 @@ function pvAvatarInitials(initials) {
 
 function pvCheckbox(state) {
   // state: true | false | "indeterminate"
+  const on = state === true || state === "indeterminate";
   const box = autoFrame("checkbox", "HORIZONTAL", {
     gap: 0, radius: 4,
-    fill: state ? COLORS.brand[500] : COLORS.white,
-    fillVar: state ? "color/brand/500" : "color/base/white",
-    stroke: state ? COLORS.brand[500] : COLORS.gray[300],
-    strokeVar: state ? "color/brand/500" : "color/gray/300",
+    fill: on ? COLORS.brand[500] : COLORS.white,
+    fillVar: on ? "color/brand/500" : "color/base/white",
+    stroke: on ? COLORS.brand[500] : COLORS.gray[300],
+    strokeVar: on ? "color/brand/500" : "color/gray/300",
   });
   box.resize(16, 16);
   box.primaryAxisAlignItems = "CENTER";
   box.counterAxisAlignItems = "CENTER";
   if (state === true) {
-    const tick = figma.createFrame();
+    // Checkmark rendered as a Unicode ✓ in white — avoids SVG vector-path
+    // parsing issues and renders consistently across Figma zoom levels.
+    const tick = text("✓", { size: 11, weight: "Bold", color: COLORS.white, colorVar: "color/base/white" });
     tick.name = "tick";
-    tick.resize(8, 2);
-    tick.fills = solid(COLORS.white, 1, "color/base/white");
-    tick.cornerRadius = 1;
     box.appendChild(tick);
   } else if (state === "indeterminate") {
     const bar = figma.createFrame();
