@@ -65,10 +65,11 @@ import { colors } from "@/tokens";
 
 type PageId =
   | "overview"
-  | "colors" | "shadows-blurs" | "spacing-grids" | "typography" | "icons"
+  | "colors" | "gradients" | "shadows-blurs" | "spacing-grids" | "typography" | "icons"
   | "buttons" | "button-group" | "social-buttons" | "close-button"
   | "badges" | "badge-groups" | "status-pills" | "forms" | "cards"
-  | "avatars" | "tooltips" | "toasts";
+  | "avatars" | "tooltips" | "toasts"
+  | "dialogs" | "popovers" | "dropdowns";
 
 type IconCmp = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 type NavItem =
