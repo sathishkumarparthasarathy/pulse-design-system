@@ -1719,6 +1719,10 @@ const ICON_SVGS = {
   "share":      '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
   "download":   '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
   "trash":      '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  "check":        '<polyline points="20 6 9 17 4 12"/>',
+  "check-square": '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  "clock":        '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  "layers":       '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
 };
 
 function pvRealIcon(name, size, hex) {
@@ -2054,6 +2058,32 @@ const DROPDOWN_PATTERNS = [
     { label: "Publish as draft", desc: "Save without making it visible" },
     { label: "Publish now",      desc: "Make visible immediately" },
   ]},
+  { id: "workspace-actions", items: [
+    { label: "New flow" },
+    { label: "Import JSON…" },
+    { label: "Export workspace" },
+    { separator: true },
+    { label: "Workspace settings" },
+  ]},
+  { id: "sort", items: [
+    { sectionLabel: "SORT BY" },
+    { label: "Newest",   selected: true  },
+    { label: "Oldest",   selected: false },
+    { label: "Name A→Z", selected: false },
+    { label: "Name Z→A", selected: false },
+  ]},
+  { id: "row-actions", items: [
+    { label: "Rename" },
+    { label: "Duplicate" },
+    { label: "Move to…", submenu: true },
+    { separator: true },
+    { label: "Delete", tone: "destructive" },
+  ]},
+  { id: "rich-descriptions", items: [
+    { label: "Publish now",      icon: "check-square", desc: "Make visible immediately"    },
+    { label: "Schedule publish", icon: "clock",        desc: "Publish at a specific date & time" },
+    { label: "Save as draft",    icon: "layers",       desc: "Keep private until you're ready" },
+  ]},
 ];
 
 function buildDropdownItem(spec) {
@@ -2067,6 +2097,18 @@ function buildDropdownItem(spec) {
     return sep;
   }
 
+  // Section label — mirrors Dropdown.tsx SectionLabel: px-2.5 pt-2 pb-1 +
+  // text-xs font-semibold uppercase tracking-wider text-gray-500
+  if (spec.sectionLabel) {
+    const lbl = text(spec.sectionLabel, {
+      size: 11, weight: "Semi Bold", color: COLORS.gray[500], colorVar: "color/gray/500",
+      letterSpacing: 8,
+    });
+    lbl.name = "section-label";
+    lbl.textAutoResize = "HEIGHT";
+    return lbl;
+  }
+
   // Row's own FILL is applied by caller via fillH() after it's appended to
   // the surface — setting it here (with no parent yet) throws.
   const row = autoFrame("item", "HORIZONTAL", {
@@ -2078,7 +2120,11 @@ function buildDropdownItem(spec) {
   const labelColor    = isDestructive ? COLORS.error[700] : COLORS.gray[700];
   const labelColorVar = isDestructive ? "color/error/700"  : "color/gray/700";
 
-  if (spec.icon) {
+  // Leading slot: orange check mark for single-select "selected" items,
+  // the mapped icon for icon rows, or nothing.
+  if (spec.selected) {
+    row.appendChild(pvRealIcon("check", 16, "#FF7918"));
+  } else if (spec.icon) {
     const hex = isDestructive ? "#d92d20" : "#697586";
     row.appendChild(pvRealIcon(spec.icon, 16, hex));
   }
@@ -2106,6 +2152,13 @@ function buildDropdownItem(spec) {
     const addon = text(spec.addon, { size: 12, weight: "Medium", color: COLORS.gray[500], colorVar: "color/gray/500" });
     addon.name = "addon";
     row.appendChild(addon);
+  }
+
+  // Trailing sub-menu chevron (e.g. "Move to…" opens a child menu)
+  if (spec.submenu) {
+    const chev = pvRealIcon("chevron-right", 14, "#98a2b3");
+    chev.name = "submenu-chevron";
+    row.appendChild(chev);
   }
 
   return row;
