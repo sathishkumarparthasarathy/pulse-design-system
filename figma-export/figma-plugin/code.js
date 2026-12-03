@@ -1593,81 +1593,404 @@ async function buildDialogSet(parent) {
    - Arrow off/on
    - White surface, gray-200 border, shadow-lg, rounded 8
    --------------------------------------------------------------- */
-const POPOVER_SIZES = [
-  { id: "sm", width: 224, px: 12, py: 12 },
-  { id: "md", width: 288, px: 16, py: 16 },
-  { id: "lg", width: 320, px: 16, py: 16 },
-];
-const POPOVER_ARROWS = [
-  { id: "off" },
-  { id: "on"  },
-];
-
 const POPOVER_SHADOW = [
   { type: "DROP_SHADOW", color: { r: 16/255, g: 24/255, b: 40/255, a: 0.08 }, offset: { x: 0, y: 12 }, radius: 16, spread: -4, visible: true, blendMode: "NORMAL" },
   { type: "DROP_SHADOW", color: { r: 16/255, g: 24/255, b: 40/255, a: 0.03 }, offset: { x: 0, y: 4  }, radius:  6, spread: -2, visible: true, blendMode: "NORMAL" },
 ];
 
-function buildPopoverSurface(size) {
+/* ─── Shared Popover primitives ─── */
+
+function pvAvatarInitials(initials) {
+  const av = autoFrame("avatar", "HORIZONTAL", {
+    gap: 0, radius: 999, fill: COLORS.gray[100], fillVar: "color/gray/100",
+    px: 0, py: 0,
+  });
+  av.resize(32, 32);
+  av.primaryAxisAlignItems = "CENTER";
+  av.counterAxisAlignItems = "CENTER";
+  const t = text(initials, { size: 11, weight: "Semi Bold", color: COLORS.gray[700], colorVar: "color/gray/700" });
+  av.appendChild(t);
+  return av;
+}
+
+function pvCheckbox(state) {
+  // state: true | false | "indeterminate"
+  const box = autoFrame("checkbox", "HORIZONTAL", {
+    gap: 0, radius: 4,
+    fill: state ? COLORS.brand[500] : COLORS.white,
+    fillVar: state ? "color/brand/500" : "color/base/white",
+    stroke: state ? COLORS.brand[500] : COLORS.gray[300],
+    strokeVar: state ? "color/brand/500" : "color/gray/300",
+  });
+  box.resize(16, 16);
+  box.primaryAxisAlignItems = "CENTER";
+  box.counterAxisAlignItems = "CENTER";
+  if (state === true) {
+    const tick = figma.createFrame();
+    tick.name = "tick";
+    tick.resize(8, 2);
+    tick.fills = solid(COLORS.white, 1, "color/base/white");
+    tick.cornerRadius = 1;
+    box.appendChild(tick);
+  } else if (state === "indeterminate") {
+    const bar = figma.createFrame();
+    bar.name = "indeterminate";
+    bar.resize(8, 2);
+    bar.fills = solid(COLORS.white, 1, "color/base/white");
+    bar.cornerRadius = 1;
+    box.appendChild(bar);
+  }
+  return box;
+}
+
+function pvToggle(on) {
+  const track = autoFrame("toggle", "HORIZONTAL", {
+    gap: 0, radius: 999,
+    fill: on ? COLORS.brand[500] : COLORS.gray[300],
+    fillVar: on ? "color/brand/500" : "color/gray/300",
+  });
+  track.resize(32, 18);
+  track.counterAxisAlignItems = "CENTER";
+  track.paddingLeft = track.paddingRight = 2;
+  track.primaryAxisAlignItems = on ? "MAX" : "MIN";
+  const knob = figma.createFrame();
+  knob.name = "knob";
+  knob.resize(14, 14);
+  knob.cornerRadius = 999;
+  knob.fills = solid(COLORS.white, 1, "color/base/white");
+  track.appendChild(knob);
+  return track;
+}
+
+function pvRadio(selected) {
+  const ring = autoFrame("radio", "HORIZONTAL", {
+    gap: 0, radius: 999,
+    fill: COLORS.white, fillVar: "color/base/white",
+    stroke: selected ? COLORS.brand[500] : COLORS.gray[300],
+    strokeVar: selected ? "color/brand/500" : "color/gray/300",
+  });
+  ring.resize(16, 16);
+  ring.primaryAxisAlignItems = "CENTER";
+  ring.counterAxisAlignItems = "CENTER";
+  if (selected) {
+    const dot = figma.createFrame();
+    dot.name = "dot";
+    dot.resize(8, 8);
+    dot.cornerRadius = 999;
+    dot.fills = solid(COLORS.brand[500], 1, "color/brand/500");
+    ring.appendChild(dot);
+  }
+  return ring;
+}
+
+function pvSeparator() {
+  const sep = figma.createFrame();
+  sep.name = "separator";
+  sep.layoutAlign = "STRETCH";
+  sep.resize(1, 1);
+  sep.fills = solid(COLORS.gray[200], 1, "color/gray/200");
+  return sep;
+}
+
+function pvSectionLabel(label) {
+  const t = text(label, { size: 11, weight: "Semi Bold", color: COLORS.gray[500], colorVar: "color/gray/500" });
+  t.name = "section-label";
+  t.layoutAlign = "STRETCH";
+  t.textAutoResize = "HEIGHT";
+  return t;
+}
+
+function pvIconPlaceholder(iconColor, iconColorVar) {
+  const ic = figma.createFrame();
+  ic.name = "icon";
+  ic.resize(16, 16);
+  ic.cornerRadius = 3;
+  ic.fills = solid(iconColor, 0.2, iconColorVar);
+  ic.strokes = solid(iconColor, 1, iconColorVar);
+  ic.strokeWeight = 1;
+  return ic;
+}
+
+/* ─── Popover row builders (one per `kind`) ─── */
+
+function pvRowIcon(label) {
+  const row = autoFrame("row-icon", "HORIZONTAL", { gap: 10, px: 10, py: 8, radius: 6, fill: null });
+  row.layoutAlign = "STRETCH";
+  row.primaryAxisSizingMode = "AUTO";
+  row.counterAxisSizingMode = "AUTO";
+  row.counterAxisAlignItems = "CENTER";
+  row.appendChild(pvIconPlaceholder(COLORS.gray[500], "color/gray/500"));
+  const lbl = text(label, { size: 14, weight: "Medium", color: COLORS.gray[700], colorVar: "color/gray/700" });
+  lbl.name = "label";
+  lbl.layoutGrow = 1;
+  lbl.textAutoResize = "HEIGHT";
+  row.appendChild(lbl);
+  return row;
+}
+
+function pvRowCheckbox(spec) {
+  const row = autoFrame("row-check", "HORIZONTAL", { gap: 10, px: 10, py: 8, radius: 6, fill: null });
+  row.layoutAlign = "STRETCH";
+  row.primaryAxisSizingMode = "AUTO";
+  row.counterAxisSizingMode = "AUTO";
+  row.counterAxisAlignItems = "CENTER";
+  const state = spec.indeterminate ? "indeterminate" : !!spec.checked;
+  row.appendChild(pvCheckbox(state));
+  const lbl = text(spec.label, { size: 14, weight: "Medium", color: COLORS.gray[700], colorVar: "color/gray/700" });
+  lbl.name = "label";
+  lbl.layoutGrow = 1;
+  lbl.textAutoResize = "HEIGHT";
+  row.appendChild(lbl);
+  if (spec.hasChevron) {
+    const chev = pvIconPlaceholder(COLORS.gray[400], "color/gray/400");
+    chev.name = "chevron";
+    chev.resize(14, 14);
+    row.appendChild(chev);
+  }
+  return row;
+}
+
+function pvRowToggle(spec) {
+  const row = autoFrame("row-toggle", "HORIZONTAL", { gap: 10, px: 10, py: 8, radius: 6, fill: null });
+  row.layoutAlign = "STRETCH";
+  row.primaryAxisSizingMode = "AUTO";
+  row.counterAxisSizingMode = "AUTO";
+  row.counterAxisAlignItems = "CENTER";
+  const col = autoFrame("label-col", "VERTICAL", { gap: 2, fill: null });
+  col.layoutGrow = 1;
+  col.primaryAxisSizingMode = "AUTO";
+  col.counterAxisSizingMode = "FIXED";
+  col.counterAxisAlignItems = "MIN";
+  const lbl = text(spec.label, { size: 14, weight: "Medium", color: COLORS.gray[700], colorVar: "color/gray/700" });
+  lbl.name = "label";
+  lbl.layoutAlign = "STRETCH";
+  lbl.textAutoResize = "HEIGHT";
+  col.appendChild(lbl);
+  if (spec.desc) {
+    const d = text(spec.desc, { size: 12, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
+    d.name = "description";
+    d.layoutAlign = "STRETCH";
+    d.textAutoResize = "HEIGHT";
+    col.appendChild(d);
+  }
+  row.appendChild(col);
+  row.appendChild(pvToggle(spec.on));
+  return row;
+}
+
+function pvRowContact(spec) {
+  const row = autoFrame("row-contact", "HORIZONTAL", { gap: 12, px: 10, py: 8, radius: 8, fill: null });
+  row.layoutAlign = "STRETCH";
+  row.primaryAxisSizingMode = "AUTO";
+  row.counterAxisSizingMode = "AUTO";
+  row.counterAxisAlignItems = "CENTER";
+  row.appendChild(pvAvatarInitials(spec.initials));
+  const col = autoFrame("label-col", "VERTICAL", { gap: 0, fill: null });
+  col.layoutGrow = 1;
+  col.primaryAxisSizingMode = "AUTO";
+  col.counterAxisSizingMode = "FIXED";
+  col.counterAxisAlignItems = "MIN";
+  const name = text(spec.name, { size: 14, weight: "Semi Bold", color: COLORS.gray[900], colorVar: "color/gray/900" });
+  name.name = "name";
+  name.layoutAlign = "STRETCH";
+  name.textAutoResize = "HEIGHT";
+  col.appendChild(name);
+  const email = text(spec.email, { size: 13, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
+  email.name = "email";
+  email.layoutAlign = "STRETCH";
+  email.textAutoResize = "HEIGHT";
+  col.appendChild(email);
+  row.appendChild(col);
+  return row;
+}
+
+function pvRowAccount(spec) {
+  // Account-switcher row: smaller avatar + name/email + radio
+  const row = autoFrame("row-account", "HORIZONTAL", { gap: 10, px: 10, py: 8, radius: 6, fill: null });
+  row.layoutAlign = "STRETCH";
+  row.primaryAxisSizingMode = "AUTO";
+  row.counterAxisSizingMode = "AUTO";
+  row.counterAxisAlignItems = "CENTER";
+  const av = pvAvatarInitials(spec.initials);
+  av.resize(28, 28);
+  row.appendChild(av);
+  const col = autoFrame("label-col", "VERTICAL", { gap: 0, fill: null });
+  col.layoutGrow = 1;
+  col.primaryAxisSizingMode = "AUTO";
+  col.counterAxisSizingMode = "FIXED";
+  col.counterAxisAlignItems = "MIN";
+  const name = text(spec.name, { size: 14, weight: "Medium", color: COLORS.gray[900], colorVar: "color/gray/900" });
+  name.name = "name";
+  name.layoutAlign = "STRETCH";
+  name.textAutoResize = "HEIGHT";
+  col.appendChild(name);
+  const email = text(spec.email, { size: 11, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
+  email.name = "email";
+  email.layoutAlign = "STRETCH";
+  email.textAutoResize = "HEIGHT";
+  col.appendChild(email);
+  row.appendChild(col);
+  row.appendChild(pvRadio(spec.selected));
+  return row;
+}
+
+function pvAccountHeader(spec) {
+  const header = autoFrame("account-header", "HORIZONTAL", {
+    gap: 12, px: 10, py: 8, radius: 0, fill: null,
+  });
+  header.layoutAlign = "STRETCH";
+  header.primaryAxisSizingMode = "AUTO";
+  header.counterAxisSizingMode = "AUTO";
+  header.counterAxisAlignItems = "CENTER";
+  const av = pvAvatarInitials(spec.initials);
+  av.resize(40, 40);
+  header.appendChild(av);
+  const col = autoFrame("meta", "VERTICAL", { gap: 1, fill: null });
+  col.layoutGrow = 1;
+  col.primaryAxisSizingMode = "AUTO";
+  col.counterAxisSizingMode = "FIXED";
+  col.counterAxisAlignItems = "MIN";
+  const title = text(spec.name, { size: 14, weight: "Semi Bold", color: COLORS.gray[900], colorVar: "color/gray/900" });
+  title.name = "title";
+  title.layoutAlign = "STRETCH";
+  title.textAutoResize = "HEIGHT";
+  col.appendChild(title);
+  const sub = text(spec.sub, { size: 12, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
+  sub.name = "sub";
+  sub.layoutAlign = "STRETCH";
+  sub.textAutoResize = "HEIGHT";
+  col.appendChild(sub);
+  header.appendChild(col);
+  return header;
+}
+
+function pvSearchField(placeholder) {
+  const field = autoFrame("search", "HORIZONTAL", {
+    gap: 8, px: 10, py: 8, radius: 6,
+    fill: COLORS.gray[50], fillVar: "color/gray/50",
+    stroke: COLORS.gray[200], strokeVar: "color/gray/200",
+  });
+  field.layoutAlign = "STRETCH";
+  field.primaryAxisSizingMode = "AUTO";
+  field.counterAxisSizingMode = "AUTO";
+  field.counterAxisAlignItems = "CENTER";
+  field.appendChild(pvIconPlaceholder(COLORS.gray[400], "color/gray/400"));
+  const ph = text(placeholder, { size: 13, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
+  ph.name = "placeholder";
+  ph.layoutGrow = 1;
+  ph.textAutoResize = "HEIGHT";
+  field.appendChild(ph);
+  return field;
+}
+
+function pvFooterButton(label) {
+  const btn = autoFrame("footer-button", "HORIZONTAL", {
+    gap: 8, px: 12, py: 8, radius: 8,
+    fill: COLORS.white, fillVar: "color/base/white",
+    stroke: COLORS.gray[300], strokeVar: "color/gray/300",
+    shadow: SHADOW_XS,
+  });
+  btn.layoutAlign = "STRETCH";
+  btn.primaryAxisSizingMode = "AUTO";
+  btn.counterAxisSizingMode = "AUTO";
+  btn.primaryAxisAlignItems = "CENTER";
+  btn.counterAxisAlignItems = "CENTER";
+  btn.appendChild(pvIconPlaceholder(COLORS.gray[500], "color/gray/500"));
+  const t = text(label, { size: 13, weight: "Semi Bold", color: COLORS.gray[700], colorVar: "color/gray/700" });
+  t.name = "label";
+  t.textAutoResize = "HEIGHT";
+  btn.appendChild(t);
+  return btn;
+}
+
+/* ─── Popover patterns (one per Storybook showcase) ─── */
+
+const POPOVER_PATTERNS = [
+  { id: "combobox", width: 288, items: [
+    { kind: "search",  placeholder: "Search by name or email" },
+    { kind: "contact", initials: "PN", name: "Priya Nair",    email: "priya@scienaptic.ai" },
+    { kind: "contact", initials: "AS", name: "Arjun Shah",    email: "arjun@scienaptic.ai" },
+    { kind: "contact", initials: "MI", name: "Meera Iyer",    email: "meera@scienaptic.ai" },
+    { kind: "contact", initials: "VM", name: "Vikram Menon",  email: "vikram@scienaptic.ai" },
+  ]},
+  { id: "multi-select", width: 288, items: [
+    { kind: "section-label", text: "Status" },
+    { kind: "check", label: "Active",         checked: true  },
+    { kind: "check", label: "Pending review", checked: true  },
+    { kind: "check", label: "Archived",       checked: false },
+    { kind: "check", label: "Rejected",       checked: false },
+  ]},
+  { id: "toggles", width: 288, items: [
+    { kind: "toggle", label: "Auto-save",          desc: "Save every 30 seconds", on: true  },
+    { kind: "toggle", label: "Keyboard shortcuts", desc: "Show hints in menus",   on: true  },
+    { kind: "toggle", label: "Beta features",      desc: "Opt in to experiments", on: false },
+  ]},
+  { id: "account", width: 288, items: [
+    { kind: "account-header", initials: "SK", name: "PRO account", sub: "Renews 10 August 2028" },
+    { kind: "icon-row", label: "View profile" },
+    { kind: "icon-row", label: "Settings" },
+    { kind: "toggle",   label: "Dark mode", on: false },
+    { kind: "separator" },
+    { kind: "section-label", text: "Switch account" },
+    { kind: "account-row", initials: "SK", name: "Sathish Kumar", email: "sathish@scienaptic.ai", selected: true  },
+    { kind: "account-row", initials: "PN", name: "Priya Nair",    email: "priya@scienaptic.ai",   selected: false },
+    { kind: "icon-row", label: "Add account" },
+    { kind: "separator" },
+    { kind: "footer-button", label: "Sign out" },
+  ]},
+  { id: "workspace", width: 288, items: [
+    { kind: "section-label", text: "Teams" },
+    { kind: "check", label: "Scienaptic Research", indeterminate: true, hasChevron: true },
+    { kind: "check", label: "Shared team",         checked: true  },
+    { kind: "check", label: "Personal workspace",  checked: false },
+    { kind: "separator" },
+    { kind: "icon-row", label: "Create team" },
+  ]},
+];
+
+function buildPopoverPatternSurface(pattern) {
   const pop = autoFrame("Popover", "VERTICAL", {
-    gap: 8, radius: 8,
-    px: size.px, py: size.py,
+    gap: 2, radius: 8,
+    px: 6, py: 6,
     fill: COLORS.white, fillVar: "color/base/white",
     stroke: COLORS.gray[200], strokeVar: "color/gray/200",
     shadow: POPOVER_SHADOW,
   });
   pop.primaryAxisSizingMode = "AUTO";
   pop.counterAxisSizingMode = "FIXED";
-  pop.resize(size.width, pop.height);
+  pop.resize(pattern.width, pop.height);
 
-  const title = text("Model confidence · 87%", {
-    size: 14, weight: "Semi Bold", color: COLORS.gray[900], colorVar: "color/gray/900"
-  });
-  title.name = "title";
-  title.layoutAlign = "STRETCH";
-  pop.appendChild(title);
-
-  const desc = text(
-    "Computed from 142 features. Highest contributor is 12-month payment history.",
-    { size: 12, weight: "Regular", color: COLORS.gray[600], colorVar: "color/gray/600" }
-  );
-  desc.name = "description";
-  desc.layoutAlign = "STRETCH";
-  desc.textAutoResize = "HEIGHT";
-  pop.appendChild(desc);
-
+  for (const item of pattern.items) {
+    switch (item.kind) {
+      case "section-label": pop.appendChild(pvSectionLabel(item.text)); break;
+      case "separator":     pop.appendChild(pvSeparator()); break;
+      case "search":        pop.appendChild(pvSearchField(item.placeholder)); break;
+      case "contact":       pop.appendChild(pvRowContact(item)); break;
+      case "check":         pop.appendChild(pvRowCheckbox(item)); break;
+      case "toggle":        pop.appendChild(pvRowToggle(item)); break;
+      case "icon-row":      pop.appendChild(pvRowIcon(item.label)); break;
+      case "account-header":pop.appendChild(pvAccountHeader(item)); break;
+      case "account-row":   pop.appendChild(pvRowAccount(item)); break;
+      case "footer-button": pop.appendChild(pvFooterButton(item.label)); break;
+    }
+  }
   return pop;
-}
-
-function buildPopoverArrow() {
-  const vec = figma.createVector();
-  vec.name = "arrow";
-  vec.resize(11, 5);
-  vec.vectorPaths = [{ windingRule: "NONZERO", data: "M 0 0 L 5.5 5 L 11 0 Z" }];
-  vec.fills = solid(COLORS.white, 1, "color/base/white");
-  vec.strokes = solid(COLORS.gray[200], 1, "color/gray/200");
-  vec.strokeWeight = 1;
-  vec.strokeAlign = "INSIDE";
-  return vec;
 }
 
 async function buildPopoverSet(parent) {
   const variants = [];
-  for (const size of POPOVER_SIZES) {
-    for (const arrow of POPOVER_ARROWS) {
-      const cmp = figma.createComponent();
-      cmp.name = `Size=${size.id}, Arrow=${arrow.id}`;
-      cmp.layoutMode = "VERTICAL";
-      cmp.primaryAxisAlignItems = "CENTER";
-      cmp.counterAxisAlignItems = "CENTER";
-      cmp.primaryAxisSizingMode = "AUTO";
-      cmp.counterAxisSizingMode = "AUTO";
-      cmp.itemSpacing = 0;
-      cmp.fills = [];
-      cmp.appendChild(buildPopoverSurface(size));
-      if (arrow.id === "on") cmp.appendChild(buildPopoverArrow());
-      variants.push(cmp);
-    }
+  for (const pattern of POPOVER_PATTERNS) {
+    const cmp = figma.createComponent();
+    cmp.name = `Pattern=${pattern.id}`;
+    cmp.layoutMode = "VERTICAL";
+    cmp.primaryAxisAlignItems = "CENTER";
+    cmp.counterAxisAlignItems = "CENTER";
+    cmp.primaryAxisSizingMode = "AUTO";
+    cmp.counterAxisSizingMode = "AUTO";
+    cmp.itemSpacing = 0;
+    cmp.fills = [];
+    cmp.appendChild(buildPopoverPatternSurface(pattern));
+    variants.push(cmp);
   }
   const set = figma.combineAsVariants(variants, parent);
   set.name = "Popover";
