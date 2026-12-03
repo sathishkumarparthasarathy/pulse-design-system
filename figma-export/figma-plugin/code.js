@@ -2067,49 +2067,41 @@ function buildDropdownItem(spec) {
     return sep;
   }
 
+  // Row's own FILL is applied by caller via fillH() after it's appended to
+  // the surface — setting it here (with no parent yet) throws.
   const row = autoFrame("item", "HORIZONTAL", {
     gap: 10, px: 10, py: 8, radius: 6, fill: null,
   });
-  row.layoutSizingHorizontal = "FILL";
-  row.layoutSizingVertical = "HUG";
   row.counterAxisAlignItems = "CENTER";
 
   const isDestructive = spec.tone === "destructive";
   const labelColor    = isDestructive ? COLORS.error[700] : COLORS.gray[700];
   const labelColorVar = isDestructive ? "color/error/700"  : "color/gray/700";
 
-  // Leading icon — real Lucide glyph, destructive rows get the error-600 tint
   if (spec.icon) {
     const hex = isDestructive ? "#d92d20" : "#697586";
     row.appendChild(pvRealIcon(spec.icon, 16, hex));
   }
 
-  // Label + optional description (column when description exists)
   if (spec.desc) {
     const col = autoFrame("label-col", "VERTICAL", { gap: 2, fill: null });
-    col.layoutSizingHorizontal = "FILL";
-  col.layoutSizingVertical = "HUG";
     col.counterAxisAlignItems = "MIN";
+    fillH(row, col);
     const label = text(spec.label, { size: 14, weight: "Semi Bold", color: labelColor, colorVar: labelColorVar });
     label.name = "label";
-    label.layoutSizingHorizontal = "FILL";
-  label.textAutoResize = "HEIGHT";
-    col.appendChild(label);
+    label.textAutoResize = "HEIGHT";
+    fillH(col, label);
     const desc = text(spec.desc, { size: 12, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
     desc.name = "description";
-    desc.layoutSizingHorizontal = "FILL";
-  desc.textAutoResize = "HEIGHT";
-    col.appendChild(desc);
-    row.appendChild(col);
+    desc.textAutoResize = "HEIGHT";
+    fillH(col, desc);
   } else {
     const label = text(spec.label, { size: 14, weight: "Semi Bold", color: labelColor, colorVar: labelColorVar });
     label.name = "label";
-    label.layoutSizingHorizontal = "FILL";
-  label.textAutoResize = "HEIGHT";
-    row.appendChild(label);
+    label.textAutoResize = "HEIGHT";
+    fillH(row, label);
   }
 
-  // Trailing addon (shortcut)
   if (spec.addon) {
     const addon = text(spec.addon, { size: 12, weight: "Medium", color: COLORS.gray[500], colorVar: "color/gray/500" });
     addon.name = "addon";
@@ -2120,6 +2112,7 @@ function buildDropdownItem(spec) {
 }
 
 function buildDropdownSurface(pattern) {
+  // Mirrors Dropdown.tsx contentVariants: p-1.5 rounded-lg + md min-w-[272px]
   const menu = autoFrame("Dropdown", "VERTICAL", {
     gap: 2, radius: 8,
     px: 6, py: 6,
@@ -2129,10 +2122,12 @@ function buildDropdownSurface(pattern) {
   });
   menu.primaryAxisSizingMode = "AUTO";
   menu.counterAxisSizingMode = "FIXED";
+  menu.primaryAxisAlignItems = "MIN";
+  menu.counterAxisAlignItems = "MIN";
   menu.resize(272, menu.height);
 
   for (const spec of pattern.items) {
-    menu.appendChild(buildDropdownItem(spec));
+    fillH(menu, buildDropdownItem(spec));
   }
   return menu;
 }
