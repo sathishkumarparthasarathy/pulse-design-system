@@ -2124,36 +2124,103 @@ function CardsPage() {
         </div>
       </div>
 
-      {/* Interactive */}
+      {/* Interactive · shadow-driven card states */}
       <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
         <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Interactive · hover state</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Interactive · 6 states</div>
             <div className="text-sm text-gray-600 mt-1">
-              Opt in when the whole card is a click target — never for cards that only contain buttons or links
+              Every state resolves to a token in <a href="#shadows-blurs" className="text-brand-700 underline underline-offset-2">Shadows &amp; blurs</a> — pick one that matches the signal you want to send on hover
             </div>
           </div>
-          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">interactive</code>
+          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">interactive + hoverElevation</code>
         </div>
-        <div className="px-8 py-10 bg-gray-50/50 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
-          <div className="flex flex-col items-center gap-4">
+        <div className="px-8 py-10 bg-gray-50/50 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+          {/* Static */}
+          <div className="flex flex-col items-center gap-3">
             <Card className="w-full">
               <CardContent className="py-10 text-center">
                 <div className="text-sm font-semibold text-gray-900">Static</div>
                 <div className="text-xs text-gray-500 mt-1">No hover response</div>
               </CardContent>
             </Card>
-            <code className="font-mono text-xs text-gray-500">&lt;Card&gt;</code>
+            <div className="text-center">
+              <div className="font-mono text-xs text-gray-700">&lt;Card&gt;</div>
+              <div className="text-xs text-gray-500 mt-0.5">shadow-xs → shadow-xs</div>
+            </div>
           </div>
-          <div className="flex flex-col items-center gap-4">
-            <Card interactive className="w-full">
+
+          {/* Hover · subtle */}
+          <div className="flex flex-col items-center gap-3">
+            <Card interactive hoverElevation="sm" className="w-full">
               <CardContent className="py-10 text-center">
-                <div className="text-sm font-semibold text-gray-900">Hover me</div>
-                <div className="text-xs text-gray-500 mt-1">Lifts to shadow-md</div>
+                <div className="text-sm font-semibold text-gray-900">Subtle lift</div>
+                <div className="text-xs text-gray-500 mt-1">Dense tables &amp; list rows</div>
               </CardContent>
             </Card>
-            <code className="font-mono text-xs text-brand-700">&lt;Card interactive&gt;</code>
+            <div className="text-center">
+              <div className="font-mono text-xs text-brand-700">hoverElevation="sm"</div>
+              <div className="text-xs text-gray-500 mt-0.5">shadow-xs → shadow-sm</div>
+            </div>
           </div>
+
+          {/* Hover · standard */}
+          <div className="flex flex-col items-center gap-3">
+            <Card interactive hoverElevation="md" className="w-full">
+              <CardContent className="py-10 text-center">
+                <div className="text-sm font-semibold text-gray-900">Standard lift</div>
+                <div className="text-xs text-gray-500 mt-1">Default clickable card</div>
+              </CardContent>
+            </Card>
+            <div className="text-center">
+              <div className="font-mono text-xs text-brand-700">hoverElevation="md"<span className="text-gray-500"> · default</span></div>
+              <div className="text-xs text-gray-500 mt-0.5">shadow-xs → shadow-md</div>
+            </div>
+          </div>
+
+          {/* Hover · prominent */}
+          <div className="flex flex-col items-center gap-3">
+            <Card interactive hoverElevation="lg" className="w-full">
+              <CardContent className="py-10 text-center">
+                <div className="text-sm font-semibold text-gray-900">Prominent lift</div>
+                <div className="text-xs text-gray-500 mt-1">Hero tiles &amp; feature cards</div>
+              </CardContent>
+            </Card>
+            <div className="text-center">
+              <div className="font-mono text-xs text-brand-700">hoverElevation="lg"</div>
+              <div className="text-xs text-gray-500 mt-0.5">shadow-xs → shadow-lg</div>
+            </div>
+          </div>
+
+          {/* Hover · brand glow */}
+          <div className="flex flex-col items-center gap-3">
+            <Card interactive hoverElevation="glow-brand" className="w-full">
+              <CardContent className="py-10 text-center">
+                <div className="text-sm font-semibold text-gray-900">Brand glow</div>
+                <div className="text-xs text-gray-500 mt-1">AI &amp; marketing CTAs</div>
+              </CardContent>
+            </Card>
+            <div className="text-center">
+              <div className="font-mono text-xs text-brand-700">hoverElevation="glow-brand"</div>
+              <div className="text-xs text-gray-500 mt-0.5">shadow-xs → shadow-glow-brand</div>
+            </div>
+          </div>
+
+          {/* Pressed */}
+          <div className="flex flex-col items-center gap-3">
+            <Card pressed className="w-full">
+              <CardContent className="py-10 text-center">
+                <div className="text-sm font-semibold text-gray-900">Pressed</div>
+                <div className="text-xs text-gray-500 mt-1">Selected / toggled state</div>
+              </CardContent>
+            </Card>
+            <div className="text-center">
+              <div className="font-mono text-xs text-brand-700">pressed</div>
+              <div className="text-xs text-gray-500 mt-0.5">shadow-inner-sm · bg-gray-50</div>
+            </div>
+          </div>
+
         </div>
       </div>
 

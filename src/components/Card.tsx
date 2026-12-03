@@ -23,10 +23,23 @@ const cardStyles = cva("bg-white border border-gray-200 overflow-hidden", {
       "2xl": "rounded-2xl",
     },
     interactive: {
-      true: "transition-shadow duration-150 hover:shadow-md cursor-pointer",
+      true: "transition-all duration-150 cursor-pointer motion-safe:hover:-translate-y-0.5",
+    },
+    // Target shadow on hover — only read when `interactive` is true.
+    // Defaults to md (one level up from the default xs).
+    hoverElevation: {
+      sm: "hover:shadow-sm",
+      md: "hover:shadow-md",
+      lg: "hover:shadow-lg",
+      xl: "hover:shadow-xl",
+      "glow-brand": "hover:shadow-glow-brand",
+    },
+    // Pressed / sunken state — inner shadow for active toggles, drag wells.
+    pressed: {
+      true: "shadow-inner-sm bg-gray-50",
     },
   },
-  defaultVariants: { elevation: "xs", radius: "xl" },
+  defaultVariants: { elevation: "xs", radius: "xl", hoverElevation: "md" },
 });
 
 export interface CardProps
@@ -34,8 +47,15 @@ export interface CardProps
     VariantProps<typeof cardStyles> {}
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, elevation, radius, interactive, ...props }, ref) => (
-    <div ref={ref} className={cn(cardStyles({ elevation, radius, interactive }), className)} {...props} />
+  ({ className, elevation, radius, interactive, hoverElevation, pressed, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn(
+        cardStyles({ elevation, radius, interactive, hoverElevation: interactive ? hoverElevation : undefined, pressed }),
+        className,
+      )}
+      {...props}
+    />
   )
 );
 Card.displayName = "Card";
