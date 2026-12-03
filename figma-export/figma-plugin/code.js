@@ -1759,7 +1759,7 @@ function pvRowToggle(spec) {
   const col = autoFrame("label-col", "VERTICAL", { gap: 2, fill: null });
   col.layoutGrow = 1;
   col.primaryAxisSizingMode = "AUTO";
-  col.counterAxisSizingMode = "FIXED";
+  col.counterAxisSizingMode = "AUTO";
   col.counterAxisAlignItems = "MIN";
   const lbl = text(spec.label, { size: 14, weight: "Medium", color: COLORS.gray[700], colorVar: "color/gray/700" });
   lbl.name = "label";
@@ -1788,7 +1788,7 @@ function pvRowContact(spec) {
   const col = autoFrame("label-col", "VERTICAL", { gap: 0, fill: null });
   col.layoutGrow = 1;
   col.primaryAxisSizingMode = "AUTO";
-  col.counterAxisSizingMode = "FIXED";
+  col.counterAxisSizingMode = "AUTO";
   col.counterAxisAlignItems = "MIN";
   const name = text(spec.name, { size: 14, weight: "Semi Bold", color: COLORS.gray[900], colorVar: "color/gray/900" });
   name.name = "name";
@@ -1817,7 +1817,7 @@ function pvRowAccount(spec) {
   const col = autoFrame("label-col", "VERTICAL", { gap: 0, fill: null });
   col.layoutGrow = 1;
   col.primaryAxisSizingMode = "AUTO";
-  col.counterAxisSizingMode = "FIXED";
+  col.counterAxisSizingMode = "AUTO";
   col.counterAxisAlignItems = "MIN";
   const name = text(spec.name, { size: 14, weight: "Medium", color: COLORS.gray[900], colorVar: "color/gray/900" });
   name.name = "name";
@@ -1848,7 +1848,7 @@ function pvAccountHeader(spec) {
   const col = autoFrame("meta", "VERTICAL", { gap: 1, fill: null });
   col.layoutGrow = 1;
   col.primaryAxisSizingMode = "AUTO";
-  col.counterAxisSizingMode = "FIXED";
+  col.counterAxisSizingMode = "AUTO";
   col.counterAxisAlignItems = "MIN";
   const title = text(spec.name, { size: 14, weight: "Semi Bold", color: COLORS.gray[900], colorVar: "color/gray/900" });
   title.name = "title";
@@ -1958,6 +1958,8 @@ function buildPopoverPatternSurface(pattern) {
   });
   pop.primaryAxisSizingMode = "AUTO";
   pop.counterAxisSizingMode = "FIXED";
+  pop.primaryAxisAlignItems = "MIN";       // top-align rows
+  pop.counterAxisAlignItems = "MIN";       // left-align, don't center (CENTER blocks STRETCH on children)
   pop.resize(pattern.width, pop.height);
 
   for (const item of pattern.items) {
@@ -2089,7 +2091,7 @@ function buildDropdownItem(spec) {
     const col = autoFrame("label-col", "VERTICAL", { gap: 2, fill: null });
     col.layoutGrow = 1;
     col.primaryAxisSizingMode = "AUTO";
-    col.counterAxisSizingMode = "FIXED";
+    col.counterAxisSizingMode = "AUTO";
     col.counterAxisAlignItems = "MIN";
     const label = text(spec.label, { size: 14, weight: "Semi Bold", color: labelColor, colorVar: labelColorVar });
     label.name = "label";
