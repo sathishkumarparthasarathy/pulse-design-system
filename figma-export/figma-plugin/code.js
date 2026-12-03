@@ -1700,15 +1700,46 @@ function pvSectionLabel(label) {
   return t;
 }
 
+// Minimal Lucide-style icon set rendered via inline SVG so Figma gets real
+// vector glyphs (not grey squares). Each key is the Lucide icon name; the
+// path strings use only commas/spaces as separators (no implicit SVG
+// separators like "H4a2"), which Figma's path parser accepts.
+const ICON_SVGS = {
+  "user":       '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  "settings":   '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  "user-plus":  '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
+  "plus":       '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  "log-out":    '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  "search":     '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  "chevron-right": '<polyline points="9 18 15 12 9 6"/>',
+  "moon":       '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  "edit":       '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+  "copy":       '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  "archive":    '<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>',
+  "share":      '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+  "download":   '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  "trash":      '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+};
+
+function pvRealIcon(name, size, hex) {
+  const stroke = hex || "#697586";
+  const body = ICON_SVGS[name] || ICON_SVGS["plus"];
+  const svg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + stroke + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
+  const node = figma.createNodeFromSvg(svg);
+  node.name = name;
+  node.resize(size, size);
+  return node;
+}
+
 function pvIconPlaceholder(iconColor, iconColorVar) {
-  const ic = figma.createFrame();
-  ic.name = "icon";
-  ic.resize(16, 16);
-  ic.cornerRadius = 3;
-  ic.fills = solid(iconColor, 0.2, iconColorVar);
-  ic.strokes = solid(iconColor, 1, iconColorVar);
-  ic.strokeWeight = 1;
-  return ic;
+  // Retained for callers that still want a neutral swap target; now renders
+  // a real "image" glyph instead of a hollow square.
+  return pvRealIcon("plus", 16, rgbToHex(iconColor));
+}
+
+function rgbToHex(c) {
+  const to = (v) => Math.round(v * 255).toString(16).padStart(2, "0");
+  return "#" + to(c.r) + to(c.g) + to(c.b);
 }
 
 /* ─── Popover row builders (one per `kind`) ─── */
@@ -1724,10 +1755,21 @@ function fillH(parent, child) {
   return child;
 }
 
-function pvRowIcon(label) {
+// Map item labels → Lucide icon name so rows show the right glyph.
+const LABEL_TO_ICON = {
+  "View profile": "user",
+  "Settings":     "settings",
+  "Add account":  "user-plus",
+  "Create team":  "plus",
+  "Sign out":     "log-out",
+  "Dark mode":    "moon",
+};
+
+function pvRowIcon(label, iconName) {
   const row = autoFrame("row-icon", "HORIZONTAL", { gap: 10, px: 10, py: 8, radius: 6, fill: null });
   row.counterAxisAlignItems = "CENTER";
-  row.appendChild(pvIconPlaceholder(COLORS.gray[500], "color/gray/500"));
+  const name = iconName || LABEL_TO_ICON[label] || "plus";
+  row.appendChild(pvRealIcon(name, 16, "#697586"));
   const lbl = text(label, { size: 14, weight: "Medium", color: COLORS.gray[700], colorVar: "color/gray/700" });
   lbl.name = "label";
   lbl.textAutoResize = "HEIGHT";
@@ -1745,9 +1787,8 @@ function pvRowCheckbox(spec) {
   lbl.textAutoResize = "HEIGHT";
   fillH(row, lbl);
   if (spec.hasChevron) {
-    const chev = pvIconPlaceholder(COLORS.gray[400], "color/gray/400");
+    const chev = pvRealIcon("chevron-right", 14, "#98a2b3");
     chev.name = "chevron";
-    chev.resize(14, 14);
     row.appendChild(chev);
   }
   return row;
@@ -1840,7 +1881,7 @@ function pvSearchField(placeholder) {
     stroke: COLORS.gray[200], strokeVar: "color/gray/200",
   });
   field.counterAxisAlignItems = "CENTER";
-  field.appendChild(pvIconPlaceholder(COLORS.gray[400], "color/gray/400"));
+  field.appendChild(pvRealIcon("search", 16, "#98a2b3"));
   const ph = text(placeholder, { size: 13, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
   ph.name = "placeholder";
   ph.textAutoResize = "HEIGHT";
@@ -1857,7 +1898,7 @@ function pvFooterButton(label) {
   });
   btn.primaryAxisAlignItems = "CENTER";
   btn.counterAxisAlignItems = "CENTER";
-  btn.appendChild(pvIconPlaceholder(COLORS.gray[500], "color/gray/500"));
+  btn.appendChild(pvRealIcon("log-out", 16, "#697586"));
   const t = text(label, { size: 13, weight: "Semi Bold", color: COLORS.gray[700], colorVar: "color/gray/700" });
   t.name = "label";
   t.textAutoResize = "HEIGHT";
@@ -1911,9 +1952,11 @@ const POPOVER_PATTERNS = [
 ];
 
 function buildPopoverPatternSurface(pattern) {
+  // Matches src/components/Popover.tsx contentVariants: w-72 p-4 rounded-lg
+  // (288 × 16px padding × 8px radius) + gray-200 border + shadow-lg.
   const pop = autoFrame("Popover", "VERTICAL", {
     gap: 2, radius: 8,
-    px: 6, py: 6,
+    px: 16, py: 16,
     fill: COLORS.white, fillVar: "color/base/white",
     stroke: COLORS.gray[200], strokeVar: "color/gray/200",
     shadow: POPOVER_SHADOW,
@@ -1994,17 +2037,17 @@ const DROPDOWN_PATTERNS = [
     { label: "Delete", tone: "destructive" },
   ]},
   { id: "icons", items: [
-    { label: "Edit",       icon: "M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7 M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" },
-    { label: "Duplicate",  icon: "M9 9h13v13H9z M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" },
-    { label: "Archive",    icon: "M21 8v13H3V8 M23 3H1v5h22V3 M10 12h4" },
-    { label: "Share",      icon: "M18 5a3 3 0 100 6 3 3 0 000-6z M6 9a3 3 0 100 6 3 3 0 000-6z M18 19a3 3 0 100-6 3 3 0 000 6z" },
+    { label: "Edit",       icon: "edit"      },
+    { label: "Duplicate",  icon: "copy"      },
+    { label: "Archive",    icon: "archive"   },
+    { label: "Share",      icon: "share"     },
   ]},
   { id: "shortcuts", items: [
-    { label: "Edit",       icon: "M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7", addon: "⌘E" },
-    { label: "Duplicate",  icon: "M9 9h13v13H9z",                                         addon: "⌘D" },
-    { label: "Download",   icon: "M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4",                 addon: "⌘S" },
+    { label: "Edit",       icon: "edit",     addon: "⌘E" },
+    { label: "Duplicate",  icon: "copy",     addon: "⌘D" },
+    { label: "Download",   icon: "download", addon: "⌘S" },
     { separator: true },
-    { label: "Delete",     icon: "M3 6h18 M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6",          addon: "⌫",  tone: "destructive" },
+    { label: "Delete",     icon: "trash",    addon: "⌫",  tone: "destructive" },
   ]},
   { id: "descriptions", items: [
     { label: "Schedule publish", desc: "Publish at a specific date & time" },
@@ -2035,18 +2078,10 @@ function buildDropdownItem(spec) {
   const labelColor    = isDestructive ? COLORS.error[700] : COLORS.gray[700];
   const labelColorVar = isDestructive ? "color/error/700"  : "color/gray/700";
 
-  // Leading icon slot — placeholder rectangle that designers swap for a real icon
+  // Leading icon — real Lucide glyph, destructive rows get the error-600 tint
   if (spec.icon) {
-    const iconColor    = isDestructive ? COLORS.error[600] : COLORS.gray[500];
-    const iconColorVar = isDestructive ? "color/error/600"  : "color/gray/500";
-    const icon = figma.createFrame();
-    icon.name = "icon";
-    icon.resize(16, 16);
-    icon.cornerRadius = 3;
-    icon.fills = solid(iconColor, 0.2, iconColorVar);
-    icon.strokes = solid(iconColor, 1, iconColorVar);
-    icon.strokeWeight = 1;
-    row.appendChild(icon);
+    const hex = isDestructive ? "#d92d20" : "#697586";
+    row.appendChild(pvRealIcon(spec.icon, 16, hex));
   }
 
   // Label + optional description (column when description exists)
