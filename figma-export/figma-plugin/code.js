@@ -1682,6 +1682,167 @@ async function buildPopoverSet(parent) {
   return set;
 }
 
+/* ─── Dropdown ────────────────────────────────────────────────────
+   Mirrors src/components/Dropdown.tsx menu patterns.
+   Variants: Pattern × Destructive
+     - Pattern = simple | icons | shortcuts | descriptions | sectioned
+     - Width locked at 272 (md). Designers duplicate to resize.
+   Items demonstrate the DropdownItem contract: leading icon slot,
+   label, trailing addon (shortcut), optional second-line description.
+   --------------------------------------------------------------- */
+const DROPDOWN_SHADOW = [
+  { type: "DROP_SHADOW", color: { r: 16/255, g: 24/255, b: 40/255, a: 0.08 }, offset: { x: 0, y: 12 }, radius: 16, spread: -4, visible: true, blendMode: "NORMAL" },
+  { type: "DROP_SHADOW", color: { r: 16/255, g: 24/255, b: 40/255, a: 0.03 }, offset: { x: 0, y: 4  }, radius:  6, spread: -2, visible: true, blendMode: "NORMAL" },
+];
+
+const DROPDOWN_PATTERNS = [
+  { id: "simple",       items: [
+    { label: "Duplicate" },
+    { label: "Move to…" },
+    { label: "Export CSV" },
+    { separator: true },
+    { label: "Delete", tone: "destructive" },
+  ]},
+  { id: "icons", items: [
+    { label: "Edit",       icon: "M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7 M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" },
+    { label: "Duplicate",  icon: "M9 9h13v13H9z M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" },
+    { label: "Archive",    icon: "M21 8v13H3V8 M23 3H1v5h22V3 M10 12h4" },
+    { label: "Share",      icon: "M18 5a3 3 0 100 6 3 3 0 000-6z M6 9a3 3 0 100 6 3 3 0 000-6z M18 19a3 3 0 100-6 3 3 0 000 6z" },
+  ]},
+  { id: "shortcuts", items: [
+    { label: "Edit",       icon: "M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7", addon: "⌘E" },
+    { label: "Duplicate",  icon: "M9 9h13v13H9z",                                         addon: "⌘D" },
+    { label: "Download",   icon: "M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4",                 addon: "⌘S" },
+    { separator: true },
+    { label: "Delete",     icon: "M3 6h18 M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6",          addon: "⌫",  tone: "destructive" },
+  ]},
+  { id: "descriptions", items: [
+    { label: "Schedule publish", desc: "Publish at a specific date & time" },
+    { label: "Publish as draft", desc: "Save without making it visible" },
+    { label: "Publish now",      desc: "Make visible immediately" },
+  ]},
+];
+
+function buildDropdownItem(spec) {
+  // Separator — a thin 1-px gray line
+  if (spec.separator) {
+    const sep = figma.createFrame();
+    sep.name = "separator";
+    sep.layoutAlign = "STRETCH";
+    sep.resize(248, 1);
+    sep.fills = solid(COLORS.gray[200], 1, "color/gray/200");
+    return sep;
+  }
+
+  const row = autoFrame("item", "HORIZONTAL", {
+    gap: 10, px: 10, py: 8, radius: 6, fill: null,
+  });
+  row.layoutAlign = "STRETCH";
+  row.primaryAxisSizingMode = "AUTO";
+  row.counterAxisSizingMode = "AUTO";
+  row.counterAxisAlignItems = "CENTER";
+
+  const isDestructive = spec.tone === "destructive";
+  const labelColor    = isDestructive ? COLORS.error[700] : COLORS.gray[700];
+  const labelColorVar = isDestructive ? "color/error/700"  : "color/gray/700";
+
+  // Leading icon slot
+  if (spec.icon) {
+    const icon = figma.createVector();
+    icon.name = "icon";
+    icon.resize(16, 16);
+    icon.vectorPaths = [{ windingRule: "NONZERO", data: spec.icon }];
+    const iconColor    = isDestructive ? COLORS.error[600] : COLORS.gray[500];
+    const iconColorVar = isDestructive ? "color/error/600"  : "color/gray/500";
+    icon.strokes = solid(iconColor, 1, iconColorVar);
+    icon.strokeWeight = 1.67;
+    icon.strokeCap = "ROUND";
+    icon.strokeJoin = "ROUND";
+    row.appendChild(icon);
+  }
+
+  // Label + optional description (column when description exists)
+  if (spec.desc) {
+    const col = autoFrame("label-col", "VERTICAL", { gap: 2, fill: null });
+    col.layoutGrow = 1;
+    col.primaryAxisSizingMode = "AUTO";
+    col.counterAxisSizingMode = "FIXED";
+    col.counterAxisAlignItems = "MIN";
+    const label = text(spec.label, { size: 14, weight: "Semi Bold", color: labelColor, colorVar: labelColorVar });
+    label.name = "label";
+    label.layoutAlign = "STRETCH";
+    col.appendChild(label);
+    const desc = text(spec.desc, { size: 12, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
+    desc.name = "description";
+    desc.layoutAlign = "STRETCH";
+    desc.textAutoResize = "HEIGHT";
+    col.appendChild(desc);
+    row.appendChild(col);
+  } else {
+    const label = text(spec.label, { size: 14, weight: "Semi Bold", color: labelColor, colorVar: labelColorVar });
+    label.name = "label";
+    label.layoutGrow = 1;
+    row.appendChild(label);
+  }
+
+  // Trailing addon (shortcut)
+  if (spec.addon) {
+    const addon = text(spec.addon, { size: 12, weight: "Medium", color: COLORS.gray[500], colorVar: "color/gray/500" });
+    addon.name = "addon";
+    row.appendChild(addon);
+  }
+
+  return row;
+}
+
+function buildDropdownSurface(pattern) {
+  const menu = autoFrame("Dropdown", "VERTICAL", {
+    gap: 2, radius: 8,
+    px: 6, py: 6,
+    fill: COLORS.white, fillVar: "color/base/white",
+    stroke: COLORS.gray[200], strokeVar: "color/gray/200",
+    shadow: DROPDOWN_SHADOW,
+  });
+  menu.primaryAxisSizingMode = "AUTO";
+  menu.counterAxisSizingMode = "FIXED";
+  menu.resize(272, menu.height);
+  menu.clipsContent = true;
+
+  for (const spec of pattern.items) {
+    menu.appendChild(buildDropdownItem(spec));
+  }
+  return menu;
+}
+
+async function buildDropdownSet(parent) {
+  const variants = [];
+  for (const pattern of DROPDOWN_PATTERNS) {
+    const cmp = figma.createComponent();
+    cmp.name = `Pattern=${pattern.id}`;
+    cmp.layoutMode = "VERTICAL";
+    cmp.primaryAxisAlignItems = "CENTER";
+    cmp.counterAxisAlignItems = "CENTER";
+    cmp.primaryAxisSizingMode = "AUTO";
+    cmp.counterAxisSizingMode = "AUTO";
+    cmp.itemSpacing = 0;
+    cmp.fills = [];
+    cmp.appendChild(buildDropdownSurface(pattern));
+    variants.push(cmp);
+  }
+  const set = figma.combineAsVariants(variants, parent);
+  set.name = "Dropdown";
+  set.layoutMode = "VERTICAL";
+  set.itemSpacing = 32;
+  set.paddingLeft = set.paddingRight = 32;
+  set.paddingTop = set.paddingBottom = 32;
+  set.primaryAxisSizingMode = "AUTO";
+  set.counterAxisSizingMode = "AUTO";
+  set.cornerRadius = 12;
+  set.fills = solid(COLORS.gray[50], 1, "color/gray/50");
+  await flushPendingTextStyles();
+  return set;
+}
+
 /* ─── Gradients (paint styles) ────────────────────────────────────
    Gradients can't live in tokens.json cleanly (Tokens Studio's gradient
    support is partial), so they're created here as native Figma paint
@@ -2204,8 +2365,9 @@ const COMPONENT_PAGES = [
   { name: "🧩 Cards",      build: buildCard,       command: "cards"    },
   { name: "🧩 Tooltips",   build: buildTooltipSet, command: "tooltips" },
   { name: "🧩 Toasts",     build: buildToastSet,   command: "toasts"   },
-  { name: "🧩 Dialogs",    build: buildDialogSet,  command: "dialogs"  },
-  { name: "🧩 Popovers",   build: buildPopoverSet, command: "popovers" },
+  { name: "🧩 Dialogs",    build: buildDialogSet,   command: "dialogs"   },
+  { name: "🧩 Popovers",   build: buildPopoverSet,  command: "popovers"  },
+  { name: "🧩 Dropdowns",  build: buildDropdownSet, command: "dropdowns" },
 ];
 
 async function ensurePage(name) {

@@ -20,6 +20,7 @@
     { "name": "🧩 Tooltips only",   "command": "tooltips" },
     { "name": "🧩 Toasts only",     "command": "toasts" },
     { "name": "🧩 Dialogs only",    "command": "dialogs" },
-    { "name": "🧩 Popovers only",   "command": "popovers" }
+    { "name": "🧩 Popovers only",   "command": "popovers" },
+    { "name": "🧩 Dropdowns only",  "command": "dropdowns" }
   ]
 }
