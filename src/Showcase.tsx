@@ -2043,7 +2043,7 @@ function FormsPage() {
    so readers can spot the baseline value at a glance. */
 function DefaultChip() {
   return (
-    <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-brand-50 text-brand-700 text-[10px] font-semibold uppercase tracking-wider">
+    <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-gray-200 text-gray-700 text-[10px] font-semibold uppercase tracking-wider">
       default
     </span>
   );
@@ -2147,7 +2147,7 @@ function CardsPage() {
               From <code className="font-mono text-xs">flat</code> for in-page tables to <code className="font-mono text-xs">lg</code> for floating overlays
             </div>
           </div>
-          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">elevation</code>
+          <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">elevation</code>
         </div>
         <div className="px-8 py-12 bg-gray-100 grid grid-cols-2 md:grid-cols-5 gap-x-8 gap-y-10">
           <CardSpecimen elevation="flat" caption="flat" px="shadow-none" />
@@ -2167,7 +2167,7 @@ function CardsPage() {
               Match the card radius to the hierarchy it anchors — bigger cards wear bigger corners
             </div>
           </div>
-          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">radius</code>
+          <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">radius</code>
         </div>
         <div className="px-8 py-12 bg-gray-100 grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10">
           <CardSpecimen radius="md"  caption="md"  px="6px" />
@@ -2186,7 +2186,7 @@ function CardsPage() {
               Every target resolves to a token in <a href="#shadows-blurs" className="text-brand-700 underline underline-offset-2">Shadows &amp; blurs</a> — the grid shows each card AT its hover state so you can compare at rest
             </div>
           </div>
-          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">hoverElevation</code>
+          <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">hoverElevation</code>
         </div>
 
         {/* Try-hover live demo */}
@@ -2256,7 +2256,7 @@ function CardsPage() {
               Not a hover transition — a prop you set when the card is selected, pinned, or active
             </div>
           </div>
-          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">pressed</code>
+          <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">pressed</code>
         </div>
         <div className="px-8 py-12 bg-gray-100 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
           <div className="flex flex-col items-center gap-3">
@@ -2311,7 +2311,7 @@ function CardsPage() {
             <div key={label} className="flex items-center justify-between gap-4 py-2 border-b border-gray-100 last:border-0">
               <span className="text-gray-700">{label}</span>
               <div className="flex items-center gap-3">
-                <code className="font-mono text-xs text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded">{cls}</code>
+                <code className="font-mono text-xs text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded">{cls}</code>
                 <span className="text-xs text-gray-600">{role}</span>
               </div>
             </div>
