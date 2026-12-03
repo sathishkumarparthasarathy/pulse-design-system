@@ -871,45 +871,89 @@ async function buildInput(parent) {
 }
 
 /* ─── Card ────────────────────────────────────────────────────────── */
+/* ─── Card ────────────────────────────────────────────────────────
+   Surface primitive · mirrors src/components/Card.tsx contentVariants:
+   - elevation · flat | xs (default) | sm | md | lg
+   - radius    · md | lg | xl (default) | 2xl
+   - bg-white · 1px gray-200 border
+   Produces a 5×4 = 20-variant ComponentSet. Each specimen is empty
+   (no header/content/footer) — this is the surface base; pattern cards
+   (stat, feature, profile …) are separate components built on top.
+   --------------------------------------------------------------- */
+const CARD_ELEVATIONS = [
+  { id: "flat", shadow: [] },
+  { id: "xs",   shadow: [dropShadow(0, 1,  2, "#101828", 0.05)] },
+  { id: "sm",   shadow: [
+      dropShadow(0, 1, 2, "#101828", 0.06),
+      dropShadow(0, 1, 3, "#101828", 0.10),
+    ] },
+  { id: "md",   shadow: [
+      { type: "DROP_SHADOW", color: { r: 16/255, g: 24/255, b: 40/255, a: 0.06 }, offset: { x: 0, y: 2 },  radius: 4,  spread: -2, visible: true, blendMode: "NORMAL" },
+      { type: "DROP_SHADOW", color: { r: 16/255, g: 24/255, b: 40/255, a: 0.10 }, offset: { x: 0, y: 4 },  radius: 8,  spread: -2, visible: true, blendMode: "NORMAL" },
+    ] },
+  { id: "lg",   shadow: [
+      { type: "DROP_SHADOW", color: { r: 16/255, g: 24/255, b: 40/255, a: 0.03 }, offset: { x: 0, y: 4 },  radius: 6,  spread: -2, visible: true, blendMode: "NORMAL" },
+      { type: "DROP_SHADOW", color: { r: 16/255, g: 24/255, b: 40/255, a: 0.08 }, offset: { x: 0, y: 12 }, radius: 16, spread: -4, visible: true, blendMode: "NORMAL" },
+    ] },
+];
+
+const CARD_RADII = [
+  { id: "md",  value: 6  },
+  { id: "lg",  value: 8  },
+  { id: "xl",  value: 12 }, // default
+  { id: "2xl", value: 16 },
+];
+
+const CARD_SPECIMEN_W = 240;
+const CARD_SPECIMEN_H = 140;
+
+function buildCardSpecimen(elevation, radius) {
+  const surface = figma.createFrame();
+  surface.name = "surface";
+  surface.resize(CARD_SPECIMEN_W, CARD_SPECIMEN_H);
+  surface.cornerRadius = radius.value;
+  surface.fills = solid(COLORS.white, 1, "color/base/white");
+  surface.strokes = solid(COLORS.gray[200], 1, "color/gray/200");
+  surface.strokeWeight = 1;
+  surface.strokeAlign = "INSIDE";
+  surface.effects = elevation.shadow;
+  return surface;
+}
+
 async function buildCard(parent) {
-  const cmp = figma.createComponent();
-  cmp.name = "Card";
-  cmp.layoutMode = "VERTICAL";
-  cmp.primaryAxisSizingMode = "AUTO";
-  cmp.counterAxisSizingMode = "FIXED";
-  cmp.itemSpacing = 0;
-  cmp.cornerRadius = 12;
-  cmp.fills = solid(COLORS.white, 1, "color/base/white");
-  cmp.strokes = solid(COLORS.gray[200], 1, "color/gray/200"); cmp.strokeWeight = 1; cmp.strokeAlign = "INSIDE";
-  cmp.effects = SHADOW_XS;
-  cmp.clipsContent = true;
-  cmp.resize(360, 200);
-  // Header
-  const header = autoFrame("CardHeader", "VERTICAL", { gap: 4, px: 24, py: 20, fill: null });
-  header.layoutAlign = "STRETCH";
-  header.primaryAxisSizingMode = "AUTO";
-  header.counterAxisSizingMode = "FIXED";
-  header.appendChild(text("Card title", { size: 18, weight: "Semi Bold", color: COLORS.gray[900] }));
-  const desc = text("Short description for the card.", { size: 14, weight: "Regular", color: COLORS.gray[600] });
-  header.appendChild(desc);
-  header.counterAxisAlignItems = "MIN";
-  cmp.appendChild(header);
-  // Divider
-  const divider = figma.createFrame();
-  divider.layoutAlign = "STRETCH";
-  divider.resize(360, 1);
-  divider.fills = solid(COLORS.gray[200]);
-  cmp.appendChild(divider);
-  // Content
-  const body = autoFrame("CardContent", "VERTICAL", { gap: 8, px: 24, py: 20, fill: null });
-  body.layoutAlign = "STRETCH";
-  body.primaryAxisSizingMode = "AUTO";
-  body.counterAxisSizingMode = "FIXED";
-  body.counterAxisAlignItems = "MIN";
-  body.appendChild(text("Body content goes here.", { size: 14, weight: "Regular", color: COLORS.gray[700] }));
-  cmp.appendChild(body);
-  parent.appendChild(cmp);
-  return cmp;
+  const variants = [];
+  // Order outer loop by radius so same-radius rows appear together in
+  // the wrapped grid (one row per radius, 5 elevations across).
+  for (const radius of CARD_RADII) {
+    for (const elevation of CARD_ELEVATIONS) {
+      const cmp = figma.createComponent();
+      cmp.name = `Elevation=${elevation.id}, Radius=${radius.id}`;
+      cmp.layoutMode = "VERTICAL";
+      cmp.primaryAxisSizingMode = "AUTO";
+      cmp.counterAxisSizingMode = "AUTO";
+      cmp.itemSpacing = 0;
+      cmp.fills = [];
+      cmp.appendChild(buildCardSpecimen(elevation, radius));
+      variants.push(cmp);
+    }
+  }
+  const set = figma.combineAsVariants(variants, parent);
+  set.name = "Card";
+  // Horizontal wrap so the 20 variants read as a 5-col × 4-row grid.
+  set.layoutMode = "HORIZONTAL";
+  try { set.layoutWrap = "WRAP"; } catch (e) {}
+  set.itemSpacing = 40;
+  set.counterAxisSpacing = 40;
+  set.paddingLeft = set.paddingRight = 40;
+  set.paddingTop = set.paddingBottom = 40;
+  set.primaryAxisSizingMode = "FIXED";
+  set.counterAxisSizingMode = "AUTO";
+  set.cornerRadius = 12;
+  set.fills = solid(COLORS.gray[100], 1, "color/gray/100");
+  // Pin width so exactly 5 columns fit: 5 × 240 + 4 × 40 gaps + 2 × 40 padding
+  set.resize(5 * CARD_SPECIMEN_W + 4 * 40 + 2 * 40, set.height);
+  await flushPendingTextStyles();
+  return set;
 }
 
 /* ─── Tooltip ─────────────────────────────────────────────────────
