@@ -1463,7 +1463,6 @@ function buildDialogSurface(size, tone) {
   dlg.primaryAxisSizingMode = "AUTO";
   dlg.counterAxisSizingMode = "FIXED";
   dlg.resize(size.width, dlg.height);
-  dlg.clipsContent = true;
 
   // Header
   const header = autoFrame("Header", "HORIZONTAL", { gap: 0, fill: null });
@@ -1485,6 +1484,8 @@ function buildDialogSurface(size, tone) {
     { size: 18, weight: "Semi Bold", color: tone.titleColor, colorVar: tone.titleColorVar }
   );
   title.name = "title";
+  title.layoutAlign = "STRETCH";
+  title.textAutoResize = "HEIGHT";
   titleBlock.appendChild(title);
   const desc = text(
     tone.id === "destructive"
@@ -1729,7 +1730,7 @@ function buildDropdownItem(spec) {
     const sep = figma.createFrame();
     sep.name = "separator";
     sep.layoutAlign = "STRETCH";
-    sep.resize(248, 1);
+    sep.resize(1, 1);          // width will stretch via layoutAlign STRETCH
     sep.fills = solid(COLORS.gray[200], 1, "color/gray/200");
     return sep;
   }
@@ -1770,6 +1771,7 @@ function buildDropdownItem(spec) {
     const label = text(spec.label, { size: 14, weight: "Semi Bold", color: labelColor, colorVar: labelColorVar });
     label.name = "label";
     label.layoutAlign = "STRETCH";
+    label.textAutoResize = "HEIGHT";
     col.appendChild(label);
     const desc = text(spec.desc, { size: 12, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
     desc.name = "description";
@@ -1781,6 +1783,7 @@ function buildDropdownItem(spec) {
     const label = text(spec.label, { size: 14, weight: "Semi Bold", color: labelColor, colorVar: labelColorVar });
     label.name = "label";
     label.layoutGrow = 1;
+    label.textAutoResize = "HEIGHT";
     row.appendChild(label);
   }
 
@@ -1805,7 +1808,6 @@ function buildDropdownSurface(pattern) {
   menu.primaryAxisSizingMode = "AUTO";
   menu.counterAxisSizingMode = "FIXED";
   menu.resize(272, menu.height);
-  menu.clipsContent = true;
 
   for (const spec of pattern.items) {
     menu.appendChild(buildDropdownItem(spec));
