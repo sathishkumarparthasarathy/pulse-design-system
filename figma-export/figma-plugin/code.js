@@ -1746,18 +1746,17 @@ function buildDropdownItem(spec) {
   const labelColor    = isDestructive ? COLORS.error[700] : COLORS.gray[700];
   const labelColorVar = isDestructive ? "color/error/700"  : "color/gray/700";
 
-  // Leading icon slot
+  // Leading icon slot — placeholder rectangle that designers swap for a real icon
   if (spec.icon) {
-    const icon = figma.createVector();
-    icon.name = "icon";
-    icon.resize(16, 16);
-    icon.vectorPaths = [{ windingRule: "NONZERO", data: spec.icon }];
     const iconColor    = isDestructive ? COLORS.error[600] : COLORS.gray[500];
     const iconColorVar = isDestructive ? "color/error/600"  : "color/gray/500";
+    const icon = figma.createFrame();
+    icon.name = "icon";
+    icon.resize(16, 16);
+    icon.cornerRadius = 3;
+    icon.fills = solid(iconColor, 0.2, iconColorVar);
     icon.strokes = solid(iconColor, 1, iconColorVar);
-    icon.strokeWeight = 1.67;
-    icon.strokeCap = "ROUND";
-    icon.strokeJoin = "ROUND";
+    icon.strokeWeight = 1;
     row.appendChild(icon);
   }
 
