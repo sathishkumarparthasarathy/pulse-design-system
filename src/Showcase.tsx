@@ -2109,38 +2109,9 @@ function CardsPage() {
           </div>
         </NumberedSection>
 
-        {/* 04 · Anatomy */}
+        {/* 04 · Spec */}
         <NumberedSection
           num={4}
-          title="Anatomy"
-          description="Header · Content · Footer · each a composable slot"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <Card>
-              <CardHeader>
-                <CardTitle>Full card</CardTitle>
-                <CardDescription>Header + content + footer</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-gray-700">Body copy sits in <code className="font-mono text-xs bg-gray-50 px-1 py-0.5 rounded">CardContent</code> at <code className="font-mono text-xs bg-gray-50 px-1 py-0.5 rounded">px-6 py-5</code>.</p>
-              </CardContent>
-              <CardFooter>
-                <Button hierarchy="secondary-gray" size="sm">Cancel</Button>
-                <Button hierarchy="primary" size="sm">Save</Button>
-              </CardFooter>
-            </Card>
-            <Card>
-              <CardContent>
-                <div className="text-sm font-semibold text-gray-900">Content only</div>
-                <p className="text-sm text-gray-600 mt-2">Header and footer are optional — a card can be a single <code className="font-mono text-xs bg-gray-50 px-1 py-0.5 rounded">CardContent</code> block.</p>
-              </CardContent>
-            </Card>
-          </div>
-        </NumberedSection>
-
-        {/* 05 · Spec */}
-        <NumberedSection
-          num={5}
           title="Surface tokens"
           description="The values this primitive bakes in"
         >
