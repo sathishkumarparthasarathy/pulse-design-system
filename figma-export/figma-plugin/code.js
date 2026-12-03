@@ -1057,12 +1057,248 @@ function buildCardUsageBlock() {
   return outer;
 }
 
+// Dimension-showcase sections — mirror the web Cards page sections so
+// a designer can see each dimension's values side by side with mono
+// captions, not just as variant-panel entries.
+
+function buildCardSectionHeader(title, subtitle, propPill) {
+  const bar = autoFrame("section-header", "HORIZONTAL", {
+    gap: 24, px: 24, py: 20, radius: 0,
+    fill: COLORS.white, fillVar: "color/base/white",
+  });
+  bar.primaryAxisSizingMode = "AUTO";
+  bar.counterAxisSizingMode = "FIXED";
+  bar.counterAxisAlignItems = "CENTER";
+  bar.primaryAxisAlignItems = "SPACE_BETWEEN";
+  bar.layoutAlign = "STRETCH";
+
+  const col = autoFrame("meta", "VERTICAL", { gap: 4, fill: null });
+  col.primaryAxisSizingMode = "AUTO";
+  col.counterAxisSizingMode = "AUTO";
+  col.layoutGrow = 1;
+  const eyebrow = text(title, { size: 11, weight: "Semi Bold", color: COLORS.gray[500], colorVar: "color/gray/500", letterSpacing: 8 });
+  eyebrow.textAutoResize = "HEIGHT";
+  col.appendChild(eyebrow);
+  const sub = text(subtitle, { size: 14, weight: "Regular", color: COLORS.gray[600], colorVar: "color/gray/600" });
+  sub.textAutoResize = "HEIGHT";
+  col.appendChild(sub);
+  bar.appendChild(col);
+
+  if (propPill) {
+    const pill = autoFrame("pill", "HORIZONTAL", {
+      gap: 0, px: 8, py: 4, radius: 4,
+      fill: COLORS.gray[100], fillVar: "color/gray/100",
+    });
+    pill.primaryAxisSizingMode = "AUTO";
+    pill.counterAxisSizingMode = "AUTO";
+    pill.appendChild(text(propPill, { size: 12, weight: "Medium", color: COLORS.gray[700], colorVar: "color/gray/700" }));
+    bar.appendChild(pill);
+  }
+  return bar;
+}
+
+// One specimen with caption underneath (shared by Elevation / Radius /
+// Interactive / Explicit state). `fillHex` overrides the surface fill
+// (used for the pressed state).
+function buildCaptionedSpecimen({ shadow, radius, w, h, caption, sub, isDefault, fillHex, fillVar }) {
+  const col = autoFrame("specimen", "VERTICAL", { gap: 16, fill: null });
+  col.primaryAxisSizingMode = "AUTO";
+  col.counterAxisSizingMode = "AUTO";
+  col.counterAxisAlignItems = "CENTER";
+
+  const surface = figma.createFrame();
+  surface.name = "surface";
+  surface.resize(w, h);
+  surface.cornerRadius = radius;
+  surface.fills = solid(fillHex || COLORS.white, 1, fillVar || "color/base/white");
+  surface.strokes = solid(COLORS.gray[200], 1, "color/gray/200");
+  surface.strokeWeight = 1;
+  surface.strokeAlign = "INSIDE";
+  surface.effects = shadow || [];
+  col.appendChild(surface);
+
+  const captionRow = autoFrame("caption-row", "HORIZONTAL", { gap: 8, fill: null });
+  captionRow.primaryAxisSizingMode = "AUTO";
+  captionRow.counterAxisSizingMode = "AUTO";
+  captionRow.counterAxisAlignItems = "CENTER";
+  const cap = text(caption, { size: 13, weight: "Medium", color: COLORS.gray[900], colorVar: "color/gray/900" });
+  cap.textAutoResize = "HEIGHT";
+  captionRow.appendChild(cap);
+  if (isDefault) {
+    const chip = autoFrame("default-chip", "HORIZONTAL", {
+      gap: 0, px: 6, py: 2, radius: 4,
+      fill: COLORS.gray[200], fillVar: "color/gray/200",
+    });
+    chip.primaryAxisSizingMode = "AUTO";
+    chip.counterAxisSizingMode = "AUTO";
+    chip.appendChild(text("DEFAULT", { size: 9, weight: "Semi Bold", color: COLORS.gray[700], colorVar: "color/gray/700", letterSpacing: 8 }));
+    captionRow.appendChild(chip);
+  }
+  col.appendChild(captionRow);
+
+  if (sub) {
+    const s = text(sub, { size: 12, weight: "Regular", color: COLORS.gray[600], colorVar: "color/gray/600" });
+    s.textAutoResize = "HEIGHT";
+    col.appendChild(s);
+  }
+  return col;
+}
+
+function buildCardDimensionFrame({ title, subtitle, propPill, specimens, ground }) {
+  // Outer container: section header on white, then a gray-100 ground with
+  // a horizontal row of specimens. Matches the Shadows & blurs / Cards
+  // page section pattern in the web Showcase.
+  const outer = autoFrame("dimension", "VERTICAL", {
+    gap: 0, radius: 12,
+    fill: COLORS.white, fillVar: "color/base/white",
+    stroke: COLORS.gray[200], strokeVar: "color/gray/200",
+  });
+  outer.primaryAxisSizingMode = "AUTO";
+  outer.counterAxisSizingMode = "FIXED";
+  outer.clipsContent = true;
+  outer.resize(5 * CARD_SPECIMEN_W + 4 * 40 + 2 * 40, outer.height);
+
+  outer.appendChild(buildCardSectionHeader(title, subtitle, propPill));
+
+  // Divider
+  const div = figma.createFrame();
+  div.name = "divider";
+  div.resize(outer.width, 1);
+  div.fills = solid(COLORS.gray[200], 1, "color/gray/200");
+  div.layoutAlign = "STRETCH";
+  outer.appendChild(div);
+
+  const stage = autoFrame("stage", "HORIZONTAL", {
+    gap: 32, px: 40, py: 48, radius: 0,
+    fill: ground || COLORS.gray[100], fillVar: "color/gray/100",
+  });
+  stage.primaryAxisSizingMode = "AUTO";
+  stage.counterAxisSizingMode = "AUTO";
+  stage.counterAxisAlignItems = "CENTER";
+  stage.primaryAxisAlignItems = "CENTER";
+  stage.layoutAlign = "STRETCH";
+  for (const s of specimens) stage.appendChild(s);
+  outer.appendChild(stage);
+
+  return outer;
+}
+
+function buildCardElevationSection() {
+  const specimens = CARD_ELEVATIONS.map(el => buildCaptionedSpecimen({
+    shadow: el.shadow,
+    radius: 12, // show elevations at default xl radius
+    w: 180, h: 110,
+    caption: el.id,
+    sub: el.id === "flat" ? "shadow-none" : `shadow-${el.id}`,
+    isDefault: el.id === "xs",
+  }));
+  return buildCardDimensionFrame({
+    title: "ELEVATION",
+    subtitle: "From flat for in-page tables to lg for floating overlays",
+    propPill: "elevation",
+    specimens,
+  });
+}
+
+function buildCardRadiusSection() {
+  // Show at default xs elevation so radius is the variable
+  const xsShadow = CARD_ELEVATIONS.find(e => e.id === "xs").shadow;
+  const specimens = CARD_RADII.map(r => buildCaptionedSpecimen({
+    shadow: xsShadow,
+    radius: r.value,
+    w: 180, h: 110,
+    caption: r.id,
+    sub: `${r.value}px`,
+    isDefault: r.id === "xl",
+  }));
+  return buildCardDimensionFrame({
+    title: "RADIUS",
+    subtitle: "Match the card radius to the hierarchy it anchors — bigger cards wear bigger corners",
+    propPill: "radius",
+    specimens,
+  });
+}
+
+function buildCardInteractiveSection() {
+  // Show each hover-target shadow at its applied state (resting view of the
+  // hover result) — same approach the web page uses.
+  const sm  = CARD_ELEVATIONS.find(e => e.id === "sm").shadow;
+  const md  = CARD_ELEVATIONS.find(e => e.id === "md").shadow;
+  const lg  = CARD_ELEVATIONS.find(e => e.id === "lg").shadow;
+  const glow = [{
+    type: "DROP_SHADOW",
+    color: { r: 255/255, g: 121/255, b: 24/255, a: 0.35 },
+    offset: { x: 0, y: 0 }, radius: 24, spread: 0,
+    visible: true, blendMode: "NORMAL",
+  }];
+  const defs = [
+    { shadow: sm,  caption: "Subtle",     sub: "shadow-xs → sm",    propValue: 'hoverElevation="sm"' },
+    { shadow: md,  caption: "Standard",   sub: "shadow-xs → md",    propValue: 'hoverElevation="md"',   isDefault: true },
+    { shadow: lg,  caption: "Prominent",  sub: "shadow-xs → lg",    propValue: 'hoverElevation="lg"' },
+    { shadow: glow,caption: "Brand glow", sub: "shadow-xs → glow",  propValue: 'hoverElevation="glow-brand"' },
+  ];
+  const specimens = defs.map(d => {
+    const col = buildCaptionedSpecimen({
+      shadow: d.shadow, radius: 12, w: 180, h: 110,
+      caption: d.caption, sub: d.sub, isDefault: d.isDefault,
+    });
+    // append the propValue line in brand text
+    const pv = text(d.propValue, { size: 11, weight: "Medium", color: COLORS.brand[700], colorVar: "color/brand/700" });
+    pv.textAutoResize = "HEIGHT";
+    col.appendChild(pv);
+    return col;
+  });
+  return buildCardDimensionFrame({
+    title: "INTERACTIVE",
+    subtitle: "Every target resolves to a shadow token — the grid shows each card at its hover state so you can compare at rest",
+    propPill: "hoverElevation",
+    specimens,
+  });
+}
+
+function buildCardExplicitStateSection() {
+  const xsShadow = CARD_ELEVATIONS.find(e => e.id === "xs").shadow;
+  const innerSm = [{
+    type: "INNER_SHADOW",
+    color: { r: 16/255, g: 24/255, b: 40/255, a: 0.06 },
+    offset: { x: 0, y: 2 }, radius: 4, spread: 0,
+    visible: true, blendMode: "NORMAL",
+  }];
+  const defaultCol = buildCaptionedSpecimen({
+    shadow: xsShadow, radius: 12, w: 220, h: 120,
+    caption: "Default", sub: "Resting surface",
+  });
+  defaultCol.appendChild(text("<Card>", { size: 11, weight: "Medium", color: COLORS.gray[700], colorVar: "color/gray/700" }));
+
+  const pressedCol = buildCaptionedSpecimen({
+    shadow: innerSm, radius: 12, w: 220, h: 120,
+    caption: "Pressed", sub: "shadow-inner-sm · bg-gray-50",
+    fillHex: COLORS.gray[50], fillVar: "color/gray/50",
+  });
+  const pv = text("<Card pressed>", { size: 11, weight: "Medium", color: COLORS.brand[700], colorVar: "color/brand/700" });
+  pv.textAutoResize = "HEIGHT";
+  pressedCol.appendChild(pv);
+
+  return buildCardDimensionFrame({
+    title: "EXPLICIT STATE",
+    subtitle: "Not a hover transition — a prop you set when the card is selected, pinned, or active",
+    propPill: "pressed",
+    specimens: [defaultCol, pressedCol],
+  });
+}
+
 async function buildCard(parent) {
   // Documentation siblings land in `parent` before and after the ComponentSet
   // so a designer opening this page sees the same framing as the Showcase.
 
   parent.appendChild(buildCardHeadingBlock());
   parent.appendChild(buildCardPrincipleBlock());
+
+  // Per-dimension showcase sections (mirrors the web Cards page)
+  parent.appendChild(buildCardElevationSection());
+  parent.appendChild(buildCardRadiusSection());
+  parent.appendChild(buildCardInteractiveSection());
+  parent.appendChild(buildCardExplicitStateSection());
 
   const variants = [];
   // Order outer loop by radius so same-radius rows appear together in
