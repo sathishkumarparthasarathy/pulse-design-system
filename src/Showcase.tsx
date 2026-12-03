@@ -26,6 +26,8 @@ import {
   TooltipContent,
   TooltipRich,
   Toast,
+  AlertDialog,
+  type AlertIntent,
   Bell,
   ArrowRight,
   Search,
@@ -54,6 +56,8 @@ import {
   InfoCircle,
   Edit,
   Folder,
+  AlertTriangle,
+  AlertCircle,
   icons as iconRegistry,
   type IconName,
 } from "@/components";
@@ -68,7 +72,7 @@ type PageId =
   | "colors" | "gradients" | "shadows-blurs" | "spacing-grids" | "typography" | "icons"
   | "buttons" | "button-group" | "social-buttons" | "close-button"
   | "badges" | "badge-groups" | "status-pills" | "forms" | "cards"
-  | "avatars" | "tooltips" | "toasts"
+  | "avatars" | "tooltips" | "toasts" | "alert-dialogs"
   | "dialogs" | "popovers" | "dropdowns";
 
 type IconCmp = React.ComponentType<React.SVGProps<SVGSVGElement>>;
@@ -97,6 +101,7 @@ const NAV: NavItem[] = [
   { kind: "link", id: "cards",          label: "Cards",           icon: Folder },
   { kind: "link", id: "tooltips",       label: "Tooltips",        icon: InfoCircle },
   { kind: "link", id: "toasts",         label: "Toasts",          icon: Bell },
+  { kind: "link", id: "alert-dialogs",  label: "Alert dialogs",   icon: AlertTriangle },
 ];
 
 // Adapt the `usePageRoute` validator below to read from the new shape
@@ -2915,6 +2920,330 @@ function ToastsPage() {
 }
 
 /* =========================================================================
+   Alert dialogs
+   ========================================================================= */
+
+const INTENT_META: Record<
+  AlertIntent,
+  { label: string; icon: React.ComponentType<{ className?: string }>; haloBg: string; haloRing: string; iconColor: string; confirmLabel: string }
+> = {
+  info:        { label: "Info",        icon: InfoCircle,    haloBg: "bg-brand-100",   haloRing: "ring-brand-50",   iconColor: "text-brand-600",   confirmLabel: "Continue" },
+  warning:     { label: "Warning",     icon: AlertTriangle, haloBg: "bg-warning-100", haloRing: "ring-warning-50", iconColor: "text-warning-600", confirmLabel: "Proceed anyway" },
+  destructive: { label: "Destructive", icon: Trash,         haloBg: "bg-error-100",   haloRing: "ring-error-50",   iconColor: "text-error-600",   confirmLabel: "Delete" },
+  success:     { label: "Success",     icon: CheckCircle,   haloBg: "bg-success-100", haloRing: "ring-success-50", iconColor: "text-success-600", confirmLabel: "Done" },
+};
+
+/** Static, non-interactive specimen that looks exactly like an open AlertDialog.
+ *  Rendered on the page as a card so viewers see the surface without opening a modal. */
+function AlertSpecimen({
+  intent,
+  title,
+  description,
+  confirmLabel,
+  isDefault,
+  requireConfirm,
+}: {
+  intent: AlertIntent;
+  title: string;
+  description: string;
+  confirmLabel?: string;
+  isDefault?: boolean;
+  requireConfirm?: string;
+}) {
+  const meta = INTENT_META[intent];
+  const Icon = meta.icon;
+  const confirmHierarchy =
+    intent === "destructive" ? ("destructive-primary" as const) : ("primary" as const);
+
+  return (
+    <div className="flex flex-col gap-3">
+      {/* The dialog surface */}
+      <div
+        className="w-full bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden"
+        role="presentation"
+        aria-hidden="true"
+      >
+        <div className="flex flex-col gap-4 px-6 pt-6">
+          <span
+            className={`flex h-12 w-12 items-center justify-center rounded-full ring-8 shrink-0 ${meta.haloBg} ${meta.haloRing} ${meta.iconColor}`}
+          >
+            <Icon className="h-6 w-6" />
+          </span>
+          <div className="flex flex-col gap-1">
+            <div className="text-lg font-semibold leading-7 text-gray-900">{title}</div>
+            <div className="text-sm text-gray-600 leading-5">{description}</div>
+          </div>
+        </div>
+        {requireConfirm && (
+          <div className="flex flex-col gap-2 px-6 pt-4">
+            <div className="flex flex-col gap-1.5">
+              <div className="text-sm text-gray-700">
+                To confirm, type{" "}
+                <span className="font-mono font-semibold text-gray-900">{requireConfirm}</span>{" "}
+                below.
+              </div>
+              <div className="h-10 rounded-lg border border-gray-300 bg-white shadow-xs" />
+            </div>
+          </div>
+        )}
+        <div className="flex gap-3 px-6 pt-6 pb-6 justify-end">
+          <Button hierarchy="secondary-gray" className="min-w-[96px]">Cancel</Button>
+          <Button hierarchy={confirmHierarchy} className="min-w-[96px]">{confirmLabel ?? meta.confirmLabel}</Button>
+        </div>
+      </div>
+
+      {/* Caption */}
+      <div className="text-center">
+        <div className="font-mono text-sm text-gray-900 flex items-center justify-center gap-2">
+          <span>{meta.label}</span>
+          {isDefault && (
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-gray-200 text-gray-700 text-[10px] font-semibold uppercase tracking-wider">
+              Default
+            </span>
+          )}
+        </div>
+        <div className="font-mono text-xs text-brand-700 mt-1">intent="{intent}"</div>
+      </div>
+    </div>
+  );
+}
+
+/** A live button that opens an AlertDialog for each intent. */
+function AlertLiveTrigger({ intent }: { intent: AlertIntent }) {
+  const [open, setOpen] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
+  const meta = INTENT_META[intent];
+
+  const handleConfirm = async () => {
+    setLoading(true);
+    await new Promise((r) => setTimeout(r, 900));
+    setLoading(false);
+    setOpen(false);
+  };
+
+  const buttonHierarchy =
+    intent === "destructive" ? ("destructive-secondary" as const) : ("secondary-gray" as const);
+
+  return (
+    <>
+      <Button hierarchy={buttonHierarchy} onClick={() => setOpen(true)}>
+        Open {meta.label.toLowerCase()}
+      </Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        intent={intent}
+        title={
+          intent === "destructive"
+            ? "Delete workspace?"
+            : intent === "warning"
+            ? "Unsaved changes"
+            : intent === "success"
+            ? "Changes published"
+            : "Continue to checkout?"
+        }
+        description={
+          intent === "destructive"
+            ? "This will permanently delete the Acme workspace and all of its decision flows. This action cannot be undone."
+            : intent === "warning"
+            ? "You have unsaved changes to this rule set. Leaving this page will discard them."
+            : intent === "success"
+            ? "Rule set v4 is now live. All downstream decisions will pick up the new logic on the next request."
+            : "You'll be redirected to Stripe to complete the payment for 12 additional seats."
+        }
+        confirmLabel={meta.confirmLabel}
+        loading={loading}
+        onConfirm={handleConfirm}
+        requireConfirmText={intent === "destructive" ? "acme-workspace" : undefined}
+      />
+    </>
+  );
+}
+
+function AlertDialogsPage() {
+  return (
+    <section data-page="alert-dialogs">
+      <PageHeader
+        title="Alert dialogs"
+        subtitle="Decision primitive · 4 intents · non-dismissable by default · type-to-confirm for destructive"
+      />
+
+      {/* Design principle */}
+      <div className="relative mb-6 overflow-hidden rounded-xl border border-gray-200 bg-gradient-to-br from-brand-50/60 via-white to-white">
+        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-brand-500 via-brand-400 to-transparent" />
+
+        <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6 md:gap-8 p-6 md:p-7">
+          {/* Left · a working alert dialog diagram */}
+          <div className="flex items-center justify-center">
+            <div className="relative w-full max-w-[160px]">
+              <div className="bg-white border border-gray-200 rounded-xl shadow-md overflow-hidden" aria-hidden="true">
+                <div className="px-3 pt-3">
+                  <div className="w-7 h-7 rounded-full bg-error-100 ring-4 ring-error-50 flex items-center justify-center">
+                    <Trash className="w-3.5 h-3.5 text-error-600" />
+                  </div>
+                  <div className="h-2 w-3/4 rounded bg-gray-900 mt-2" />
+                  <div className="h-1.5 w-full rounded bg-gray-300 mt-1.5" />
+                  <div className="h-1.5 w-5/6 rounded bg-gray-300 mt-1" />
+                </div>
+                <div className="flex gap-1.5 px-3 pt-3 pb-3 justify-end">
+                  <div className="h-5 w-10 rounded-md bg-white border border-gray-200" />
+                  <div className="h-5 w-10 rounded-md bg-error-600" />
+                </div>
+              </div>
+              <div className="absolute -left-2 top-[18px] -translate-x-full font-mono text-[9px] text-gray-500 whitespace-nowrap hidden md:block">Halo</div>
+              <div className="absolute -left-2 top-[38px] -translate-x-full font-mono text-[9px] text-gray-500 whitespace-nowrap hidden md:block">Title</div>
+              <div className="absolute -left-2 bottom-[10px] -translate-x-full font-mono text-[9px] text-gray-500 whitespace-nowrap hidden md:block">Actions</div>
+            </div>
+          </div>
+
+          {/* Right · prose */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-brand-500 text-white">
+                <AlertCircle className="w-3 h-3" aria-hidden="true" />
+              </span>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-brand-700">Design principle</div>
+            </div>
+            <p className="text-[15px] text-gray-800 leading-relaxed max-w-2xl">
+              An alert dialog <strong className="text-gray-900">blocks the flow</strong> until the user decides.
+              Unlike a plain dialog, it is non-dismissable by default — no X, no Esc, no overlay click —
+              because every one of them exists to force a conscious yes or no.
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5 mt-3">
+              <code className="font-mono text-xs bg-white px-2 py-1 rounded border border-gray-200 text-gray-800">intent</code>
+              <code className="font-mono text-xs bg-white px-2 py-1 rounded border border-gray-200 text-gray-800">loading</code>
+              <code className="font-mono text-xs bg-white px-2 py-1 rounded border border-gray-200 text-gray-800">requireConfirmText</code>
+            </div>
+            <p className="text-sm text-gray-600 mt-3 italic">
+              Reach for AlertDialog only when the choice matters — use Dialog for forms and Toast for confirmations.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Intents */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs">
+        <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Intent</div>
+            <div className="text-sm text-gray-600 mt-1">
+              The icon halo + confirm button tone carry the weight of the decision
+            </div>
+          </div>
+          <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">intent</code>
+        </div>
+        <div className="px-8 py-12 bg-gray-100 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12">
+          <AlertSpecimen
+            intent="info"
+            title="Continue to checkout?"
+            description="You'll be redirected to Stripe to complete payment for 12 additional seats."
+            isDefault
+          />
+          <AlertSpecimen
+            intent="warning"
+            title="Unsaved changes"
+            description="You have unsaved changes to this rule set. Leaving this page will discard them."
+            confirmLabel="Discard changes"
+          />
+          <AlertSpecimen
+            intent="destructive"
+            title="Delete project?"
+            description="This will permanently delete the acme-api project and all of its data. This action cannot be undone."
+            confirmLabel="Delete project"
+          />
+          <AlertSpecimen
+            intent="success"
+            title="Changes published"
+            description="Rule set v4 is now live. All downstream decisions will pick up the new logic on the next request."
+            confirmLabel="Done"
+          />
+        </div>
+      </div>
+
+      {/* Type to confirm */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
+        <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Type to confirm</div>
+            <div className="text-sm text-gray-600 mt-1">
+              Add an inline input that must match a magic string before the confirm button enables — reserve for irreversible destructive actions
+            </div>
+          </div>
+          <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">requireConfirmText</code>
+        </div>
+        <div className="px-8 py-12 bg-gray-100 flex justify-center">
+          <div className="w-full max-w-md">
+            <AlertSpecimen
+              intent="destructive"
+              title="Delete workspace?"
+              description="This will permanently delete the Acme workspace, 24 decision flows, and 1.2M historical decisions."
+              confirmLabel="Delete workspace"
+              requireConfirm="acme-workspace"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Live triggers */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
+        <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Try it</div>
+            <div className="text-sm text-gray-600 mt-1">
+              Each button opens a real AlertDialog — the destructive one asks you to type <code className="font-mono text-xs">acme-workspace</code>, confirm fakes an async request
+            </div>
+          </div>
+          <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">open · onConfirm</code>
+        </div>
+        <div className="px-8 py-10 bg-gray-100 flex flex-wrap gap-3 justify-center">
+          <AlertLiveTrigger intent="info" />
+          <AlertLiveTrigger intent="warning" />
+          <AlertLiveTrigger intent="destructive" />
+          <AlertLiveTrigger intent="success" />
+        </div>
+      </div>
+
+      {/* Usage */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
+        <div className="px-6 py-5 border-b border-gray-200">
+          <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Usage</div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-gray-200">
+          <div className="p-6">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="inline-flex w-5 h-5 rounded-full bg-success-100 text-success-700 items-center justify-center">
+                <CheckCircle className="w-3 h-3" />
+              </span>
+              <div className="text-sm font-semibold text-gray-900">Do</div>
+            </div>
+            <ul className="space-y-2 text-sm text-gray-700 list-disc pl-5">
+              <li>Use for irreversible or high-consequence actions: delete, discard, publish.</li>
+              <li>Keep the title a plain question, the description the actual consequence.</li>
+              <li>Pair destructive intent with type-to-confirm when real data is at stake.</li>
+              <li>Use <code className="font-mono text-xs">loading</code> while the confirm action is in flight.</li>
+            </ul>
+          </div>
+          <div className="p-6">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="inline-flex w-5 h-5 rounded-full bg-error-100 text-error-700 items-center justify-center">
+                <XClose className="w-3 h-3" />
+              </span>
+              <div className="text-sm font-semibold text-gray-900">Don't</div>
+            </div>
+            <ul className="space-y-2 text-sm text-gray-700 list-disc pl-5">
+              <li>Don't use AlertDialog for a form — use Dialog with FormDialog composition instead.</li>
+              <li>Don't use it to deliver information the user can act on later — use Toast.</li>
+              <li>Don't make the cancel button the primary — the destructive action owns its intent.</li>
+              <li>Don't stack alert dialogs — the second one is almost always a Toast.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================================
    Root
    ========================================================================= */
 
@@ -2946,6 +3275,7 @@ export function Showcase() {
             {page === "cards" && <CardsPage />}
             {page === "tooltips" && <TooltipsPage />}
             {page === "toasts" && <ToastsPage />}
+            {page === "alert-dialogs" && <AlertDialogsPage />}
           </main>
         </div>
 

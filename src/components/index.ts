@@ -63,6 +63,9 @@ export {
 } from "./Dialog";
 export type { DialogContentProps, DialogTitleProps, DialogSize } from "./Dialog";
 
+export { AlertDialog } from "./AlertDialog";
+export type { AlertDialogProps, AlertIntent } from "./AlertDialog";
+
 export {
   Popover,
   PopoverTrigger,
