@@ -29,6 +29,11 @@ import {
   AlertDialog,
   type AlertIntent,
   FeaturedIcon,
+  Illustration,
+  ILLUSTRATIONS,
+  ILLUSTRATION_CATEGORIES,
+  type IllustrationCategory,
+  type IllustrationStatus,
   Bell,
   ArrowRight,
   Search,
@@ -73,7 +78,7 @@ type PageId =
   | "colors" | "gradients" | "shadows-blurs" | "spacing-grids" | "typography" | "icons"
   | "buttons" | "button-group" | "social-buttons" | "close-button"
   | "badges" | "badge-groups" | "status-pills" | "forms" | "cards"
-  | "avatars" | "tooltips" | "toasts" | "alert-dialogs"
+  | "avatars" | "tooltips" | "toasts" | "alert-dialogs" | "illustrations"
   | "dialogs" | "popovers" | "dropdowns";
 
 type IconCmp = React.ComponentType<React.SVGProps<SVGSVGElement>>;
@@ -89,6 +94,7 @@ const NAV: NavItem[] = [
   { kind: "link", id: "spacing-grids",  label: "Spacing & grids", icon: Grid },
   { kind: "link", id: "typography",     label: "Typography",      icon: File },
   { kind: "link", id: "icons",          label: "Icons",           icon: HelpCircle },
+  { kind: "link", id: "illustrations",  label: "Illustrations",   icon: Stars01 },
   { kind: "group", label: "Components" },
   { kind: "link", id: "buttons",        label: "Buttons",         icon: Plus },
   { kind: "link", id: "button-group",   label: "Button group",    icon: Menu },
@@ -3058,6 +3064,28 @@ function AlertLiveTrigger({ intent }: { intent: AlertIntent }) {
   );
 }
 
+function AlertLiveTriggerIllustrated() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <Button hierarchy="secondary-color" leadingIcon={<Stars01 />} onClick={() => setOpen(true)}>
+        Open illustrated
+      </Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        intent="success"
+        illustration="lending-approved"
+        title="Loan approved"
+        description="Funds of $18,500 will land in your Acme Federal Credit Union checking account within 24 hours."
+        confirmLabel="Done"
+        cancelLabel="View letter"
+        onConfirm={() => setOpen(false)}
+      />
+    </>
+  );
+}
+
 function AlertDialogsPage() {
   return (
     <section data-page="alert-dialogs">
@@ -3247,6 +3275,80 @@ function AlertDialogsPage() {
         </div>
       </div>
 
+      {/* Illustrated dialogs — pulls from the Pulse illustration library */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
+        <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Illustrated header</div>
+            <div className="text-sm text-gray-600 mt-1">
+              For high-consequence or celebratory moments, replace the FeaturedIcon with a full illustration — pull from the <a href="#illustrations" className="text-brand-700 underline underline-offset-2">47-piece Pulse library</a>
+            </div>
+          </div>
+          <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">illustration</code>
+        </div>
+        <div className="px-8 py-12 bg-gray-100 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12">
+          {/* Success — loan approved */}
+          <div className="flex flex-col gap-3">
+            <div
+              className="w-full bg-white border border-gray-100 rounded-2xl overflow-hidden"
+              style={{ boxShadow: "0 24px 48px -12px rgba(16,24,40,0.18), 0 0 0 1px rgba(16,24,40,0.04)" }}
+              role="presentation"
+              aria-hidden="true"
+            >
+              <div className="relative overflow-hidden bg-gradient-to-b from-gray-50 to-white border-b border-gray-100">
+                <div className="relative flex items-center justify-center py-5">
+                  <Illustration name="lending-approved" size="sm" />
+                </div>
+              </div>
+              <div className="flex flex-col gap-1 px-6 pt-5 pr-6">
+                <div className="text-lg font-semibold leading-7 text-gray-900">Loan approved</div>
+                <div className="text-sm text-gray-600 leading-5">
+                  Funds of $18,500 will land in your Acme Federal Credit Union checking account within 24 hours.
+                </div>
+              </div>
+              <div className="flex gap-3 px-6 pt-8 pb-6 justify-end">
+                <Button hierarchy="secondary-gray" className="min-w-[104px]">View letter</Button>
+                <Button hierarchy="primary" className="min-w-[104px]">Done</Button>
+              </div>
+            </div>
+            <div className="text-center">
+              <div className="font-mono text-sm text-gray-900">Success · celebration</div>
+              <div className="font-mono text-xs text-brand-700 mt-1">illustration="lending-approved"</div>
+            </div>
+          </div>
+
+          {/* Error — payment failed */}
+          <div className="flex flex-col gap-3">
+            <div
+              className="w-full bg-white border border-gray-100 rounded-2xl overflow-hidden"
+              style={{ boxShadow: "0 24px 48px -12px rgba(16,24,40,0.18), 0 0 0 1px rgba(16,24,40,0.04)" }}
+              role="presentation"
+              aria-hidden="true"
+            >
+              <div className="relative overflow-hidden bg-gradient-to-b from-gray-50 to-white border-b border-gray-100">
+                <div className="relative flex items-center justify-center py-5">
+                  <Illustration name="payments-payment-failed" size="sm" />
+                </div>
+              </div>
+              <div className="flex flex-col gap-1 px-6 pt-5 pr-6">
+                <div className="text-lg font-semibold leading-7 text-gray-900">Payment failed</div>
+                <div className="text-sm text-gray-600 leading-5">
+                  Your bank declined the $420.00 payment. Try a different method to avoid a missed payment on Dec 12.
+                </div>
+              </div>
+              <div className="flex gap-3 px-6 pt-8 pb-6 justify-end">
+                <Button hierarchy="secondary-gray" className="min-w-[104px]">Later</Button>
+                <Button hierarchy="primary" className="min-w-[104px]">Try again</Button>
+              </div>
+            </div>
+            <div className="text-center">
+              <div className="font-mono text-sm text-gray-900">Error · recovery</div>
+              <div className="font-mono text-xs text-brand-700 mt-1">illustration="payments-payment-failed"</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Live triggers */}
       <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
         <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
@@ -3263,6 +3365,7 @@ function AlertDialogsPage() {
           <AlertLiveTrigger intent="warning" />
           <AlertLiveTrigger intent="destructive" />
           <AlertLiveTrigger intent="success" />
+          <AlertLiveTriggerIllustrated />
         </div>
       </div>
 
@@ -3307,6 +3410,149 @@ function AlertDialogsPage() {
 }
 
 /* =========================================================================
+   Illustrations
+   ========================================================================= */
+
+const STATUS_DOT: Record<IllustrationStatus, string> = {
+  none:    "bg-gray-300",
+  success: "bg-success-500",
+  pending: "bg-warning-500",
+  error:   "bg-error-500",
+  info:    "bg-brand-500",
+};
+
+const STATUS_LABEL: Record<IllustrationStatus, string> = {
+  none:    "Neutral",
+  success: "Success",
+  pending: "Pending",
+  error:   "Error",
+  info:    "Info",
+};
+
+function IllustrationsPage() {
+  const [query, setQuery] = React.useState("");
+  const q = query.trim().toLowerCase();
+
+  const grouped = React.useMemo(() => {
+    const out: Record<string, typeof ILLUSTRATIONS> = {};
+    ILLUSTRATIONS.filter(
+      (i) =>
+        !q ||
+        i.name.toLowerCase().includes(q) ||
+        i.use.toLowerCase().includes(q) ||
+        i.id.includes(q),
+    ).forEach((i) => {
+      (out[i.category] = out[i.category] ?? []).push(i);
+    });
+    return out;
+  }, [q]);
+
+  const totalShown = Object.values(grouped).reduce((n, arr) => n + arr.length, 0);
+
+  return (
+    <section data-page="illustrations">
+      <PageHeader
+        title="Illustrations"
+        subtitle="Soft-shadow UI · 47 illustrations · 24 with a status badge · built on PULSE tokens and Lucide"
+      />
+
+      {/* Principles */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs">
+        <div className="grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-gray-200">
+          <div className="p-5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Colour</div>
+            <div className="flex gap-1.5 mt-2">
+              {["#EEF4FF", "#C7D7FE", "#A4BCFD", "#444CE7", "#E3E8EF"].map((c) => (
+                <span key={c} className="w-4 h-4 rounded-full" style={{ background: c, boxShadow: "inset 0 0 0 1px rgba(16,24,40,0.06)" }} />
+              ))}
+            </div>
+            <p className="text-sm text-gray-600 mt-2 leading-5">Indigo for the art, gray-200 for content. No brand orange — that's for buttons.</p>
+          </div>
+          <div className="p-5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Badges</div>
+            <div className="flex gap-1.5 mt-2">
+              {["bg-success-500", "bg-warning-500", "bg-error-500", "bg-brand-500"].map((c, i) => (
+                <span key={i} className={`w-4 h-4 rounded-full ${c}`} />
+              ))}
+            </div>
+            <p className="text-sm text-gray-600 mt-2 leading-5">Only on results: success, pending, error, info. Steps get none.</p>
+          </div>
+          <div className="p-5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Tokens</div>
+            <div className="flex flex-wrap gap-1 mt-2">
+              {["shadow-illus", "glow-*", "radius-xl"].map((t) => (
+                <code key={t} className="font-mono text-[11px] bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded">{t}</code>
+              ))}
+            </div>
+            <p className="text-sm text-gray-600 mt-2 leading-5">Every value maps to a PULSE token.</p>
+          </div>
+          <div className="p-5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Size</div>
+            <div className="flex flex-wrap gap-1 mt-2">
+              <code className="font-mono text-[11px] bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded">S 168×140</code>
+              <code className="font-mono text-[11px] bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded">L 320×240</code>
+            </div>
+            <p className="text-sm text-gray-600 mt-2 leading-5">Never below 120px wide. Keep 24px clear space, heading 16–24px below.</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Search */}
+      <div className="mt-6 flex items-center gap-3 bg-white border border-gray-200 rounded-xl shadow-xs px-4 py-2.5">
+        <Search className="h-4 w-4 text-gray-500 shrink-0" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search by name, use case, or id"
+          className="flex-1 bg-transparent border-0 outline-none text-sm text-gray-900 placeholder:text-gray-500"
+        />
+        <span className="font-mono text-xs text-gray-500">{totalShown} of {ILLUSTRATIONS.length}</span>
+      </div>
+
+      {/* Gallery */}
+      {Object.entries(ILLUSTRATION_CATEGORIES).map(([cat, meta]) => {
+        const items = grouped[cat as IllustrationCategory];
+        if (!items || items.length === 0) return null;
+        return (
+          <div key={cat} className="mt-8">
+            <div className="flex items-baseline gap-2 mb-4">
+              <h2 className="text-lg font-semibold text-gray-900">{meta.label}</h2>
+              <span className="text-sm text-gray-500">{items.length}</span>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {items.map((it) => (
+                <div
+                  key={it.id}
+                  className="bg-white border border-gray-200 rounded-xl overflow-hidden group hover:shadow-md transition-shadow"
+                >
+                  <div className="bg-gray-50 h-[160px] flex items-center justify-center">
+                    <Illustration name={it.id} size="sm" className="!w-[168px] !h-[140px]" />
+                  </div>
+                  <div className="p-3 border-t border-gray-100">
+                    <div className="flex items-center gap-2">
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${STATUS_DOT[it.status]}`} title={STATUS_LABEL[it.status]} />
+                      <div className="text-sm font-medium text-gray-900 truncate">{it.name}</div>
+                    </div>
+                    <div className="text-xs text-gray-500 mt-0.5 truncate">{it.use}</div>
+                    <code className="font-mono text-[10px] text-gray-400 mt-1 block truncate">{it.id}</code>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      {totalShown === 0 && (
+        <div className="mt-12 text-center text-sm text-gray-500 py-16 bg-gray-50 border border-gray-200 rounded-xl">
+          No illustrations match "{query}".
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* =========================================================================
    Root
    ========================================================================= */
 
@@ -3339,6 +3585,7 @@ export function Showcase() {
             {page === "tooltips" && <TooltipsPage />}
             {page === "toasts" && <ToastsPage />}
             {page === "alert-dialogs" && <AlertDialogsPage />}
+            {page === "illustrations" && <IllustrationsPage />}
           </main>
         </div>
 

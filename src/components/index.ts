@@ -76,6 +76,22 @@ export { AlertDialog } from "./AlertDialog";
 export type { AlertDialogProps, AlertIntent } from "./AlertDialog";
 
 export {
+  Illustration,
+  ILLUSTRATION_BASE,
+  ILLUSTRATIONS,
+  ILLUSTRATION_BY_ID,
+  CATEGORIES as ILLUSTRATION_CATEGORIES,
+} from "../illustrations";
+export type {
+  IllustrationProps,
+  IllustrationSize,
+  IllustrationId,
+  IllustrationMeta,
+  IllustrationStatus,
+  IllustrationCategory,
+} from "../illustrations";
+
+export {
   Popover,
   PopoverTrigger,
   PopoverAnchor,

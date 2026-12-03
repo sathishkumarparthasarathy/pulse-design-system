@@ -15,6 +15,7 @@ import {
   type FeaturedIconTheme,
   type FeaturedIconPattern,
 } from "./FeaturedIcon";
+import { Illustration, type IllustrationId } from "../illustrations";
 import {
   AlertTriangle,
   CheckCircle,
@@ -68,6 +69,12 @@ export interface AlertDialogProps {
   iconTheme?: FeaturedIconTheme;
   /** Radiating backdrop behind the icon. Defaults to "circles". */
   iconPattern?: FeaturedIconPattern;
+  /**
+   * Replace the FeaturedIcon with a full illustration in a top-aligned
+   * hero band. Use for high-consequence or celebratory moments where
+   * the extra storytelling earns its space.
+   */
+  illustration?: IllustrationId;
 
   title: React.ReactNode;
   description?: React.ReactNode;
@@ -100,6 +107,7 @@ export const AlertDialog = React.forwardRef<HTMLDivElement, AlertDialogProps>(
       icon,
       iconTheme = "modern",
       iconPattern = "circles",
+      illustration,
       title,
       description,
       confirmLabel = "Confirm",
@@ -166,26 +174,67 @@ export const AlertDialog = React.forwardRef<HTMLDivElement, AlertDialogProps>(
               className
             )}
           >
-            {/* Header — FeaturedIcon anchors on left, title/description flow right */}
-            <div className="flex gap-4 px-6 pt-6 pr-6">
-              <FeaturedIcon
-                icon={Icon}
-                intent={intent}
-                theme={iconTheme}
-                pattern={iconPattern}
-                size="md"
-              />
-              <div className="flex flex-col gap-1 pt-1 min-w-0 flex-1">
-                <DialogPrimitive.Title className="text-lg font-semibold leading-7 text-gray-900">
-                  {title}
-                </DialogPrimitive.Title>
-                {description && (
-                  <DialogPrimitive.Description className="text-sm text-gray-600 leading-5">
-                    {description}
-                  </DialogPrimitive.Description>
-                )}
+            {illustration ? (
+              <>
+                {/* Illustration band — subtle indigo-leaning wash with a soft grid pattern */}
+                <div className="relative overflow-hidden bg-gradient-to-b from-gray-50 to-white border-b border-gray-100">
+                  {/* Faint grid backdrop, radial-masked to fade at the edges */}
+                  <div
+                    className="pointer-events-none absolute inset-0 text-gray-200"
+                    style={{
+                      WebkitMaskImage:
+                        "radial-gradient(circle at center, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 70%)",
+                      maskImage:
+                        "radial-gradient(circle at center, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 70%)",
+                    }}
+                    aria-hidden="true"
+                  >
+                    <svg width="100%" height="100%" viewBox="0 0 440 180" preserveAspectRatio="none" fill="none">
+                      <defs>
+                        <pattern id="pulse-alert-grid" x="0" y="0" width="22" height="22" patternUnits="userSpaceOnUse">
+                          <path d="M22 0H0V22" stroke="currentColor" strokeOpacity="0.5" />
+                        </pattern>
+                      </defs>
+                      <rect width="440" height="180" fill="url(#pulse-alert-grid)" />
+                    </svg>
+                  </div>
+                  <div className="relative flex items-center justify-center py-6">
+                    <Illustration name={illustration} size="sm" />
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1 px-6 pt-5 pr-6">
+                  <DialogPrimitive.Title className="text-lg font-semibold leading-7 text-gray-900">
+                    {title}
+                  </DialogPrimitive.Title>
+                  {description && (
+                    <DialogPrimitive.Description className="text-sm text-gray-600 leading-5">
+                      {description}
+                    </DialogPrimitive.Description>
+                  )}
+                </div>
+              </>
+            ) : (
+              /* FeaturedIcon header — icon left, title/description right */
+              <div className="flex gap-4 px-6 pt-6 pr-6">
+                <FeaturedIcon
+                  icon={Icon}
+                  intent={intent}
+                  theme={iconTheme}
+                  pattern={iconPattern}
+                  size="md"
+                />
+                <div className="flex flex-col gap-1 pt-1 min-w-0 flex-1">
+                  <DialogPrimitive.Title className="text-lg font-semibold leading-7 text-gray-900">
+                    {title}
+                  </DialogPrimitive.Title>
+                  {description && (
+                    <DialogPrimitive.Description className="text-sm text-gray-600 leading-5">
+                      {description}
+                    </DialogPrimitive.Description>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
 
             {(children || needsConfirm) && (
               <div className="flex flex-col gap-3 px-6 pt-5">
