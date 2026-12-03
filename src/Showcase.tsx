@@ -2039,54 +2039,133 @@ function FormsPage() {
   );
 }
 
+/* Reusable sample fill — content-agnostic so the surface variable
+   is what the eye reads, not the content. */
+function CardSample({ label, sub }: { label: string; sub?: string }) {
+  return (
+    <CardContent>
+      <div className="text-sm font-semibold text-gray-900">{label}</div>
+      {sub && <div className="text-xs text-gray-500 mt-1 font-mono">{sub}</div>}
+    </CardContent>
+  );
+}
+
+function SwatchRow({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">{children}</div>;
+}
+
 function CardsPage() {
   return (
     <section data-page="cards">
-      <PageHeader title="Cards" subtitle="Composable surfaces with header / content / footer" />
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Applications today</CardTitle>
-            <CardDescription>Last 24h activity</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-display-md font-semibold text-gray-900 tracking-tight">2,847</div>
-            <div className="text-sm text-success-700 mt-2 font-medium">↑ 12.3% vs yesterday</div>
-          </CardContent>
-          <CardFooter>
-            <Button hierarchy="link-color" trailingIcon={<ArrowRight />}>View all</Button>
-          </CardFooter>
-        </Card>
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>AI Decisioning</CardTitle>
-              <Badge tone="ai" variant="badge-modern" dot>Live</Badge>
-            </div>
-            <CardDescription>Real-time scoring engine</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <div className="flex justify-between text-sm"><span className="text-gray-600">Auto-approved</span><span className="font-medium">1,932</span></div>
-            <div className="flex justify-between text-sm"><span className="text-gray-600">Sent to review</span><span className="font-medium">487</span></div>
-            <div className="flex justify-between text-sm"><span className="text-gray-600">Declined</span><span className="font-medium">428</span></div>
-          </CardContent>
-          <CardFooter>
-            <span className="text-xs text-gray-600 font-mono">Accuracy: 98.2%</span>
-          </CardFooter>
-        </Card>
-        <Card interactive>
-          <CardHeader>
-            <CardTitle>Recent activity</CardTitle>
-            <CardDescription>Click to expand</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-3">
-              <li className="flex items-center justify-between"><span className="text-sm text-gray-700">App #2891</span><StatusPill status="approved" /></li>
-              <li className="flex items-center justify-between"><span className="text-sm text-gray-700">App #2890</span><StatusPill status="review" /></li>
-              <li className="flex items-center justify-between"><span className="text-sm text-gray-700">App #2889</span><StatusPill status="declined" /></li>
-            </ul>
-          </CardContent>
-        </Card>
+      <PageHeader
+        title="Cards"
+        subtitle="Surface primitive · elevation × radius × interactive · Header / Content / Footer anatomy"
+      />
+
+      <div className="space-y-4">
+
+        {/* 01 · Elevation */}
+        <NumberedSection
+          num={1}
+          title="Elevation"
+          description="shadow-{flat · xs · sm · md · lg} · default xs"
+        >
+          <SwatchRow>
+            <Card elevation="flat"><CardSample label="flat"  sub="shadow-none" /></Card>
+            <Card elevation="xs"  ><CardSample label="xs"    sub="shadow-xs (default)" /></Card>
+            <Card elevation="sm"  ><CardSample label="sm"    sub="shadow-sm" /></Card>
+            <Card elevation="md"  ><CardSample label="md"    sub="shadow-md" /></Card>
+            <Card elevation="lg"  ><CardSample label="lg"    sub="shadow-lg" /></Card>
+          </SwatchRow>
+        </NumberedSection>
+
+        {/* 02 · Radius */}
+        <NumberedSection
+          num={2}
+          title="Radius"
+          description="rounded-{md · lg · xl · 2xl} · default xl"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <Card radius="md" ><CardSample label="md"  sub="6px" /></Card>
+            <Card radius="lg" ><CardSample label="lg"  sub="8px" /></Card>
+            <Card radius="xl" ><CardSample label="xl"  sub="12px (default)" /></Card>
+            <Card radius="2xl"><CardSample label="2xl" sub="16px" /></Card>
+          </div>
+        </NumberedSection>
+
+        {/* 03 · Interactive */}
+        <NumberedSection
+          num={3}
+          title="Interactive"
+          description="hover lifts to shadow-md · cursor-pointer · opt-in"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <Card>
+              <CardSample label="Default" sub="Hover: no change" />
+            </Card>
+            <Card interactive>
+              <CardSample label="Interactive" sub="Hover to lift" />
+            </Card>
+          </div>
+        </NumberedSection>
+
+        {/* 04 · Anatomy */}
+        <NumberedSection
+          num={4}
+          title="Anatomy"
+          description="Header · Content · Footer · each a composable slot"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <Card>
+              <CardHeader>
+                <CardTitle>Full card</CardTitle>
+                <CardDescription>Header + content + footer</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-700">Body copy sits in <code className="font-mono text-xs bg-gray-50 px-1 py-0.5 rounded">CardContent</code> at <code className="font-mono text-xs bg-gray-50 px-1 py-0.5 rounded">px-6 py-5</code>.</p>
+              </CardContent>
+              <CardFooter>
+                <Button hierarchy="secondary-gray" size="sm">Cancel</Button>
+                <Button hierarchy="primary" size="sm">Save</Button>
+              </CardFooter>
+            </Card>
+            <Card>
+              <CardContent>
+                <div className="text-sm font-semibold text-gray-900">Content only</div>
+                <p className="text-sm text-gray-600 mt-2">Header and footer are optional — a card can be a single <code className="font-mono text-xs bg-gray-50 px-1 py-0.5 rounded">CardContent</code> block.</p>
+              </CardContent>
+            </Card>
+          </div>
+        </NumberedSection>
+
+        {/* 05 · Spec */}
+        <NumberedSection
+          num={5}
+          title="Surface tokens"
+          description="The values this primitive bakes in"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1 text-sm">
+            {[
+              ["Background",      "bg-white",                 "color/base/white"],
+              ["Border",          "border border-gray-200",   "1px · color/gray/200"],
+              ["Header padding",  "px-6 pt-5 pb-5",           "24px / 20px / 20px"],
+              ["Header divider",  "border-b border-gray-200", "1px · color/gray/200"],
+              ["Content padding", "px-6 py-5",                "24px / 20px"],
+              ["Footer padding",  "px-6 py-4",                "24px / 16px"],
+              ["Footer surface",  "bg-gray-50",               "color/gray/50"],
+              ["Footer gap",      "gap-3",                    "12px between actions"],
+            ].map(([label, cls, px]) => (
+              <div key={label} className="flex items-center justify-between gap-4 py-2 border-b border-gray-100 last:border-0">
+                <span className="text-gray-700">{label}</span>
+                <div className="flex items-center gap-3">
+                  <code className="font-mono text-xs text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded">{cls}</code>
+                  <span className="text-xs text-gray-500">{px}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </NumberedSection>
+
       </div>
     </section>
   );
