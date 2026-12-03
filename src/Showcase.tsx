@@ -28,6 +28,7 @@ import {
   Toast,
   AlertDialog,
   type AlertIntent,
+  FeaturedIcon,
   Bell,
   ArrowRight,
   Search,
@@ -2925,12 +2926,12 @@ function ToastsPage() {
 
 const INTENT_META: Record<
   AlertIntent,
-  { label: string; icon: React.ComponentType<{ className?: string }>; haloBg: string; haloRing: string; iconColor: string; confirmLabel: string }
+  { label: string; icon: React.ComponentType<{ className?: string }>; confirmLabel: string }
 > = {
-  info:        { label: "Info",        icon: InfoCircle,    haloBg: "bg-brand-100",   haloRing: "ring-brand-50",   iconColor: "text-brand-600",   confirmLabel: "Continue" },
-  warning:     { label: "Warning",     icon: AlertTriangle, haloBg: "bg-warning-100", haloRing: "ring-warning-50", iconColor: "text-warning-600", confirmLabel: "Proceed anyway" },
-  destructive: { label: "Destructive", icon: Trash,         haloBg: "bg-error-100",   haloRing: "ring-error-50",   iconColor: "text-error-600",   confirmLabel: "Delete" },
-  success:     { label: "Success",     icon: CheckCircle,   haloBg: "bg-success-100", haloRing: "ring-success-50", iconColor: "text-success-600", confirmLabel: "Done" },
+  info:        { label: "Info",        icon: InfoCircle,    confirmLabel: "Continue" },
+  warning:     { label: "Warning",     icon: AlertTriangle, confirmLabel: "Proceed anyway" },
+  destructive: { label: "Destructive", icon: Trash,         confirmLabel: "Delete" },
+  success:     { label: "Success",     icon: CheckCircle,   confirmLabel: "Done" },
 };
 
 /** Static, non-interactive specimen that looks exactly like an open AlertDialog.
@@ -2957,25 +2958,22 @@ function AlertSpecimen({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* The dialog surface */}
+      {/* The dialog surface — matches live AlertDialog: FeaturedIcon · side-by-side header · 2xl radius · lifted shadow */}
       <div
-        className="w-full bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden"
+        className="w-full bg-white border border-gray-100 rounded-2xl overflow-hidden"
+        style={{ boxShadow: "0 24px 48px -12px rgba(16,24,40,0.18), 0 0 0 1px rgba(16,24,40,0.04)" }}
         role="presentation"
         aria-hidden="true"
       >
-        <div className="flex flex-col gap-4 px-6 pt-6">
-          <span
-            className={`flex h-12 w-12 items-center justify-center rounded-full ring-8 shrink-0 ${meta.haloBg} ${meta.haloRing} ${meta.iconColor}`}
-          >
-            <Icon className="h-6 w-6" />
-          </span>
-          <div className="flex flex-col gap-1">
+        <div className="flex gap-4 px-6 pt-6 pr-6">
+          <FeaturedIcon icon={Icon} intent={intent} theme="modern" pattern="circles" size="md" />
+          <div className="flex flex-col gap-1 pt-1 min-w-0 flex-1">
             <div className="text-lg font-semibold leading-7 text-gray-900">{title}</div>
             <div className="text-sm text-gray-600 leading-5">{description}</div>
           </div>
         </div>
         {requireConfirm && (
-          <div className="flex flex-col gap-2 px-6 pt-4">
+          <div className="flex flex-col gap-3 px-6 pt-5">
             <div className="flex flex-col gap-1.5">
               <div className="text-sm text-gray-700">
                 To confirm, type{" "}
@@ -2986,9 +2984,9 @@ function AlertSpecimen({
             </div>
           </div>
         )}
-        <div className="flex gap-3 px-6 pt-6 pb-6 justify-end">
-          <Button hierarchy="secondary-gray" className="min-w-[96px]">Cancel</Button>
-          <Button hierarchy={confirmHierarchy} className="min-w-[96px]">{confirmLabel ?? meta.confirmLabel}</Button>
+        <div className="flex gap-3 px-6 pt-8 pb-6 justify-end">
+          <Button hierarchy="secondary-gray" className="min-w-[104px]">Cancel</Button>
+          <Button hierarchy={confirmHierarchy} className="min-w-[104px]">{confirmLabel ?? meta.confirmLabel}</Button>
         </div>
       </div>
 
@@ -3075,23 +3073,27 @@ function AlertDialogsPage() {
         <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6 md:gap-8 p-6 md:p-7">
           {/* Left · a working alert dialog diagram */}
           <div className="flex items-center justify-center">
-            <div className="relative w-full max-w-[160px]">
-              <div className="bg-white border border-gray-200 rounded-xl shadow-md overflow-hidden" aria-hidden="true">
-                <div className="px-3 pt-3">
-                  <div className="w-7 h-7 rounded-full bg-error-100 ring-4 ring-error-50 flex items-center justify-center">
-                    <Trash className="w-3.5 h-3.5 text-error-600" />
+            <div className="relative w-full max-w-[180px]">
+              <div
+                className="bg-white border border-gray-100 rounded-2xl overflow-hidden"
+                style={{ boxShadow: "0 16px 32px -8px rgba(16,24,40,0.18), 0 0 0 1px rgba(16,24,40,0.04)" }}
+                aria-hidden="true"
+              >
+                <div className="flex gap-2 px-3 pt-3">
+                  <FeaturedIcon icon={Trash} intent="destructive" theme="modern" pattern="circles" size="sm" />
+                  <div className="flex-1 pt-0.5">
+                    <div className="h-2 w-5/6 rounded bg-gray-900" />
+                    <div className="h-1.5 w-full rounded bg-gray-300 mt-1.5" />
+                    <div className="h-1.5 w-4/6 rounded bg-gray-300 mt-1" />
                   </div>
-                  <div className="h-2 w-3/4 rounded bg-gray-900 mt-2" />
-                  <div className="h-1.5 w-full rounded bg-gray-300 mt-1.5" />
-                  <div className="h-1.5 w-5/6 rounded bg-gray-300 mt-1" />
                 </div>
                 <div className="flex gap-1.5 px-3 pt-3 pb-3 justify-end">
                   <div className="h-5 w-10 rounded-md bg-white border border-gray-200" />
                   <div className="h-5 w-10 rounded-md bg-error-600" />
                 </div>
               </div>
-              <div className="absolute -left-2 top-[18px] -translate-x-full font-mono text-[9px] text-gray-500 whitespace-nowrap hidden md:block">Halo</div>
-              <div className="absolute -left-2 top-[38px] -translate-x-full font-mono text-[9px] text-gray-500 whitespace-nowrap hidden md:block">Title</div>
+              <div className="absolute -left-2 top-[14px] -translate-x-full font-mono text-[9px] text-gray-500 whitespace-nowrap hidden md:block">Featured icon</div>
+              <div className="absolute -left-2 top-[32px] -translate-x-full font-mono text-[9px] text-gray-500 whitespace-nowrap hidden md:block">Title</div>
               <div className="absolute -left-2 bottom-[10px] -translate-x-full font-mono text-[9px] text-gray-500 whitespace-nowrap hidden md:block">Actions</div>
             </div>
           </div>
@@ -3121,13 +3123,74 @@ function AlertDialogsPage() {
         </div>
       </div>
 
-      {/* Intents */}
+      {/* Featured icon — the premium decorative treatment */}
       <div className="bg-white border border-gray-200 rounded-xl shadow-xs">
+        <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Featured icon</div>
+            <div className="text-sm text-gray-600 mt-1">
+              Three themes × four intents × an optional radiating backdrop — the dialog's premium lift comes from this one primitive
+            </div>
+          </div>
+          <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">FeaturedIcon</code>
+        </div>
+        <div className="px-8 py-10 bg-gray-50">
+          {/* Theme row */}
+          <div className="grid grid-cols-3 gap-6 mb-8">
+            {([
+              { theme: "light",  label: "Light",  sub: "Single tonal ring" },
+              { theme: "modern", label: "Modern", sub: "Nested rings · dialog default" },
+              { theme: "dark",   label: "Dark",   sub: "Solid intent + glow" },
+            ] as const).map(({ theme, label, sub }) => (
+              <div key={theme} className="flex flex-col items-center gap-3">
+                <div className="h-28 flex items-center justify-center">
+                  <FeaturedIcon icon={AlertTriangle} intent="warning" theme={theme} size="md" />
+                </div>
+                <div className="text-center">
+                  <div className="font-mono text-sm text-gray-900">{label}</div>
+                  <div className="text-xs text-gray-600 mt-0.5">{sub}</div>
+                  <div className="font-mono text-xs text-brand-700 mt-1">theme="{theme}"</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Pattern row */}
+          <div className="grid grid-cols-4 gap-6 pt-8 border-t border-gray-200">
+            {([
+              { pattern: "none",    label: "None",    isDefault: false },
+              { pattern: "circles", label: "Circles", isDefault: true  },
+              { pattern: "grid",    label: "Grid",    isDefault: false },
+              { pattern: "dots",    label: "Dots",    isDefault: false },
+            ] as const).map(({ pattern, label, isDefault }) => (
+              <div key={pattern} className="flex flex-col items-center gap-3">
+                <div className="h-28 flex items-center justify-center">
+                  <FeaturedIcon icon={InfoCircle} intent="info" theme="modern" pattern={pattern} size="md" />
+                </div>
+                <div className="text-center">
+                  <div className="font-mono text-sm text-gray-900 flex items-center justify-center gap-2">
+                    <span>{label}</span>
+                    {isDefault && (
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-gray-200 text-gray-700 text-[10px] font-semibold uppercase tracking-wider">
+                        Default
+                      </span>
+                    )}
+                  </div>
+                  <div className="font-mono text-xs text-brand-700 mt-1">pattern="{pattern}"</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Intents */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
         <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Intent</div>
             <div className="text-sm text-gray-600 mt-1">
-              The icon halo + confirm button tone carry the weight of the decision
+              Each intent tunes the FeaturedIcon palette, the confirm button tone, and the halo pattern as one unit
             </div>
           </div>
           <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">intent</code>

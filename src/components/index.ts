@@ -63,6 +63,15 @@ export {
 } from "./Dialog";
 export type { DialogContentProps, DialogTitleProps, DialogSize } from "./Dialog";
 
+export { FeaturedIcon } from "./FeaturedIcon";
+export type {
+  FeaturedIconProps,
+  FeaturedIconIntent,
+  FeaturedIconTheme,
+  FeaturedIconSize,
+  FeaturedIconPattern,
+} from "./FeaturedIcon";
+
 export { AlertDialog } from "./AlertDialog";
 export type { AlertDialogProps, AlertIntent } from "./AlertDialog";
 
