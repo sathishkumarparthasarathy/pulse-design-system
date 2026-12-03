@@ -920,7 +920,150 @@ function buildCardSpecimen(elevation, radius) {
   return surface;
 }
 
+// Documentation block builders — mirror the Pulse Showcase presentation
+// so a designer landing on this page sees the same framing as the web doc.
+
+function buildCardHeadingBlock() {
+  const frame = autoFrame("heading", "VERTICAL", { gap: 10, fill: null });
+  frame.primaryAxisSizingMode = "AUTO";
+  frame.counterAxisSizingMode = "AUTO";
+  const title = text("Card", { size: 36, weight: "Semi Bold", color: COLORS.gray[900], colorVar: "color/gray/900" });
+  title.name = "title";
+  title.textAutoResize = "HEIGHT";
+  frame.appendChild(title);
+  const subtitle = text(
+    "Surface primitive · 5 elevations × 4 radii · composable Header / Content / Footer",
+    { size: 16, weight: "Regular", color: COLORS.gray[600], colorVar: "color/gray/600" },
+  );
+  subtitle.name = "subtitle";
+  subtitle.textAutoResize = "HEIGHT";
+  frame.appendChild(subtitle);
+  return frame;
+}
+
+function buildCardPrincipleBlock() {
+  const frame = autoFrame("design-principle", "VERTICAL", {
+    gap: 8, px: 24, py: 20, radius: 12,
+    fill: COLORS.brand[50], fillVar: "color/brand/50",
+  });
+  frame.primaryAxisSizingMode = "AUTO";
+  frame.counterAxisSizingMode = "FIXED";
+  frame.resize(5 * CARD_SPECIMEN_W + 4 * 40 + 2 * 40, frame.height);
+
+  const eyebrow = text("DESIGN PRINCIPLE", {
+    size: 11, weight: "Semi Bold", color: COLORS.brand[700], colorVar: "color/brand/700",
+    letterSpacing: 8,
+  });
+  eyebrow.name = "eyebrow";
+  eyebrow.textAutoResize = "HEIGHT";
+  frame.appendChild(eyebrow);
+
+  const body = text(
+    "Pulse treats the card as a surface, not a layout. It carries elevation, a radius, a 1-px border, and a white ground — nothing else. Content shape comes from the slots you compose inside: CardHeader, CardContent, CardFooter. Pick the lowest elevation that reads — bump up one level only on hover.",
+    { size: 14, weight: "Regular", color: COLORS.gray[800], colorVar: "color/gray/800" },
+  );
+  body.name = "body";
+  body.textAutoResize = "HEIGHT";
+  body.layoutAlign = "STRETCH";
+  frame.appendChild(body);
+  return frame;
+}
+
+function buildCardLegendBlock() {
+  // Renders a small key under the variant grid: "Rows: radius · Columns: elevation"
+  const frame = autoFrame("legend", "HORIZONTAL", {
+    gap: 24, px: 20, py: 14, radius: 8,
+    fill: COLORS.white, fillVar: "color/base/white",
+    stroke: COLORS.gray[200], strokeVar: "color/gray/200",
+  });
+  frame.primaryAxisSizingMode = "AUTO";
+  frame.counterAxisSizingMode = "FIXED";
+  frame.counterAxisAlignItems = "CENTER";
+  frame.resize(5 * CARD_SPECIMEN_W + 4 * 40 + 2 * 40, frame.height);
+
+  const pair = (label, value) => {
+    const row = autoFrame("pair", "HORIZONTAL", { gap: 8, fill: null });
+    row.primaryAxisSizingMode = "AUTO";
+    row.counterAxisSizingMode = "AUTO";
+    row.counterAxisAlignItems = "CENTER";
+    const l = text(label, { size: 11, weight: "Semi Bold", color: COLORS.gray[500], colorVar: "color/gray/500", letterSpacing: 8 });
+    l.textAutoResize = "HEIGHT";
+    row.appendChild(l);
+    const v = text(value, { size: 13, weight: "Medium", color: COLORS.gray[800], colorVar: "color/gray/800" });
+    v.textAutoResize = "HEIGHT";
+    row.appendChild(v);
+    return row;
+  };
+  frame.appendChild(pair("ROWS", "Radius · md → lg → xl (default) → 2xl"));
+  frame.appendChild(pair("COLUMNS", "Elevation · flat → xs (default) → sm → md → lg"));
+  return frame;
+}
+
+function buildCardUsageBlock() {
+  const outer = autoFrame("usage", "HORIZONTAL", {
+    gap: 24, px: 24, py: 20, radius: 12,
+    fill: COLORS.white, fillVar: "color/base/white",
+    stroke: COLORS.gray[200], strokeVar: "color/gray/200",
+  });
+  outer.primaryAxisSizingMode = "AUTO";
+  outer.counterAxisSizingMode = "FIXED";
+  outer.resize(5 * CARD_SPECIMEN_W + 4 * 40 + 2 * 40, outer.height);
+
+  const column = (eyebrowText, eyebrowColor, eyebrowColorVar, lines) => {
+    const col = autoFrame("col", "VERTICAL", { gap: 10, fill: null });
+    col.primaryAxisSizingMode = "AUTO";
+    col.counterAxisSizingMode = "FIXED";
+    col.layoutAlign = "STRETCH";
+    col.layoutGrow = 1;
+
+    const eyebrow = text(eyebrowText, {
+      size: 11, weight: "Semi Bold", color: eyebrowColor, colorVar: eyebrowColorVar, letterSpacing: 8,
+    });
+    eyebrow.textAutoResize = "HEIGHT";
+    col.appendChild(eyebrow);
+
+    for (const line of lines) {
+      const li = text(`·  ${line}`, {
+        size: 13, weight: "Regular", color: COLORS.gray[700], colorVar: "color/gray/700",
+      });
+      li.textAutoResize = "HEIGHT";
+      li.layoutAlign = "STRETCH";
+      col.appendChild(li);
+    }
+    return col;
+  };
+
+  outer.appendChild(column(
+    "WHEN TO USE",
+    COLORS.success[700], "color/success/700",
+    [
+      "Wrap any grouped content that needs a visual boundary",
+      "Dashboard tiles, settings panels, list items with structure",
+      "Interactive cards where the whole surface is the click target",
+      "Pick xs as the resting elevation; bump to md on hover",
+    ],
+  ));
+  outer.appendChild(column(
+    "WHEN NOT TO USE",
+    COLORS.error[700], "color/error/700",
+    [
+      "A plain section of a page — use spacing + a divider instead",
+      "Inside another card at the same elevation (shadows cancel)",
+      "Full-bleed content that spans the viewport — cards need breathing room",
+      "Decorative emphasis — use color or typography, not a wrapper",
+    ],
+  ));
+
+  return outer;
+}
+
 async function buildCard(parent) {
+  // Documentation siblings land in `parent` before and after the ComponentSet
+  // so a designer opening this page sees the same framing as the Showcase.
+
+  parent.appendChild(buildCardHeadingBlock());
+  parent.appendChild(buildCardPrincipleBlock());
+
   const variants = [];
   // Order outer loop by radius so same-radius rows appear together in
   // the wrapped grid (one row per radius, 5 elevations across).
@@ -952,6 +1095,10 @@ async function buildCard(parent) {
   set.fills = solid(COLORS.gray[100], 1, "color/gray/100");
   // Pin width so exactly 5 columns fit: 5 × 240 + 4 × 40 gaps + 2 × 40 padding
   set.resize(5 * CARD_SPECIMEN_W + 4 * 40 + 2 * 40, set.height);
+
+  parent.appendChild(buildCardLegendBlock());
+  parent.appendChild(buildCardUsageBlock());
+
   await flushPendingTextStyles();
   return set;
 }
