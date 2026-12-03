@@ -19,7 +19,7 @@ const map: Record<StatusKind, { label: string; dot: string; text: string }> = {
 export interface StatusPillProps extends React.HTMLAttributes<HTMLSpanElement> {
   status: StatusKind;
   label?: string;
-  /** Modern (white surface) is the Untitled UI default. "soft" uses the tinted background. */
+  /** Modern (white surface) is the default. "soft" uses the tinted background. */
   variant?: "modern" | "soft";
   size?: "sm" | "md" | "lg";
 }

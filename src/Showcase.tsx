@@ -316,24 +316,33 @@ function ColorRow({ name, scale }: { name: string; scale: Record<string, string>
 function OverviewPage({ go }: { go: (p: PageId) => void }) {
   return (
     <section data-page="overview">
-      <Badge tone="brand" dot className="mb-5">v0.2.0 · Untitled UI inspired</Badge>
+      <Badge tone="brand" dot className="mb-5">v0.2.0</Badge>
       <h1 className="text-display-xl font-semibold text-gray-900 mb-5 max-w-3xl">
-        A modern design system for B2B SaaS
+        The design system for credit-union lending software
       </h1>
-      <p className="text-text-xl text-gray-600 max-w-2xl mb-10">
-        Built on Untitled UI's conventions — semantic tokens, the signature ring shadow, focus rings at 24% opacity, and Inter at its best. Themed with your brand tangerine.
+      <p className="text-text-xl text-gray-600 max-w-2xl mb-6">
+        Components, tokens, and patterns used across Iris. 16 React components, documented in Figma, published here.
       </p>
+      <a
+        href="#dropdowns"
+        onClick={(e) => { e.preventDefault(); go("dropdowns"); }}
+        className="group flex items-center gap-3 max-w-2xl mb-6 pl-3 pr-3.5 py-3 bg-white border border-brand-100 rounded-[10px] shadow-xs hover:bg-brand-25 hover:border-brand-200 hover:-translate-y-0.5 hover:shadow-sm transition-all"
+      >
+        <span className="inline-flex items-center h-5 px-[7px] text-[11px] font-semibold tracking-wide bg-brand-50 text-brand-700 rounded-[5px]">New</span>
+        <span className="flex-1 min-w-0 text-sm font-medium text-gray-900">Dialog, Popover, and Dropdown added to the library.</span>
+        <svg className="w-4 h-4 text-brand-700 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
         <Card interactive elevation="xs" onClick={() => go("colors")}>
           <CardContent>
             <div className="text-sm font-semibold text-gray-900">Start with foundations</div>
-            <div className="text-sm text-gray-600 mt-1">Colors, typography, icons</div>
+            <div className="text-sm text-gray-600 mt-1">Colors, type, spacing, shadows, gradients, icons</div>
           </CardContent>
         </Card>
         <Card interactive elevation="xs" onClick={() => go("buttons")}>
           <CardContent>
             <div className="text-sm font-semibold text-gray-900">Browse components</div>
-            <div className="text-sm text-gray-600 mt-1">10 hierarchies of buttons, badges, forms</div>
+            <div className="text-sm text-gray-600 mt-1">16 components, from buttons to dropdowns</div>
           </CardContent>
         </Card>
       </div>
@@ -350,7 +359,7 @@ function ColorsPage() {
   ] as const;
   return (
     <section data-page="colors">
-      <PageHeader title="Color foundations" subtitle="Untitled UI naming · 12-step scales (25 → 950)" />
+      <PageHeader title="Color foundations" subtitle="Semantic naming · 12-step scales (25 → 950)" />
       <Card>
         <CardContent>
           {scales.map((s) => (
@@ -1973,7 +1982,7 @@ function StatusPillsPage() {
       <PageHeader title="Status pills" subtitle="Domain-specific for credit / decisioning workflows" />
       <Card>
         <CardContent className="space-y-4">
-          <Block title="Modern (Untitled UI signature)">
+          <Block title="Modern · white surface with colored dot">
             <div className="flex flex-wrap gap-3">
               <StatusPill status="approved" />
               <StatusPill status="declined" />

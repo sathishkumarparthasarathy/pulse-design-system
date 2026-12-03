@@ -1,8 +1,8 @@
 /**
  * Brand / social icons — color-filled (not stroke).
  *
- * These are the official-mark color icons used by Untitled UI's SocialButton.
- * Untitled UI ships them as full-color SVGs (not currentColor) so the brand
+ * These are the official-mark color icons used by the SocialButton.
+ * These ship as full-color SVGs (not currentColor) so the brand
  * identity is preserved regardless of the button background.
  *
  * Usage:

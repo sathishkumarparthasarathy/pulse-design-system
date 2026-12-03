@@ -1,5 +1,5 @@
 /**
- * Typography tokens — Untitled UI scale.
+ * Typography tokens.
  *
  * Two families of sizes:
  *   - Display (xs → 2xl): for headlines, hero copy, marketing pages
@@ -10,12 +10,12 @@
 
 export const typography = {
   fontFamily: {
-    // Untitled UI ships Inter as the primary; SF Pro Display as fallback
+    // Inter is the primary; SF Pro Display as fallback
     sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
     mono: ['"JetBrains Mono"', 'ui-monospace', 'Menlo', 'monospace'],
   },
 
-  // Untitled UI "Display" sizes — for headers
+  // "Display" sizes — for headers
   display: {
     "2xl": ["4.5rem", { lineHeight: "5.625rem", letterSpacing: "-0.02em" }], // 72/90
     xl: ["3.75rem", { lineHeight: "4.5rem", letterSpacing: "-0.02em" }], // 60/72
@@ -25,7 +25,7 @@ export const typography = {
     xs: ["1.5rem", { lineHeight: "2rem" }], // 24/32
   },
 
-  // Untitled UI "Text" sizes — for body and UI
+  // "Text" sizes — for body and UI
   text: {
     xl: ["1.25rem", { lineHeight: "1.875rem" }], // 20/30
     lg: ["1.125rem", { lineHeight: "1.75rem" }], // 18/28

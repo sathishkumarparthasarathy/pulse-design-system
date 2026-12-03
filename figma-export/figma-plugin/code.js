@@ -1410,6 +1410,278 @@ async function buildToastSet(parent) {
   return set;
 }
 
+/* ─── Dialog ──────────────────────────────────────────────────────
+   Mirrors src/components/Dialog.tsx:
+   - 4 sizes (sm 400 / md 480 / lg 600 / xl 720)
+   - 2 tones (default / destructive) — destructive turns title red
+   - Always-visible top-right close button
+   - White surface, gray-200 border, shadow-xl, rounded 12
+   --------------------------------------------------------------- */
+const DIALOG_SIZES = [
+  { id: "sm", width: 400 },
+  { id: "md", width: 480 },
+  { id: "lg", width: 600 },
+  { id: "xl", width: 720 },
+];
+const DIALOG_TONES = [
+  { id: "default",     titleColor: COLORS.gray[900],  titleColorVar: "color/gray/900",  ctaFill: COLORS.brand[600], ctaFillVar: "color/brand/600", ctaBorder: COLORS.brand[600], ctaBorderVar: "color/brand/600", ctaLabel: "Save changes" },
+  { id: "destructive", titleColor: COLORS.error[700], titleColorVar: "color/error/700", ctaFill: COLORS.error[600], ctaFillVar: "color/error/600", ctaBorder: COLORS.error[600], ctaBorderVar: "color/error/600", ctaLabel: "Delete" },
+];
+
+const DIALOG_SHADOW = [
+  { type: "DROP_SHADOW", color: { r: 16/255, g: 24/255, b: 40/255, a: 0.08 }, offset: { x: 0, y: 20 }, radius: 24, spread: -4, visible: true, blendMode: "NORMAL" },
+  { type: "DROP_SHADOW", color: { r: 16/255, g: 24/255, b: 40/255, a: 0.03 }, offset: { x: 0, y: 8  }, radius:  8, spread: -4, visible: true, blendMode: "NORMAL" },
+];
+
+function buildDialogCloseButton() {
+  const btn = autoFrame("close", "HORIZONTAL", {
+    px: 6, py: 6, gap: 0, radius: 8, fill: null,
+  });
+  btn.primaryAxisSizingMode = "FIXED";
+  btn.counterAxisSizingMode = "FIXED";
+  btn.resize(32, 32);
+  btn.primaryAxisAlignItems = "CENTER";
+  btn.counterAxisAlignItems = "CENTER";
+  const glyph = figma.createVector();
+  glyph.name = "x";
+  glyph.resize(20, 20);
+  glyph.vectorPaths = [{ windingRule: "NONZERO", data: "M 15 5 L 5 15 M 5 5 L 15 15" }];
+  glyph.strokes = solid(COLORS.gray[500], 1, "color/gray/500");
+  glyph.strokeWeight = 2;
+  glyph.strokeCap = "ROUND";
+  btn.appendChild(glyph);
+  return btn;
+}
+
+function buildDialogSurface(size, tone) {
+  const dlg = autoFrame("Dialog", "VERTICAL", {
+    gap: 0, radius: 12,
+    fill: COLORS.white, fillVar: "color/base/white",
+    stroke: COLORS.gray[200], strokeVar: "color/gray/200",
+    shadow: DIALOG_SHADOW,
+  });
+  dlg.primaryAxisSizingMode = "AUTO";
+  dlg.counterAxisSizingMode = "FIXED";
+  dlg.resize(size.width, dlg.height);
+  dlg.clipsContent = true;
+
+  // Header
+  const header = autoFrame("Header", "HORIZONTAL", { gap: 0, fill: null });
+  header.layoutAlign = "STRETCH";
+  header.primaryAxisSizingMode = "AUTO";
+  header.counterAxisSizingMode = "FIXED";
+  header.paddingLeft = 24;
+  header.paddingRight = 16;
+  header.paddingTop = 24;
+  header.paddingBottom = 16;
+  header.counterAxisAlignItems = "MIN";
+
+  const titleBlock = autoFrame("TitleBlock", "VERTICAL", { gap: 4, fill: null });
+  titleBlock.layoutGrow = 1;
+  titleBlock.primaryAxisSizingMode = "AUTO";
+  titleBlock.counterAxisSizingMode = "FIXED";
+  const title = text(
+    tone.id === "destructive" ? "Delete workspace" : "Publish changes",
+    { size: 18, weight: "Semi Bold", color: tone.titleColor, colorVar: tone.titleColorVar }
+  );
+  title.name = "title";
+  titleBlock.appendChild(title);
+  const desc = text(
+    tone.id === "destructive"
+      ? "This cannot be undone. All flows, models and reports will be permanently deleted."
+      : "3 changes will be published to production. This will be visible to all customers.",
+    { size: 14, weight: "Regular", color: COLORS.gray[600], colorVar: "color/gray/600" }
+  );
+  desc.name = "description";
+  desc.layoutAlign = "STRETCH";
+  desc.textAutoResize = "HEIGHT";
+  titleBlock.appendChild(desc);
+  header.appendChild(titleBlock);
+  header.appendChild(buildDialogCloseButton());
+  dlg.appendChild(header);
+
+  // Body — hidden on sm (confirmation style), visible on md/lg/xl
+  if (size.id !== "sm") {
+    const body = autoFrame("Body", "VERTICAL", { gap: 0, fill: null });
+    body.layoutAlign = "STRETCH";
+    body.primaryAxisSizingMode = "AUTO";
+    body.counterAxisSizingMode = "FIXED";
+    body.paddingLeft = 24;
+    body.paddingRight = 24;
+    body.paddingTop = 8;
+    body.paddingBottom = 8;
+    const bodyText = text(
+      "Review the changes carefully. A changelog entry will be generated automatically after you publish.",
+      { size: 14, weight: "Regular", color: COLORS.gray[700], colorVar: "color/gray/700" }
+    );
+    bodyText.layoutAlign = "STRETCH";
+    bodyText.textAutoResize = "HEIGHT";
+    body.appendChild(bodyText);
+    dlg.appendChild(body);
+  }
+
+  // Footer
+  const footer = autoFrame("Footer", "HORIZONTAL", { gap: 12, fill: null });
+  footer.layoutAlign = "STRETCH";
+  footer.primaryAxisSizingMode = "AUTO";
+  footer.counterAxisSizingMode = "FIXED";
+  footer.paddingLeft = 24;
+  footer.paddingRight = 24;
+  footer.paddingTop = 16;
+  footer.paddingBottom = 24;
+  footer.primaryAxisAlignItems = "MAX";
+
+  const cancelBtn = autoFrame("cancel", "HORIZONTAL", {
+    px: 16, py: 10, gap: 6, radius: 8,
+    fill: COLORS.white, fillVar: "color/base/white",
+    stroke: COLORS.gray[300], strokeVar: "color/gray/300",
+    shadow: SHADOW_XS,
+  });
+  cancelBtn.primaryAxisSizingMode = "AUTO";
+  cancelBtn.counterAxisSizingMode = "AUTO";
+  cancelBtn.appendChild(text("Cancel", { size: 14, weight: "Semi Bold", color: COLORS.gray[700], colorVar: "color/gray/700" }));
+  footer.appendChild(cancelBtn);
+
+  const ctaBtn = autoFrame("cta", "HORIZONTAL", {
+    px: 16, py: 10, gap: 6, radius: 8,
+    fill: tone.ctaFill, fillVar: tone.ctaFillVar,
+    stroke: tone.ctaBorder, strokeVar: tone.ctaBorderVar,
+    shadow: SHADOW_XS,
+  });
+  ctaBtn.primaryAxisSizingMode = "AUTO";
+  ctaBtn.counterAxisSizingMode = "AUTO";
+  ctaBtn.appendChild(text(tone.ctaLabel, { size: 14, weight: "Semi Bold", color: COLORS.white, colorVar: "color/base/white" }));
+  footer.appendChild(ctaBtn);
+
+  dlg.appendChild(footer);
+  return dlg;
+}
+
+async function buildDialogSet(parent) {
+  const variants = [];
+  for (const size of DIALOG_SIZES) {
+    for (const tone of DIALOG_TONES) {
+      const cmp = figma.createComponent();
+      cmp.name = `Size=${size.id}, Tone=${tone.id}`;
+      cmp.layoutMode = "VERTICAL";
+      cmp.primaryAxisSizingMode = "AUTO";
+      cmp.counterAxisSizingMode = "AUTO";
+      cmp.itemSpacing = 0;
+      cmp.fills = [];
+      cmp.appendChild(buildDialogSurface(size, tone));
+      variants.push(cmp);
+    }
+  }
+  const set = figma.combineAsVariants(variants, parent);
+  set.name = "Dialog";
+  set.layoutMode = "VERTICAL";
+  set.itemSpacing = 32;
+  set.paddingLeft = set.paddingRight = 32;
+  set.paddingTop = set.paddingBottom = 32;
+  set.primaryAxisSizingMode = "AUTO";
+  set.counterAxisSizingMode = "AUTO";
+  set.cornerRadius = 12;
+  set.fills = solid(COLORS.gray[50], 1, "color/gray/50");
+  await flushPendingTextStyles();
+  return set;
+}
+
+/* ─── Popover ─────────────────────────────────────────────────────
+   Mirrors src/components/Popover.tsx:
+   - 3 sizes (sm 224 / md 288 / lg 320)
+   - Arrow off/on
+   - White surface, gray-200 border, shadow-lg, rounded 8
+   --------------------------------------------------------------- */
+const POPOVER_SIZES = [
+  { id: "sm", width: 224, px: 12, py: 12 },
+  { id: "md", width: 288, px: 16, py: 16 },
+  { id: "lg", width: 320, px: 16, py: 16 },
+];
+const POPOVER_ARROWS = [
+  { id: "off" },
+  { id: "on"  },
+];
+
+const POPOVER_SHADOW = [
+  { type: "DROP_SHADOW", color: { r: 16/255, g: 24/255, b: 40/255, a: 0.08 }, offset: { x: 0, y: 12 }, radius: 16, spread: -4, visible: true, blendMode: "NORMAL" },
+  { type: "DROP_SHADOW", color: { r: 16/255, g: 24/255, b: 40/255, a: 0.03 }, offset: { x: 0, y: 4  }, radius:  6, spread: -2, visible: true, blendMode: "NORMAL" },
+];
+
+function buildPopoverSurface(size) {
+  const pop = autoFrame("Popover", "VERTICAL", {
+    gap: 8, radius: 8,
+    px: size.px, py: size.py,
+    fill: COLORS.white, fillVar: "color/base/white",
+    stroke: COLORS.gray[200], strokeVar: "color/gray/200",
+    shadow: POPOVER_SHADOW,
+  });
+  pop.primaryAxisSizingMode = "AUTO";
+  pop.counterAxisSizingMode = "FIXED";
+  pop.resize(size.width, pop.height);
+
+  const title = text("Model confidence · 87%", {
+    size: 14, weight: "Semi Bold", color: COLORS.gray[900], colorVar: "color/gray/900"
+  });
+  title.name = "title";
+  title.layoutAlign = "STRETCH";
+  pop.appendChild(title);
+
+  const desc = text(
+    "Computed from 142 features. Highest contributor is 12-month payment history.",
+    { size: 12, weight: "Regular", color: COLORS.gray[600], colorVar: "color/gray/600" }
+  );
+  desc.name = "description";
+  desc.layoutAlign = "STRETCH";
+  desc.textAutoResize = "HEIGHT";
+  pop.appendChild(desc);
+
+  return pop;
+}
+
+function buildPopoverArrow() {
+  const vec = figma.createVector();
+  vec.name = "arrow";
+  vec.resize(11, 5);
+  vec.vectorPaths = [{ windingRule: "NONZERO", data: "M 0 0 L 5.5 5 L 11 0 Z" }];
+  vec.fills = solid(COLORS.white, 1, "color/base/white");
+  vec.strokes = solid(COLORS.gray[200], 1, "color/gray/200");
+  vec.strokeWeight = 1;
+  vec.strokeAlign = "INSIDE";
+  return vec;
+}
+
+async function buildPopoverSet(parent) {
+  const variants = [];
+  for (const size of POPOVER_SIZES) {
+    for (const arrow of POPOVER_ARROWS) {
+      const cmp = figma.createComponent();
+      cmp.name = `Size=${size.id}, Arrow=${arrow.id}`;
+      cmp.layoutMode = "VERTICAL";
+      cmp.primaryAxisAlignItems = "CENTER";
+      cmp.counterAxisAlignItems = "CENTER";
+      cmp.primaryAxisSizingMode = "AUTO";
+      cmp.counterAxisSizingMode = "AUTO";
+      cmp.itemSpacing = 0;
+      cmp.fills = [];
+      cmp.appendChild(buildPopoverSurface(size));
+      if (arrow.id === "on") cmp.appendChild(buildPopoverArrow());
+      variants.push(cmp);
+    }
+  }
+  const set = figma.combineAsVariants(variants, parent);
+  set.name = "Popover";
+  set.layoutMode = "VERTICAL";
+  set.itemSpacing = 32;
+  set.paddingLeft = set.paddingRight = 32;
+  set.paddingTop = set.paddingBottom = 32;
+  set.primaryAxisSizingMode = "AUTO";
+  set.counterAxisSizingMode = "AUTO";
+  set.cornerRadius = 12;
+  set.fills = solid(COLORS.gray[50], 1, "color/gray/50");
+  await flushPendingTextStyles();
+  return set;
+}
+
 /* ─── Gradients (paint styles) ────────────────────────────────────
    Gradients can't live in tokens.json cleanly (Tokens Studio's gradient
    support is partial), so they're created here as native Figma paint
@@ -1819,7 +2091,7 @@ async function buildColorsPage(parent) {
 /* ─── Foundations · Typography ───────────────────────────────────
    Inter type specimen — 11 sizes × 4 weights = 44 styles, each with
    a sample word and its size/line-height/letter-spacing spec row,
-   mirroring Untitled UI's specimen format.
+   following a specimen-style format.
    --------------------------------------------------------------- */
 
 const TYPE_SCALE = [
@@ -1932,6 +2204,8 @@ const COMPONENT_PAGES = [
   { name: "🧩 Cards",      build: buildCard,       command: "cards"    },
   { name: "🧩 Tooltips",   build: buildTooltipSet, command: "tooltips" },
   { name: "🧩 Toasts",     build: buildToastSet,   command: "toasts"   },
+  { name: "🧩 Dialogs",    build: buildDialogSet,  command: "dialogs"  },
+  { name: "🧩 Popovers",   build: buildPopoverSet, command: "popovers" },
 ];
 
 async function ensurePage(name) {

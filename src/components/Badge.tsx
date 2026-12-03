@@ -3,13 +3,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 /**
- * Untitled UI Badge.
+ * PULSE Badge.
  *
  * Two main visual styles:
- *   - "pill-color"   — soft tint, colored text, colored ring (the most-used in Untitled UI)
+ *   - "pill-color"   — soft tint, colored text, colored ring
  *   - "pill-outline" — white surface, colored border
  *   - "badge-color"  — squared with rounded corners (rarer)
- *   - "badge-modern" — white with subtle ring + colored dot (very Untitled UI signature)
+ *   - "badge-modern" — white with subtle ring + colored dot
  *
  * 7 tones × 3 sizes (sm/md/lg).
  * Optional leading dot or icon.

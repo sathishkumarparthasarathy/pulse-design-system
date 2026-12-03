@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 /**
- * Untitled UI BadgeGroup.
+ * PULSE BadgeGroup.
  *
  * A composite badge with a LEADING addon (pill/label) + TRAILING message.
  * Used for announcement banners, version tags, "New feature →" CTAs, etc.

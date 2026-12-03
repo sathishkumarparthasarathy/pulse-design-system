@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 /**
- * Untitled UI ButtonGroup.
+ * PULSE ButtonGroup.
  *
  * Joined buttons (segmented control). All segments share the same size.
  * Two modes:

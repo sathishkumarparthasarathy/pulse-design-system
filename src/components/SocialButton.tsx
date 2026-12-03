@@ -12,10 +12,10 @@ import {
 import { cn } from "@/lib/cn";
 
 /**
- * Untitled UI SocialButton.
+ * PULSE SocialButton.
  *
  * For sign-in / OAuth flows. Two visual modes:
- *   - "default" — white surface, gray border, color brand icon (Untitled UI default)
+ *   - "default" — white surface, gray border, color brand icon
  *   - "brand"   — uses the brand's own background (Google's white-on-blue, Apple's black, etc.)
  *
  * Provider determines the icon. Children = label (typically "Sign in with X").
@@ -52,7 +52,7 @@ const styles = cva(
       },
     },
     compoundVariants: [
-      // Brand mode — each provider uses its own background per Untitled UI spec
+      // Brand mode — each provider uses its own background
       { mode: "brand", provider: "google",    className: "bg-white text-gray-900 border-gray-200 hover:bg-gray-50" },
       { mode: "brand", provider: "apple",     className: "bg-black text-white border-black hover:bg-gray-900" },
       { mode: "brand", provider: "github",    className: "bg-gray-900 text-white border-gray-900 hover:bg-gray-800" },

@@ -4,7 +4,7 @@ import { AlertCircle, HelpCircle } from "@/icons";
 import { cn } from "@/lib/cn";
 
 /**
- * Untitled UI Input.
+ * PULSE Input.
  *
  * Signatures:
  *   - shadow-xs ring on every input
@@ -123,7 +123,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 );
 Input.displayName = "Input";
 
-// Label — Untitled UI uses text-sm semibold gray-700
+// Label uses text-sm semibold gray-700
 export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
   required?: boolean;
   hint?: string;

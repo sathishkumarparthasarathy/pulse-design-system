@@ -18,6 +18,8 @@
     { "name": "🧩 Inputs only",     "command": "inputs" },
     { "name": "🧩 Cards only",      "command": "cards" },
     { "name": "🧩 Tooltips only",   "command": "tooltips" },
-    { "name": "🧩 Toasts only",     "command": "toasts" }
+    { "name": "🧩 Toasts only",     "command": "toasts" },
+    { "name": "🧩 Dialogs only",    "command": "dialogs" },
+    { "name": "🧩 Popovers only",   "command": "popovers" }
   ]
 }

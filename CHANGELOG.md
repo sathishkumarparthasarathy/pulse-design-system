@@ -65,7 +65,7 @@ A chronological journal of what was built and why.
 
 | When | Decision | Outcome |
 |------|----------|---------|
-| v0.1 → v0.2 | Adopt **Untitled UI conventions** — `brand`/`gray`/semantic naming, `shadow-xs` ring everywhere, 4px focus rings @ 24% opacity, hierarchy-named buttons | Components got 10× more visually polished + caught up to industry-standard B2B docs aesthetic |
+| v0.1 → v0.2 | Adopt **modern DS conventions** — `brand`/`gray`/semantic naming, `shadow-xs` ring everywhere, 4px focus rings @ 24% opacity, hierarchy-named buttons | Components got 10× more visually polished + caught up to industry-standard B2B docs aesthetic |
 | v0.2 mid | **Brand color refresh** to `#FF7918` (vibrant tangerine) | All tokens regenerated; warning shifted to golden yellow to avoid clashing with the warmer orange brand |
 | v0.2 mid | **Lucide icon migration** | Replaced custom 54-icon set with Lucide (1,982 icons). Same API kept via re-exports with semantic aliases (`XClose → X`, `Stars01 → Sparkles`). Zero bundle cost when not used. |
 | v0.2 mid | **Docs layout overhaul** | Added 3-column layout with breadcrumbs + TOC + scroll-spy. Layout pinned to left edge of viewport (no centering whitespace). |

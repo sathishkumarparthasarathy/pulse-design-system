@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 /**
- * Untitled UI Card — uses radius-xl (12px), shadow-xs (default) or shadow-sm/md/lg.
+ * PULSE Card — uses radius-xl (12px), shadow-xs (default) or shadow-sm/md/lg.
  * Three subcomponents stacked vertically: Header (px-6 py-5), Content (px-6 py-5), Footer (px-6 py-4).
  */
 

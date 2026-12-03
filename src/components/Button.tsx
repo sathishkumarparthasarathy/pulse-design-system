@@ -5,7 +5,7 @@ import { Loading } from "@/icons";
 import { cn } from "@/lib/cn";
 
 /**
- * Untitled UI Button.
+ * PULSE Button.
  *
  * Hierarchy (12 total):
  *   - Primary          — vertical brand gradient, the default "go" action on every screen
@@ -21,7 +21,7 @@ import { cn } from "@/lib/cn";
  *   - Destructive primary / secondary / tertiary — for delete actions
  *
  * Signatures:
- *   - shadow-xs on every visible-bordered variant (Untitled UI fingerprint)
+ *   - shadow-xs on every visible-bordered variant (signature)
  *   - 4px focus ring at 24% opacity of intent color
  *   - Inset bottom shadow on filled buttons for tactile depth
  */
@@ -158,7 +158,7 @@ const button = cva(
       },
 
       size: {
-        // Untitled UI sizes: sm (36), md (40), lg (44), xl (48), 2xl (60)
+        // Sizes: sm (36), md (40), lg (44), xl (48), 2xl (60)
         sm: "h-9 px-3.5 text-sm rounded-md",
         md: "h-10 px-4 text-sm rounded-md",
         lg: "h-11 px-[18px] text-base rounded-md",

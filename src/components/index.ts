@@ -48,5 +48,68 @@ export type {
 export { Toast } from "./Toast";
 export type { ToastProps, ToastIntent, ToastLayout } from "./Toast";
 
+export {
+  Dialog,
+  DialogTrigger,
+  DialogClose,
+  DialogPortal,
+  DialogOverlay,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogBody,
+  DialogFooter,
+} from "./Dialog";
+export type { DialogContentProps, DialogTitleProps, DialogSize } from "./Dialog";
+
+export {
+  Popover,
+  PopoverTrigger,
+  PopoverAnchor,
+  PopoverClose,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverDescription,
+  PopoverFooter,
+} from "./Popover";
+export type { PopoverContentProps, PopoverSize } from "./Popover";
+
+export {
+  Dropdown,
+  DropdownTrigger,
+  DropdownPortal,
+  DropdownContent,
+  DropdownItem,
+  DropdownCheckboxItem,
+  DropdownRadioGroup,
+  DropdownRadioItem,
+  DropdownLabel,
+  DropdownSeparator,
+  DropdownGroup,
+  DropdownSub,
+  DropdownSubTrigger,
+  DropdownSubContent,
+  DropdownToggleItem,
+  DropdownAccountHeader,
+  DropdownAccountItem,
+  DropdownFooter,
+} from "./Dropdown";
+export type {
+  DropdownContentProps,
+  DropdownItemProps,
+  DropdownCheckboxItemProps,
+  DropdownToggleItemProps,
+  DropdownAccountHeaderProps,
+  DropdownAccountItemProps,
+  DropdownSize,
+} from "./Dropdown";
+
+// Shared row styles — use inside Popover for combobox-style rows.
+// Never pair with DropdownItem; it already consumes these internally.
+export { listItemBase, listItemTone } from "./listItemStyles";
+export type { ListItemTone } from "./listItemStyles";
+
 // Icons
 export * from "../icons";

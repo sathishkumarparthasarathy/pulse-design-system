@@ -4,7 +4,7 @@ import { XClose } from "@/icons";
 import { cn } from "@/lib/cn";
 
 /**
- * Untitled UI CloseButton.
+ * PULSE CloseButton.
  *
  * A dedicated icon-only button for closing modals, drawers, toasts, badges, etc.
  * 4 sizes (sm/md/lg/xl) and 2 themes (gray default, brand-on-brand-surfaces).

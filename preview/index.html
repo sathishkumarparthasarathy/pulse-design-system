@@ -87,7 +87,7 @@
           zinc:  {25:'#FCFCFD',50:'#FAFAFA',100:'#F4F4F5',200:'#E4E4E7',300:'#D4D4D8',400:'#A1A1AA',500:'#71717A',600:'#52525B',700:'#3F3F46',800:'#27272A',900:'#18181B',950:'#09090B'},
           stone: {25:'#FDFCFB',50:'#FAFAF9',100:'#F5F5F4',200:'#E7E5E4',300:'#D6D3D1',400:'#A8A29E',500:'#78716C',600:'#57534E',700:'#44403C',800:'#292524',900:'#1C1917',950:'#0C0A09'},
           warmGray: {25:'#FCFAF7',50:'#F9F5F0',100:'#F3EBE0',200:'#E5D5C0',300:'#CDB89F',400:'#A8927A',500:'#7E6C57',600:'#5E4F3F',700:'#443A2F',800:'#2D2620',900:'#1A1614',950:'#0F0C0A'},
-          coolGray: {25:'#F9FAFB',50:'#F3F6FA',100:'#E5EDF3',200:'#C9D6E1',300:'#A6B7C7',400:'#7B8FA3',500:'#56697D',600:'#3F4F5F',700:'#2C3845',800:'#1B232C',900:'#10141A',950:'#07090C'},
+          coolGray: {25:'#F8FAFC',50:'#F3F6FA',100:'#E5EDF3',200:'#C9D6E1',300:'#A6B7C7',400:'#7B8FA3',500:'#56697D',600:'#3F4F5F',700:'#2C3845',800:'#1B232C',900:'#10141A',950:'#07090C'},
           error:   {25:'#FFFBFA',50:'#FEF2F2',100:'#FEE2E2',200:'#FECACA',300:'#FCA5A5',400:'#F87171',500:'#EF4444',600:'#DC2626',700:'#B91C1C',800:'#991B1B',900:'#7F1D1D',950:'#450A0A'},
           warning: {25:'#FFFDF2',50:'#FEFCE8',100:'#FEF9C3',200:'#FEF08A',300:'#FDE047',400:'#FACC15',500:'#EAB308',600:'#CA8A04',700:'#A16207',800:'#854D0E',900:'#713F12',950:'#422006'},
           success: {25:'#F6FDF9',50:'#ECFDF5',100:'#D1FAE5',200:'#A7F3D0',300:'#6EE7B7',400:'#34D399',500:'#10B981',600:'#059669',700:'#047857',800:'#065F46',900:'#064E3B',950:'#022C22'},
@@ -119,54 +119,157 @@
   [data-page] { display: none; }
   [data-page].is-active { display: block; }
 
+  /* Top nav links — underline draws in on active, no filled pill */
+  .topnav-link {
+    position: relative;
+    display: inline-flex; align-items: center;
+    height: 100%; padding: 0 1px;
+    font-size: 13.5px; font-weight: 500; color: #5C6980;
+    text-decoration: none;
+    transition: color 120ms ease;
+  }
+  .topnav-link:hover { color: #0C111D; }
+  .topnav-link::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: -1px;
+    height: 2px; background: #0C111D;
+    transform: scaleX(0); transform-origin: left center;
+    transition: transform 180ms cubic-bezier(.4, 0, .2, 1);
+  }
+  .topnav-link.is-active { color: #0C111D; }
+  .topnav-link.is-active::after { transform: scaleX(1); }
+  .topnav-link:hover::after { transform: scaleX(0.35); }
+
+  /* Scroll shadow on the top nav — faint, appears only when scrolled */
+  #topnav.is-scrolled { box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); }
+
+  /* Sidebar aside — single `spot-brand` ellipse at the top, white below.
+     Soft warm halo near the top, everything else stays neutral white so text
+     stays readable at every row. Derived from `spot-brand` in
+     src/tokens/primitives/gradients.ts. */
+  .sidebar-mesh {
+    background-color: #FFFFFF;
+    background-image:
+      radial-gradient(ellipse 480px 220px at 50% -40px,
+        rgba(255, 192, 148, 0.45) 0%,
+        rgba(255, 192, 148, 0) 70%);
+    background-repeat: no-repeat;
+  }
+
+  /* The old hairline indicator retires — hidden but DOM kept for future */
+  .nav-rail { position: relative; }
+  .nav-indicator { display: none; }
+
   .nav-link {
+    position: relative;
     display: flex; align-items: center; gap: 10px;
-    height: 36px; padding: 0 10px; border-radius: 8px;
-    font-size: 14px; font-weight: 500; color: #364152; /* gray-700 */
-    transition: background-color 100ms, color 100ms;
+    height: 32px; padding: 0 10px 0 10px; border-radius: 8px;
+    font-size: 13.5px; font-weight: 500; color: #5C6980;
+    background: transparent;
+    transition: background-color 180ms ease, color 120ms ease,
+                box-shadow 180ms ease, transform 120ms ease;
     cursor: pointer; user-select: none;
   }
-  .nav-link:hover { background: #F8FAFC; /* gray-50 */ }
-  .nav-link .nav-icon { width: 18px; height: 18px; flex-shrink: 0; color: #697586; /* gray-500 */ }
-  /* Subtle active state · neutral gray-100 tint (distinct from gray-50 hover) */
+  .nav-link:hover {
+    color: #0C111D;
+    background: #F8FAFC;
+  }
+  .nav-link .nav-icon {
+    width: 16px; height: 16px; flex-shrink: 0;
+    color: #98A2B3;
+    stroke-width: 1.5;
+    transition: color 120ms ease;
+  }
+  .nav-link:hover .nav-icon { color: #5C6980; }
+
+  /* Active row — soft warm pill, clearly tangerine-tinted so it reads
+     against the mostly-white sidebar. One accent, one place. */
   .nav-link.is-active {
-    background: #EEF2F6;            /* gray-100 — neutral, calm */
-    color: #121926;                  /* gray-900 — strong text */
+    color: #BB4D08;
     font-weight: 600;
+    background: #FFF4EB;
   }
-  .nav-link.is-active .nav-icon { color: #364152; /* gray-700 */ }
+  .nav-link.is-active .nav-icon { color: #BB4D08; }
 
-  /* Visible group label that introduces a section of the sidebar nav.
-     Replaces the old thin divider lines — now the section is named. */
-  .nav-group-title {
+  /* NEW pill — information, not decoration */
+  .nav-new {
+    margin-left: auto;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
+    padding: 1px 6px; border-radius: 4px;
+    background: #FFF4EB; color: #BB4D08;
+    line-height: 14px;
+  }
+
+  /* Sub-label within a group — "Overlays" clustering Dialog/Popover/Dropdown.
+     Quieter than the top-level group header: thinner rule above, smaller text. */
+  .nav-sublabel {
+    position: relative;
+    padding: 12px 10px 4px 10px;
+    margin-top: 6px;
+    font-size: 11px; font-weight: 500;
+    color: #98A2B3;
+    letter-spacing: 0;
+  }
+  .nav-sublabel::before {
+    content: "";
+    position: absolute; top: 0; left: 10px; right: 10px;
+    height: 1px;
+    background: #E3E8EF;
+  }
+
+  /* Group header — no uppercase theatre. 11px semibold with a count. */
+  .nav-group {
+    display: flex; align-items: center;
+    padding: 18px 10px 4px 14px;
     font-size: 11px; font-weight: 600;
-    color: #697586; /* gray-500 */
-    text-transform: uppercase; letter-spacing: 0.05em;
-    padding: 16px 10px 6px;
+    color: #98A2B3;
+    cursor: pointer; user-select: none;
+    transition: color 120ms ease;
   }
+  .nav-group:hover { color: #5C6980; }
+  .nav-group-label { letter-spacing: 0; text-transform: none; }
+  .nav-group-count {
+    margin-left: 6px; font-weight: 500; color: #CDD5DF;
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-group-chev {
+    margin-left: auto; width: 12px; height: 12px;
+    transition: transform 180ms ease;
+    color: #CDD5DF;
+  }
+  .nav-group.is-collapsed .nav-group-chev { transform: rotate(-90deg); }
+  .nav-group-body { overflow: hidden; }
+  .nav-group.is-collapsed + .nav-group-body { display: none; }
 
-  /* Search input */
+  /* Search input — restrained, no colored focus ring (the hairline is the
+     only accent in the rail). */
   .sidebar-search {
-    position: relative; margin: 8px 4px 16px;
+    position: relative; margin: 2px 0 10px;
   }
   .sidebar-search svg {
     position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-    width: 16px; height: 16px; color: #9AA4B2; pointer-events: none;
+    width: 15px; height: 15px; color: #98A2B3; pointer-events: none;
+    stroke-width: 1.67;
   }
   .sidebar-search input {
-    width: 100%; height: 36px; padding: 0 12px 0 36px;
-    background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 9999px;
-    font-size: 13px; color: #121926;
-    outline: none; transition: box-shadow 100ms, border-color 100ms;
+    width: 100%; height: 32px; padding: 0 10px 0 34px;
+    background: #F8FAFC;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 13px; color: #0C111D;
+    outline: none; transition: background-color 140ms, border-color 140ms, box-shadow 140ms;
   }
-  .sidebar-search input::placeholder { color: #9AA4B2; }
-  .sidebar-search input:focus { border-color: #FFC094; box-shadow: 0 0 0 3px rgba(255, 121, 24, 0.18); }
+  .sidebar-search input::placeholder { color: #98A2B3; }
+  .sidebar-search input:focus {
+    background: #FFFFFF;
+    border-color: #E3E8EF;
+  }
 
   /* User profile pinned to bottom */
   .sidebar-user {
     display: flex; align-items: center; gap: 10px;
     padding: 10px 12px; border-radius: 8px;
-    background: #FFFFFF; transition: background-color 100ms;
+    background: transparent; transition: background-color 120ms;
     cursor: pointer;
   }
   .sidebar-user:hover { background: #F8FAFC; }
@@ -218,47 +321,123 @@
     border: 0; padding: 0;
   }
 
-  /* "On this page" TOC */
+  /* "On this page" TOC — same hairline vocabulary as the left nav.
+     The rail slides, the row text brightens. No background fill. */
+  #toc { position: relative; }
+  .toc-indicator {
+    position: absolute; left: 0;
+    width: 2px; height: 18px;
+    background: #FF7918;
+    border-radius: 2px;
+    opacity: 0;
+    transition: transform 220ms cubic-bezier(.4, 0, .2, 1),
+                opacity 160ms ease-out;
+    pointer-events: none;
+  }
+  .toc-indicator.is-ready { opacity: 1; }
   #toc a {
     display: block;
-    padding: 5px 12px;
-    border-left: 2px solid transparent;
-    color: #4B5565;
+    padding: 4px 10px 4px 14px;
+    color: #5C6980;
     font-size: 13px;
     line-height: 1.4;
-    transition: color 100ms, border-color 100ms, background-color 100ms;
+    transition: color 120ms ease, transform 120ms ease;
     text-decoration: none;
   }
-  #toc a:hover { color: #FF7918; }
+  #toc a:hover { color: #0C111D; transform: translateX(1px); }
   #toc a.is-active {
-    color: #FF7918;
-    border-left-color: #FF7918;
+    color: #0C111D;
     font-weight: 600;
   }
   #toc a.toc-h3 {
     padding-left: 24px;
     font-size: 12px;
-    color: #697586;
+    color: #98A2B3;
   }
-  #toc a.toc-h3.is-active { color: #FF7918; }
-  #toc a.toc-h3:hover { color: #FF7918; }
+  #toc a.toc-h3.is-active { color: #0C111D; font-weight: 500; }
+  #toc a.toc-h3:hover { color: #5C6980; }
 
-  /* Breadcrumb */
-  #breadcrumb a {
-    color: #697586;
-    text-decoration: none;
-    transition: color 100ms;
+  /* Page header row — breadcrumb + "View source" right-aligned */
+  .page-head {
+    display: flex; align-items: center;
+    margin-bottom: 20px;
+    font-size: 12.5px; line-height: 1.4;
   }
-  #breadcrumb a:hover { color: #364152; }
+  #breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    color: #98A2B3; font-size: 12.5px;
+  }
+  #breadcrumb a {
+    color: #98A2B3;
+    text-decoration: none;
+    transition: color 120ms ease;
+  }
+  #breadcrumb a:hover { color: #0C111D; }
   #breadcrumb .breadcrumb-current {
-    color: #121926;
+    color: #5C6980;
     font-weight: 500;
   }
   #breadcrumb svg {
-    width: 12px; height: 12px;
-    color: #9AA4B2;
+    width: 10px; height: 10px;
+    color: #CDD5DF;
     flex-shrink: 0;
+    stroke-width: 2;
   }
+
+  /* Overview page — "what's new" banner */
+  .overview-banner {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px 12px 12px;
+    background: #FFFFFF;
+    border: 1px solid #FFDFC2;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    text-decoration: none;
+    transition: background-color 160ms ease, border-color 160ms ease,
+                transform 160ms ease, box-shadow 160ms ease;
+  }
+  .overview-banner:hover {
+    background: #FFFBF5;
+    border-color: #FFC094;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(16, 24, 40, 0.06);
+  }
+  .banner-pill {
+    flex: none;
+    display: inline-flex; align-items: center;
+    height: 20px; padding: 0 7px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+    background: #FFF4EB; color: #BB4D08;
+    border-radius: 5px;
+  }
+  .banner-text {
+    flex: 1; min-width: 0;
+    font-size: 14px; font-weight: 500; color: #0C111D;
+    line-height: 1.4;
+  }
+  .banner-chev {
+    flex: none; width: 16px; height: 16px;
+    color: #BB4D08;
+    transition: transform 180ms ease;
+  }
+  .overview-banner:hover .banner-chev { transform: translateX(2px); }
+
+  /* "View source" link — margin-left:auto pushes it to the right */
+  .page-source {
+    margin-left: auto;
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12.5px; color: #98A2B3;
+    text-decoration: none;
+    transition: color 120ms ease;
+    font-variant-numeric: tabular-nums;
+  }
+  .page-source:hover { color: #0C111D; }
+  .page-source svg {
+    width: 12px; height: 12px;
+    stroke-width: 2;
+    transition: transform 160ms ease;
+  }
+  .page-source:hover svg { transform: translate(1px, -1px); }
 
   /* Smooth scroll target offset for TOC links */
   [data-page] h2[id],
@@ -271,7 +450,7 @@
     display: inline-flex; align-items: center; gap: 4px;
     font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px;
     padding: 5px 10px; border-radius: 6px;
-    background: #F3F4F6; border: 1px solid #E5E7EB;
+    background: #EEF2F6; border: 1px solid #E5E7EB;
     color: #364152; cursor: pointer;
     transition: background-color 100ms, color 100ms, border-color 100ms;
     max-width: 100%;
@@ -295,7 +474,7 @@
 
   /* ─── Preview | Code tab switcher ─── */
   .tab-btn { color: #697586; }               /* gray-500 */
-  .tab-btn.is-active { background: #F3F4F6; color: #101828; }  /* gray-100 bg, gray-900 text */
+  .tab-btn.is-active { background: #EEF2F6; color: #121926; }  /* gray-100 bg, gray-900 text */
   .tab-btn:not(.is-active):hover { color: #364152; }
 
   /* ─── Syntax highlighting (JSX/TSX) ─── */
@@ -310,39 +489,28 @@
 <body class="bg-white text-gray-900">
 
 <!-- ============================================================
-     TOP NAV BAR — animate-ui / shadcn style
+     TOP NAV BAR — restrained lockup, tight density
 ============================================================ -->
-<header class="sticky top-0 z-40 h-14 bg-white/85 backdrop-blur border-b border-gray-200 flex items-center px-4 lg:px-6">
-  <!-- Logo + brand mark -->
-  <a href="#overview" data-nav-top="overview" class="flex items-center gap-2 mr-6 shrink-0">
-    <img src="assets/scienaptic-logo.png" alt="Scienaptic" class="h-6 w-auto" />
-    <span class="text-sm font-semibold text-gray-900 tracking-tight">PULSE</span>
+<header id="topnav" class="sticky top-0 z-40 h-12 bg-white/92 backdrop-blur border-b border-gray-200 flex items-center px-4 lg:px-6 transition-shadow">
+  <!-- Logo + brand lockup, divided by a hairline -->
+  <a href="#overview" data-nav-top="overview" class="flex items-center gap-2.5 mr-7 shrink-0">
+    <img src="assets/scienaptic-logo.png" alt="Scienaptic" class="h-5 w-auto" />
+    <span class="h-4 w-px bg-gray-200"></span>
+    <span class="text-sm font-semibold text-gray-900 tracking-tight">Pulse</span>
   </a>
 
-  <!-- Middle nav -->
-  <nav class="hidden md:flex items-center gap-0.5 text-sm">
-    <a href="#overview"  data-nav-top="overview"    class="topnav-link px-3 py-1.5 rounded-md font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors">Docs</a>
-    <a href="#buttons"   data-nav-top="components" class="topnav-link px-3 py-1.5 rounded-md font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors">Components</a>
-    <a href="#colors"    data-nav-top="foundations" class="topnav-link px-3 py-1.5 rounded-md font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors">Foundations</a>
-    <a href="#icons"     data-nav-top="icons"       class="topnav-link px-3 py-1.5 rounded-md font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors">Icons</a>
+  <!-- Middle nav — underline draws in on active, no filled pills -->
+  <nav class="hidden md:flex items-center gap-5 text-sm h-full">
+    <a href="#overview"    data-nav-top="overview"    class="topnav-link">Docs</a>
+    <a href="#colors"      data-nav-top="foundations" class="topnav-link">Foundations</a>
+    <a href="#buttons"     data-nav-top="components"  class="topnav-link">Components</a>
+    <a href="#icons"       data-nav-top="icons"       class="topnav-link">Icons</a>
   </nav>
 
-  <!-- Right cluster -->
-  <div class="ml-auto flex items-center gap-2">
-    <!-- Search mockup (⌘K) -->
-    <div class="hidden md:flex items-center gap-2 h-8 pl-2.5 pr-1.5 rounded-md border border-gray-200 bg-white text-gray-500 text-xs w-64 cursor-not-allowed select-none" title="Search coming soon">
-      <svg class="h-3.5 w-3.5 shrink-0 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-      <span>Search components...</span>
-      <span class="ml-auto flex items-center gap-0.5 shrink-0">
-        <kbd class="inline-flex items-center justify-center h-5 min-w-[20px] px-1 rounded text-[10px] font-mono font-medium bg-gray-100 text-gray-600 border border-gray-200">⌘</kbd>
-        <kbd class="inline-flex items-center justify-center h-5 min-w-[20px] px-1 rounded text-[10px] font-mono font-medium bg-gray-100 text-gray-600 border border-gray-200">K</kbd>
-      </span>
-    </div>
-
-    <!-- GitHub -->
-    <a href="https://github.com/sathishkumarparthasarathy/pulse-design-system" target="_blank" rel="noopener" class="h-8 px-2.5 flex items-center gap-1.5 text-xs font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md border border-gray-200 transition-colors">
+  <!-- Right cluster — single GitHub link, nothing else -->
+  <div class="ml-auto flex items-center gap-1">
+    <a href="https://github.com/sathishkumarparthasarathy/pulse-design-system" target="_blank" rel="noopener" aria-label="View repository on GitHub" class="h-8 w-8 flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors">
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 .3a12 12 0 00-3.79 23.4c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.08-.72.08-.72 1.2.08 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.77.42-1.3.76-1.6-2.67-.31-5.48-1.33-5.48-5.93 0-1.31.47-2.38 1.24-3.22-.14-.31-.54-1.52.11-3.17 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.25 2.86.12 3.17a4.65 4.65 0 011.23 3.22c0 4.61-2.81 5.61-5.49 5.91.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0012 .3" clip-rule="evenodd"/></svg>
-      <span class="hidden sm:inline">GitHub</span>
     </a>
   </div>
 </header>
@@ -352,107 +520,135 @@
   <!-- ============================================================
        SIDEBAR
   ============================================================ -->
-  <aside class="w-[260px] shrink-0 bg-white flex flex-col sticky top-14 h-[calc(100vh-56px)] z-10 border-r border-gray-100/70">
+  <aside class="sidebar-mesh w-[248px] shrink-0 flex flex-col sticky top-12 h-[calc(100vh-48px)] z-10 border-r border-gray-200/70">
 
     <!-- Search -->
-    <div class="px-4 pt-5 pb-3">
+    <div class="px-3 pt-3 pb-1">
       <div class="sidebar-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input type="search" placeholder="Search components..." oninput="filterNav(this.value)" />
+        <input type="search" placeholder="Search" oninput="filterNav(this.value)" />
       </div>
     </div>
 
-    <!-- Nav -->
-    <nav class="flex-1 overflow-y-auto px-2 pb-4">
-      <!-- Group 1: Get started -->
+    <!-- Nav — rail with a single sliding hairline indicator -->
+    <nav class="nav-rail flex-1 overflow-y-auto px-3 pb-4">
+      <div class="nav-indicator" id="nav-indicator"></div>
+
+      <!-- Get started (ungrouped) -->
       <div class="nav-link" data-nav="overview">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9zM9 22V12h6v10"/></svg>
-        Overview
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9zM9 22V12h6v10"/></svg>
+        <span>Overview</span>
       </div>
 
-      <div class="nav-group-title">Foundations</div>
+      <!-- Foundations group -->
+      <div class="nav-group" data-group="foundations" role="button" tabindex="0" aria-expanded="true">
+        <span class="nav-group-label">Foundations</span>
+        <span class="nav-group-count">6</span>
+        <svg class="nav-group-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="nav-group-body" data-group-body="foundations">
+        <div class="nav-link" data-nav="colors">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a4 4 0 010 8 4 4 0 100 8"/></svg>
+          <span>Colors</span>
+        </div>
+        <div class="nav-link" data-nav="gradients">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 4-4 5 5"/></svg>
+          <span>Gradients</span>
+        </div>
+        <div class="nav-link" data-nav="shadows-blurs">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="14" height="14" rx="2"/><rect x="8" y="8" width="12" height="12" rx="2" opacity=".5"/></svg>
+          <span>Shadows &amp; blurs</span>
+        </div>
+        <div class="nav-link" data-nav="spacing-grids">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Spacing &amp; grids</span>
+        </div>
+        <div class="nav-link" data-nav="typography">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2"/><path d="M12 5v15M8 20h8"/></svg>
+          <span>Typography</span>
+        </div>
+        <div class="nav-link" data-nav="icons">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>
+          <span>Icons</span>
+        </div>
+      </div>
 
-      <!-- Group 2: Foundations -->
-      <div class="nav-link" data-nav="colors">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 21.5l4.5-13.5 4.5 13.5M5 15h4M14 7l1.5 4.5L20 13l-4.5 1.5L14 19l-1.5-4.5L8 13l4.5-1.5L14 7zM17 2l.75 2.25L20 5l-2.25.75L17 8l-.75-2.25L14 5l2.25-.75L17 2z"/></svg>
-        Colors
+      <!-- Components group -->
+      <div class="nav-group" data-group="components" role="button" tabindex="0" aria-expanded="true">
+        <span class="nav-group-label">Components</span>
+        <span class="nav-group-count">16</span>
+        <svg class="nav-group-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </div>
-      <div class="nav-link" data-nav="gradients">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M15 9h0M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/></svg>
-        Gradients
-      </div>
-      <div class="nav-link" data-nav="shadows-blurs">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        Shadows &amp; blurs
-      </div>
-      <div class="nav-link" data-nav="spacing-grids">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>
-        Spacing &amp; grids
-      </div>
-      <div class="nav-link" data-nav="typography">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9zM13 2v7h7"/></svg>
-        Typography
-      </div>
-      <div class="nav-link" data-nav="icons">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
-        Icons
-      </div>
-
-      <div class="nav-group-title">Components</div>
-
-      <!-- Group 3: Components -->
-      <div class="nav-link" data-nav="buttons">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-7-7h14"/></svg>
-        Buttons
-      </div>
-      <div class="nav-link" data-nav="button-group">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
-        Button group
-      </div>
-      <div class="nav-link" data-nav="social-buttons">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-        Social buttons
-      </div>
-      <div class="nav-link" data-nav="close-button">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-        Close button
-      </div>
-      <div class="nav-link" data-nav="avatars">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M16 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-        Avatars
-      </div>
-      <div class="nav-link" data-nav="badges">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14M22 4L12 14.01l-3-3"/></svg>
-        Badges
-      </div>
-      <div class="nav-link" data-nav="badge-groups">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
-        Badge groups
-      </div>
-      <div class="nav-link" data-nav="status-pills">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-        Status pills
-      </div>
-      <div class="nav-link" data-nav="forms">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7m-1.5-9.5a2.121 2.121 0 013 3L12 18l-4 1 1-4 9.5-9.5z"/></svg>
-        Forms &amp; inputs
-      </div>
-      <div class="nav-link" data-nav="cards">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
-        Cards
-      </div>
-      <div class="nav-link" data-nav="tooltips">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-        Tooltips
-      </div>
-      <div class="nav-link" data-nav="toasts">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 003.4 0"/></svg>
-        Toasts
+      <div class="nav-group-body" data-group-body="components">
+        <div class="nav-link" data-nav="buttons">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/></svg>
+          <span>Buttons</span>
+        </div>
+        <div class="nav-link" data-nav="button-group">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="7" height="8" rx="1.5"/><rect x="14" y="8" width="7" height="8" rx="1.5"/></svg>
+          <span>Button group</span>
+        </div>
+        <div class="nav-link" data-nav="social-buttons">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M10 12h4"/></svg>
+          <span>Social buttons</span>
+        </div>
+        <div class="nav-link" data-nav="close-button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+          <span>Close button</span>
+        </div>
+        <div class="nav-link" data-nav="avatars">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+          <span>Avatars</span>
+        </div>
+        <div class="nav-link" data-nav="badges">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="5"/><path d="M8 12h8"/></svg>
+          <span>Badges</span>
+        </div>
+        <div class="nav-link" data-nav="badge-groups">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="10" height="8" rx="4"/><rect x="11" y="8" width="10" height="8" rx="4"/></svg>
+          <span>Badge groups</span>
+        </div>
+        <div class="nav-link" data-nav="status-pills">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="8" cy="12" r="1.5" fill="currentColor"/></svg>
+          <span>Status pills</span>
+        </div>
+        <div class="nav-link" data-nav="forms">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></svg>
+          <span>Forms &amp; inputs</span>
+        </div>
+        <div class="nav-link" data-nav="cards">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+          <span>Cards</span>
+        </div>
+        <div class="nav-link" data-nav="tooltips">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 16l3 4 3-4"/></svg>
+          <span>Tooltips</span>
+        </div>
+        <div class="nav-link" data-nav="toasts">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M6 10V8a6 6 0 0112 0v2"/></svg>
+          <span>Toasts</span>
+        </div>
+        <div class="nav-sublabel">Overlays</div>
+        <div class="nav-link" data-nav="dialogs">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>
+          <span>Dialogs</span>
+          <span class="nav-new">New</span>
+        </div>
+        <div class="nav-link" data-nav="popovers">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M12 17v3l-3-3"/></svg>
+          <span>Popovers</span>
+          <span class="nav-new">New</span>
+        </div>
+        <div class="nav-link" data-nav="dropdowns">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="10" rx="2"/><path d="M8 18h8M10 22h4"/></svg>
+          <span>Dropdowns</span>
+          <span class="nav-new">New</span>
+        </div>
       </div>
     </nav>
 
     <!-- User profile pinned to bottom -->
-    <div class="border-t border-gray-100 p-3 shrink-0">
+    <div class="border-t border-gray-200 p-3 shrink-0">
       <div class="sidebar-user">
         <img src="https://i.pravatar.cc/120?img=14" alt="" class="h-8 w-8 rounded-full shrink-0 object-cover" />
         <div class="flex-1 min-w-0">
@@ -470,30 +666,44 @@
        CONTENT
   ============================================================ -->
   <main class="flex-1 px-10 py-10 min-w-0">
-    <!-- Breadcrumb · populated by JS when the active page changes -->
-    <nav id="breadcrumb" aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-sm text-gray-500"></nav>
+    <!-- Page header row · breadcrumb + "View source" · populated by JS -->
+    <div class="page-head">
+      <nav id="breadcrumb" aria-label="Breadcrumb"></nav>
+      <a id="page-source" href="#" target="_blank" rel="noopener" class="page-source" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+        <span>View source</span>
+      </a>
+    </div>
 
 
   <!-- OVERVIEW (hero) -->
   <section class="mb-20 max-w-3xl" data-page="overview">
     <span class="inline-flex items-center gap-2 h-6 px-2.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200 text-xs font-medium mb-5">
       <span class="h-1.5 w-1.5 rounded-full bg-brand-500"></span>
-      v0.2.0 · Untitled UI inspired
+      v0.2.0
     </span>
     <h1 class="text-display-xl font-semibold text-gray-900 mb-5">
-      A modern design system for B2B SaaS
+      The design system for credit-union lending software
     </h1>
-    <p class="text-text-xl text-gray-600 mb-8">
-      Built on Untitled UI's conventions — semantic tokens, the signature ring shadow, focus rings at 24% opacity, and Inter at its best. Theme is your brand tangerine.
+    <p class="text-text-xl text-gray-600 mb-6">
+      Components, tokens, and patterns used across Iris. 16 React components, documented in Figma, published here.
     </p>
+
+    <!-- What's new banner — points to the most recent component -->
+    <a href="#dropdowns" class="overview-banner max-w-2xl mb-6">
+      <span class="banner-pill">New</span>
+      <span class="banner-text">Dialog, Popover, and Dropdown added to the library.</span>
+      <svg class="banner-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </a>
+
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
       <a href="#colors" class="block p-5 rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all bg-white shadow-xs">
         <div class="text-sm font-semibold text-gray-900">Start with foundations</div>
-        <div class="text-sm text-gray-600 mt-1">Colors, typography, icons</div>
+        <div class="text-sm text-gray-600 mt-1">Colors, type, spacing, shadows, gradients, icons</div>
       </a>
       <a href="#buttons" class="block p-5 rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all bg-white shadow-xs">
         <div class="text-sm font-semibold text-gray-900">Browse components</div>
-        <div class="text-sm text-gray-600 mt-1">10 hierarchies of buttons, badges, forms</div>
+        <div class="text-sm text-gray-600 mt-1">16 components, from buttons to dropdowns</div>
       </a>
     </div>
   </section>
@@ -1208,7 +1418,7 @@
             </div>
             <div class="text-[11px] text-gray-500 leading-relaxed">1px separator · no real depth · disappears against gray bg</div>
           </div>
-          <div class="flex flex-wrap items-center gap-3 py-4 px-5 rounded-md bg-gray-50 border border-gray-100">
+          <div class="flex flex-wrap items-center gap-3 py-4 px-5 rounded-md bg-gray-50 border border-gray-200">
             <button class="inline-flex items-center justify-center h-10 px-4 text-sm font-semibold rounded-md bg-brand-600 text-white" style="box-shadow: 0 1px 2px 0 rgba(16,24,40,0.05);">Save changes</button>
             <button class="inline-flex items-center justify-center h-11 px-5 text-base font-semibold rounded-md text-white" style="background: linear-gradient(180deg, #FF7918 0%, #E5610A 100%); box-shadow: 0 1px 2px 0 rgba(16,24,40,0.05);">Get started →</button>
           </div>
@@ -1224,7 +1434,7 @@
             </div>
             <div class="text-[11px] text-gray-500 leading-relaxed">Two-layer soft depth · grounded but not lifted · Linear-style</div>
           </div>
-          <div class="flex flex-wrap items-center gap-3 py-4 px-5 rounded-md bg-gray-50 border border-gray-100">
+          <div class="flex flex-wrap items-center gap-3 py-4 px-5 rounded-md bg-gray-50 border border-gray-200">
             <button class="inline-flex items-center justify-center h-10 px-4 text-sm font-semibold rounded-md bg-brand-600 text-white" style="box-shadow: 0 1px 2px 0 rgba(16,24,40,0.06), 0 1px 3px 0 rgba(16,24,40,0.10);">Save changes</button>
             <button class="inline-flex items-center justify-center h-11 px-5 text-base font-semibold rounded-md text-white" style="background: linear-gradient(180deg, #FF7918 0%, #E5610A 100%); box-shadow: 0 1px 2px 0 rgba(16,24,40,0.06), 0 1px 3px 0 rgba(16,24,40,0.10);">Get started →</button>
           </div>
@@ -1240,7 +1450,7 @@
             </div>
             <div class="text-[11px] text-gray-500 leading-relaxed">Real elevation · button feels floating · matches card level</div>
           </div>
-          <div class="flex flex-wrap items-center gap-3 py-4 px-5 rounded-md bg-gray-50 border border-gray-100">
+          <div class="flex flex-wrap items-center gap-3 py-4 px-5 rounded-md bg-gray-50 border border-gray-200">
             <button class="inline-flex items-center justify-center h-10 px-4 text-sm font-semibold rounded-md bg-brand-600 text-white" style="box-shadow: 0 2px 4px -2px rgba(16,24,40,0.06), 0 4px 8px -2px rgba(16,24,40,0.10);">Save changes</button>
             <button class="inline-flex items-center justify-center h-11 px-5 text-base font-semibold rounded-md text-white" style="background: linear-gradient(180deg, #FF7918 0%, #E5610A 100%); box-shadow: 0 2px 4px -2px rgba(16,24,40,0.06), 0 4px 8px -2px rgba(16,24,40,0.10);">Get started →</button>
           </div>
@@ -1256,7 +1466,7 @@
             </div>
             <div class="text-[11px] text-gray-500 leading-relaxed">Warm orange-tinted drop · on-brand emphasis · Stripe/Vercel look</div>
           </div>
-          <div class="flex flex-wrap items-center gap-3 py-4 px-5 rounded-md bg-gray-50 border border-gray-100">
+          <div class="flex flex-wrap items-center gap-3 py-4 px-5 rounded-md bg-gray-50 border border-gray-200">
             <button class="inline-flex items-center justify-center h-10 px-4 text-sm font-semibold rounded-md bg-brand-600 text-white" style="box-shadow: 0 2px 4px -2px rgba(255,121,24,0.20), 0 4px 12px -2px rgba(255,121,24,0.28);">Save changes</button>
             <button class="inline-flex items-center justify-center h-11 px-5 text-base font-semibold rounded-md text-white" style="background: linear-gradient(180deg, #FF7918 0%, #E5610A 100%); box-shadow: 0 2px 4px -2px rgba(255,121,24,0.20), 0 4px 12px -2px rgba(255,121,24,0.28);">Get started →</button>
           </div>
@@ -1272,7 +1482,7 @@
             </div>
             <div class="text-[11px] text-gray-500 leading-relaxed">Rest: subtle · Hover: warm brand glow · hover any button →</div>
           </div>
-          <div class="flex flex-wrap items-center gap-3 py-4 px-5 rounded-md bg-gray-50 border border-gray-100">
+          <div class="flex flex-wrap items-center gap-3 py-4 px-5 rounded-md bg-gray-50 border border-gray-200">
             <button
               class="inline-flex items-center justify-center h-10 px-4 text-sm font-semibold rounded-md bg-brand-600 text-white transition-shadow duration-200"
               style="box-shadow: 0 1px 2px 0 rgba(16,24,40,0.05);"
@@ -1676,7 +1886,7 @@
   <section class="mb-20" data-page="status-pills">
     <div class="mb-6">
       <h2 class="text-display-md font-semibold text-gray-900 tracking-tight">Status pills</h2>
-      <p class="text-text-md text-gray-600 mt-1">Modern variant (white surface, colored dot) — Untitled UI signature</p>
+      <p class="text-text-md text-gray-600 mt-1">Modern variant · white surface · colored dot</p>
     </div>
     <div class="bg-white border border-gray-200 rounded-xl shadow-xs">
       <div class="px-6 py-6 space-y-4">
@@ -1702,7 +1912,7 @@
   <section class="mb-20" data-page="forms">
     <div class="mb-6">
       <h2 class="text-display-md font-semibold text-gray-900 tracking-tight">Forms & inputs</h2>
-      <p class="text-text-md text-gray-600 mt-1">Untitled UI: shadow-xs ring, brand focus ring, addons, hint icons</p>
+      <p class="text-text-md text-gray-600 mt-1">shadow-xs ring · brand focus ring · addons · hint icons</p>
     </div>
     <div class="bg-white border border-gray-200 rounded-xl shadow-xs">
       <div class="px-6 py-6 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1786,7 +1996,7 @@
 
         <!-- Modern with dot -->
         <div>
-          <div class="text-text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Modern · with colored dot <span class="text-gray-400 normal-case font-normal">(Untitled UI signature)</span></div>
+          <div class="text-text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Modern · with colored dot</div>
           <div class="flex flex-wrap gap-3" id="bg-modern"></div>
         </div>
 
@@ -1870,7 +2080,7 @@
       </div>
 
       <!-- Live spec snippets — update as sliders move; click any to copy -->
-      <div class="px-6 pt-3 pb-4 border-t border-gray-100 flex items-center gap-2 flex-wrap">
+      <div class="px-6 pt-3 pb-4 border-t border-gray-200 flex items-center gap-2 flex-wrap">
         <span class="text-text-xs font-semibold uppercase tracking-wider text-gray-500 mr-2">Spec</span>
         <button type="button" class="snippet-chip" onclick="copySnippet(this, 'react')">
           <span class="opacity-60 mr-1">React</span><code id="snip-react"></code>
@@ -1931,7 +2141,7 @@
   <section class="mb-20" data-page="cards">
     <div class="mb-6">
       <h2 class="text-display-md font-semibold text-gray-900 tracking-tight">Cards</h2>
-      <p class="text-text-md text-gray-600 mt-1">Untitled UI radius-xl (12px) · shadow-xs default · composable Header / Content / Footer</p>
+      <p class="text-text-md text-gray-600 mt-1">radius-xl (12px) · shadow-xs default · composable Header / Content / Footer</p>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
@@ -2023,7 +2233,7 @@
 
     <style>
       .ts-card { background:#fff; border:1px solid #E3E8EF; border-radius:12px; box-shadow:0 1px 2px 0 rgba(16,24,40,.05); padding:24px; display:flex; flex-direction:column; gap:16px; }
-      .ts-head { display:flex; align-items:baseline; gap:12px; padding-bottom:12px; border-bottom:1px solid #F3F4F6; }
+      .ts-head { display:flex; align-items:baseline; gap:12px; padding-bottom:12px; border-bottom:1px solid #E3E8EF; }
       .ts-title { margin:0; font-size:16px; font-weight:600; color:#121926; }
       .ts-rule  { margin:0; margin-left:auto; text-align:right; font-size:12px; color:#697586; line-height:18px; max-width:60%; }
       .ts-stage { min-height:120px; display:flex; align-items:center; justify-content:center; padding:24px; background:#F8FAFC; border-radius:8px; }
@@ -2066,12 +2276,1123 @@
     <div id="ts-sections" class="space-y-4"></div>
   </section>
 
+  <!-- Dialogs -->
+  <section class="mb-20" data-page="dialogs">
+    <div class="mb-6">
+      <h2 class="text-display-md font-semibold text-gray-900 tracking-tight">Dialogs</h2>
+      <p class="text-text-md text-gray-600 mt-1">Modal surface for focused tasks and confirmations · 4 sizes · default + destructive tone · always-visible close</p>
+    </div>
+
+    <style>
+      .dl-card { background:#fff; border:1px solid #E3E8EF; border-radius:12px; box-shadow:0 1px 2px 0 rgba(16,24,40,.05); padding:24px; display:flex; flex-direction:column; gap:16px; }
+      .dl-head { display:flex; align-items:baseline; gap:12px; padding-bottom:12px; border-bottom:1px solid #E3E8EF; }
+      .dl-title { margin:0; font-size:16px; font-weight:600; color:#121926; }
+      .dl-rule { margin:0; margin-left:auto; text-align:right; font-size:12px; color:#697586; line-height:18px; max-width:60%; }
+      .dl-stage { min-height:140px; display:flex; align-items:center; justify-content:center; padding:24px; background:#F8FAFC; border-radius:8px; gap:12px; flex-wrap:wrap; }
+
+      dialog.pulse-dialog { padding:0; border:1px solid #E3E8EF; border-radius:12px; width:calc(100% - 32px); max-width:480px; max-height:calc(100vh - 64px); background:#fff; box-shadow:0 20px 24px -4px rgba(16,24,40,.08),0 8px 8px -4px rgba(16,24,40,.03); color:#121926; }
+      dialog.pulse-dialog::backdrop { background:rgba(16,24,40,.70); backdrop-filter:blur(2px); }
+      dialog.pulse-dialog.size-sm { max-width:400px; }
+      dialog.pulse-dialog.size-md { max-width:480px; }
+      dialog.pulse-dialog.size-lg { max-width:600px; }
+      dialog.pulse-dialog.size-xl { max-width:720px; }
+      .pd-wrap { display:flex; flex-direction:column; max-height:inherit; }
+      .pd-header { display:flex; flex-direction:column; gap:4px; padding:24px 56px 16px 24px; position:relative; }
+      .pd-close { position:absolute; right:16px; top:16px; width:32px; height:32px; border:0; background:transparent; border-radius:8px; color:#697586; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+      .pd-close:hover { background:#EEF2F6; color:#364152; }
+      .pd-title { margin:0; font-size:18px; font-weight:600; line-height:28px; color:#121926; }
+      .pd-title.destructive { color:#B42318; }
+      .pd-desc { margin:0; font-size:14px; line-height:20px; color:#4B5565; }
+      .pd-body { padding:8px 24px; overflow-y:auto; font-size:14px; line-height:20px; color:#364152; }
+      .pd-footer { display:flex; justify-content:flex-end; gap:12px; padding:16px 24px 24px; flex-wrap:wrap; }
+      .pd-btn { height:40px; padding:0 16px; border-radius:8px; font-size:14px; font-weight:600; border:1px solid transparent; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 1px 2px 0 rgba(16,24,40,.05); }
+      .pd-btn-secondary { background:#fff; color:#364152; border-color:#CDD5DF; }
+      .pd-btn-secondary:hover { background:#F8FAFC; }
+      .pd-btn-primary { background:linear-gradient(to bottom,#FF8C45,#E5610A); color:#fff; border-color:#E5610A; }
+      .pd-btn-primary:hover { background:linear-gradient(to bottom,#FF7918,#BB4D08); }
+      .pd-btn-destructive { background:#D92D20; color:#fff; border-color:#D92D20; }
+      .pd-btn-destructive:hover { background:#B42318; border-color:#B42318; }
+
+      .dl-trigger { height:40px; padding:0 16px; border-radius:8px; font-size:14px; font-weight:600; background:#fff; color:#364152; border:1px solid #CDD5DF; cursor:pointer; box-shadow:0 1px 2px 0 rgba(16,24,40,.05); }
+      .dl-trigger:hover { background:#F8FAFC; }
+      .dl-trigger.primary { background:linear-gradient(to bottom,#FF8C45,#E5610A); color:#fff; border-color:#E5610A; }
+      .dl-trigger.destructive { background:#D92D20; color:#fff; border-color:#D92D20; }
+
+      .pd-form-row { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+      .pd-form-row label { font-size:14px; font-weight:500; color:#364152; }
+      .pd-form-row input { height:40px; padding:0 14px; border:1px solid #CDD5DF; border-radius:8px; font-size:14px; color:#121926; box-shadow:0 1px 2px 0 rgba(16,24,40,.05); }
+    </style>
+
+    <div class="space-y-4">
+      <!-- Showcase 1: Four sizes -->
+      <div class="dl-card">
+        <div class="dl-head">
+          <h3 class="dl-title">Four sizes · sm · md · lg · xl</h3>
+          <p class="dl-rule">400 / 480 / 600 / 720 — pick by content density, not by prominence. Scale header & footer with content, scroll stays in the body.</p>
+        </div>
+        <div class="dl-stage">
+          <button class="dl-trigger" data-dialog-open="sm">Open sm (400)</button>
+          <button class="dl-trigger" data-dialog-open="md">Open md (480)</button>
+          <button class="dl-trigger" data-dialog-open="lg">Open lg (600)</button>
+          <button class="dl-trigger" data-dialog-open="xl">Open xl (720)</button>
+        </div>
+      </div>
+
+      <!-- Showcase 2: Destructive confirmation -->
+      <div class="dl-card">
+        <div class="dl-head">
+          <h3 class="dl-title">Destructive confirmation</h3>
+          <p class="dl-rule">Red title, red primary button, named action verb (never "OK") — for deletes and anything irreversible. The user has to read the sentence to confirm.</p>
+        </div>
+        <div class="dl-stage">
+          <button class="dl-trigger destructive" data-dialog-open="destructive">Delete workspace…</button>
+        </div>
+      </div>
+
+      <!-- Showcase 3: Form-in-dialog -->
+      <div class="dl-card">
+        <div class="dl-head">
+          <h3 class="dl-title">Form inside a dialog</h3>
+          <p class="dl-rule">For adding or editing one entity. Submit sits on the primary gradient; Cancel sits to its left. Enter submits, Esc cancels.</p>
+        </div>
+        <div class="dl-stage">
+          <button class="dl-trigger primary" data-dialog-open="form">New API key…</button>
+        </div>
+      </div>
+
+      <!-- Hidden dialog templates -->
+      <dialog id="pd-sm" class="pulse-dialog size-sm"><div class="pd-wrap">
+        <div class="pd-header"><button class="pd-close" data-dialog-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          <h2 class="pd-title">Sign out</h2>
+          <p class="pd-desc">You'll need to sign in again to continue.</p></div>
+        <div class="pd-footer"><button class="pd-btn pd-btn-secondary" data-dialog-close>Cancel</button><button class="pd-btn pd-btn-primary" data-dialog-close>Sign out</button></div>
+      </div></dialog>
+
+      <dialog id="pd-md" class="pulse-dialog size-md"><div class="pd-wrap">
+        <div class="pd-header"><button class="pd-close" data-dialog-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          <h2 class="pd-title">Publish changes</h2>
+          <p class="pd-desc">3 changes will be published to <strong>production</strong>. This will be visible to all customers.</p></div>
+        <div class="pd-body">Includes: payment settings, two feature flags, and the updated privacy policy. A changelog entry will be generated automatically.</div>
+        <div class="pd-footer"><button class="pd-btn pd-btn-secondary" data-dialog-close>Cancel</button><button class="pd-btn pd-btn-primary" data-dialog-close>Publish</button></div>
+      </div></dialog>
+
+      <dialog id="pd-lg" class="pulse-dialog size-lg"><div class="pd-wrap">
+        <div class="pd-header"><button class="pd-close" data-dialog-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          <h2 class="pd-title">Invite team members</h2>
+          <p class="pd-desc">Give teammates access to this workspace. They'll receive an email invitation.</p></div>
+        <div class="pd-body">
+          <div class="pd-form-row"><label>Emails</label><input type="text" placeholder="alex@company.com, jamie@company.com" /></div>
+          <div class="pd-form-row"><label>Role</label><input type="text" value="Editor" readonly /></div>
+        </div>
+        <div class="pd-footer"><button class="pd-btn pd-btn-secondary" data-dialog-close>Cancel</button><button class="pd-btn pd-btn-primary" data-dialog-close>Send invites</button></div>
+      </div></dialog>
+
+      <dialog id="pd-xl" class="pulse-dialog size-xl"><div class="pd-wrap">
+        <div class="pd-header"><button class="pd-close" data-dialog-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          <h2 class="pd-title">Model deployment review</h2>
+          <p class="pd-desc">Review the four-eyes approval for v2.3.1 before deploying to production.</p></div>
+        <div class="pd-body" style="min-height:160px">
+          <p>This model was approved by <strong>Priya Nair</strong> on 29 Nov 2026 after passing all pre-deployment checks: fairness (passed · 0.02 disparity), data-drift (passed · 1.3% drift), and holdout accuracy (passed · 87.4%, +1.2pp over v2.3.0).</p>
+          <p style="margin-top:12px">Publish will activate the model for all incoming decisions in the <strong>Credit Risk</strong> flow within 30 seconds. Shadow traffic has been running at 20% for 5 days with no incidents.</p>
+        </div>
+        <div class="pd-footer"><button class="pd-btn pd-btn-secondary" data-dialog-close>Cancel</button><button class="pd-btn pd-btn-primary" data-dialog-close>Deploy to production</button></div>
+      </div></dialog>
+
+      <dialog id="pd-destructive" class="pulse-dialog size-sm"><div class="pd-wrap">
+        <div class="pd-header"><button class="pd-close" data-dialog-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          <h2 class="pd-title destructive">Delete workspace</h2>
+          <p class="pd-desc">This will permanently delete <strong>Scienaptic Research</strong> and every flow, model and report inside it. This cannot be undone.</p></div>
+        <div class="pd-footer"><button class="pd-btn pd-btn-secondary" data-dialog-close>Cancel</button><button class="pd-btn pd-btn-destructive" data-dialog-close>Delete workspace</button></div>
+      </div></dialog>
+
+      <dialog id="pd-form" class="pulse-dialog size-md"><div class="pd-wrap">
+        <div class="pd-header"><button class="pd-close" data-dialog-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          <h2 class="pd-title">New API key</h2>
+          <p class="pd-desc">Create a secret key for programmatic access.</p></div>
+        <div class="pd-body">
+          <div class="pd-form-row"><label>Name</label><input type="text" placeholder="e.g. Production ingest"/></div>
+          <div class="pd-form-row"><label>Expires in</label><input type="text" value="90 days" readonly/></div>
+        </div>
+        <div class="pd-footer"><button class="pd-btn pd-btn-secondary" data-dialog-close>Cancel</button><button class="pd-btn pd-btn-primary" data-dialog-close>Create key</button></div>
+      </div></dialog>
+    </div>
+
+    <script>
+      (function(){
+        document.querySelectorAll('[data-dialog-open]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = 'pd-' + btn.getAttribute('data-dialog-open');
+            const dlg = document.getElementById(id);
+            if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
+          });
+        });
+        document.querySelectorAll('.pulse-dialog').forEach(dlg => {
+          dlg.querySelectorAll('[data-dialog-close]').forEach(el => {
+            el.addEventListener('click', e => { e.preventDefault(); dlg.close(); });
+          });
+          dlg.addEventListener('click', (e) => {
+            const r = dlg.getBoundingClientRect();
+            if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+          });
+        });
+      })();
+    </script>
+  </section>
+
+  <!-- Popovers -->
+  <section class="mb-20" data-page="popovers">
+    <div class="mb-6">
+      <h2 class="text-display-md font-semibold text-gray-900 tracking-tight">Popovers</h2>
+      <p class="text-text-md text-gray-600 mt-1">Floating <code class="font-mono text-gray-700">role="dialog"</code> surface for anything beyond a pure menu: pickers, info cards, multi-select, toggles, composite forms. For a menu of single-click actions or an exclusive-choice list, use <a href="#dropdowns" class="text-brand-700 font-medium hover:underline">Dropdown</a> instead.</p>
+    </div>
+
+    <style>
+      .pv-card { background:#fff; border:1px solid #E3E8EF; border-radius:12px; box-shadow:0 1px 2px 0 rgba(16,24,40,.05); padding:24px; display:flex; flex-direction:column; gap:16px; }
+      .pv-head { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding-bottom:16px; border-bottom:1px solid #E3E8EF; }
+      .pv-title { margin:0; font-size:16px; font-weight:600; color:#121926; }
+      .pv-rule { margin:0; font-size:13px; color:#697586; line-height:20px; max-width:720px; text-align:left; }
+      .pv-stage {
+        min-height:460px; padding:40px 40px 56px; border-radius:12px; position:relative; overflow:visible;
+        background-color:#FCFCFD;
+        background-image: radial-gradient(circle at center, #CDD5DF 1px, transparent 1.2px);
+        background-size: 16px 16px;
+        border:1px solid #EEF2F6;
+        display:flex; align-items:flex-start; justify-content:center; gap:28px; flex-wrap:wrap;
+      }
+
+      .pv-wrap { position:relative; display:inline-block; }
+      .pv-trigger { height:40px; padding:0 16px; border-radius:8px; font-size:14px; font-weight:600; background:#fff; color:#364152; border:1px solid #CDD5DF; cursor:pointer; box-shadow:0 1px 2px 0 rgba(16,24,40,.05); }
+      .pv-trigger:hover { background:#F8FAFC; }
+      .pv-trigger[aria-expanded="true"] { background:#EEF2F6; }
+      .pv-panel { position:absolute; top:calc(100% + 8px); left:0; background:#fff; border:1px solid #E3E8EF; border-radius:8px; box-shadow:0 12px 16px -4px rgba(16,24,40,.08),0 4px 6px -2px rgba(16,24,40,.03); z-index:40; font-size:14px; color:#121926; display:none; }
+      .pv-wrap.open > .pv-panel { display:block; }
+      .pv-panel.size-sm { width:224px; padding:12px; }
+      .pv-panel.size-md { width:288px; padding:16px; }
+      .pv-panel.size-lg { width:320px; padding:16px; }
+      .pv-ptitle { font-size:14px; font-weight:600; color:#121926; margin:0 0 2px 0; }
+      .pv-pdesc { font-size:12px; line-height:18px; color:#4B5565; margin:0 0 12px 0; }
+      .pv-pfoot { display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+      .pv-pbtn { height:32px; padding:0 12px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; border:1px solid transparent; }
+      .pv-pbtn-secondary { background:#fff; color:#364152; border-color:#CDD5DF; }
+      .pv-pbtn-primary { background:linear-gradient(to bottom,#FF8C45,#E5610A); color:#fff; border-color:#E5610A; }
+
+      .pv-form-row { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; }
+      .pv-form-row label { font-size:12px; font-weight:500; color:#364152; }
+      .pv-form-row input { height:36px; padding:0 12px; border:1px solid #CDD5DF; border-radius:6px; font-size:13px; color:#121926; }
+
+      /* Shared row inside Popover — matches the Dropdown row visual but uses :hover/:focus */
+      .pv-row { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:6px; cursor:pointer; color:#364152; font-size:14px; }
+      .pv-row:hover { background:#F8FAFC; color:#121926; }
+      .pv-row.danger { color:#B42318; }
+      .pv-row.danger:hover { background:#FEF3F2; }
+      .pv-row .ico { width:16px; height:16px; color:#697586; flex:none; display:inline-flex; align-items:center; justify-content:center; }
+      .pv-row .lbl { flex:1; min-width:0; }
+      .pv-row .lbl .sub { display:block; font-size:12px; font-weight:400; color:#697586; margin-top:1px; }
+
+      /* Checkbox (multi-select, stays open) */
+      .pv-check { width:16px; height:16px; border:1.5px solid #CDD5DF; border-radius:4px; flex:none; display:inline-flex; align-items:center; justify-content:center; background:#fff; }
+      .pv-check.on { background:#FF7918; border-color:#FF7918; color:#fff; }
+      .pv-check.indeterminate { background:#FF7918; border-color:#FF7918; color:#fff; }
+
+      /* Toggle switch */
+      .pv-toggle { width:32px; height:18px; background:#CDD5DF; border-radius:999px; position:relative; transition:background .15s; flex:none; margin-left:auto; }
+      .pv-toggle::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; background:#fff; border-radius:999px; transition:left .15s; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+      .pv-toggle.on { background:#FF7918; }
+      .pv-toggle.on::after { left:16px; }
+
+      /* Radio / account-switcher row */
+      .pv-radio { width:16px; height:16px; border:1.5px solid #CDD5DF; border-radius:999px; flex:none; display:inline-flex; align-items:center; justify-content:center; background:#fff; }
+      .pv-radio.on { border-color:#FF7918; }
+      .pv-radio.on::after { content:""; width:8px; height:8px; border-radius:999px; background:#FF7918; }
+
+      /* Section label inside Popover */
+      .pv-section-label { padding:8px 10px 4px; font-size:11px; font-weight:600; color:#697586; letter-spacing:.05em; text-transform:none; }
+
+      /* Separator */
+      .pv-sep { height:1px; background:#E3E8EF; margin:6px -4px; }
+
+      /* Full-width footer button */
+      .pv-footer-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:36px; padding:0 12px; border:1px solid #CDD5DF; border-radius:8px; background:#fff; color:#364152; font-size:13px; font-weight:600; cursor:pointer; box-shadow:0 1px 2px rgba(16,24,40,.05); }
+      .pv-footer-btn:hover { background:#F8FAFC; color:#121926; }
+
+      /* Account header card */
+      .pv-acct-header { display:flex; align-items:center; gap:12px; padding:14px 14px 12px; border-bottom:1px solid #E3E8EF; margin:-16px -16px 8px; }
+      .pv-acct-header img { width:40px; height:40px; border-radius:999px; object-fit:cover; flex:none; }
+      .pv-acct-header .name { font-size:14px; font-weight:600; color:#121926; }
+      .pv-acct-header .sub { font-size:12px; color:#697586; }
+
+      /* Account-switcher row with avatar */
+      .pv-acct-row { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:6px; cursor:pointer; position:relative; }
+      .pv-acct-row:hover { background:#F8FAFC; }
+      .pv-acct-row img { width:28px; height:28px; border-radius:999px; object-fit:cover; flex:none; }
+      .pv-acct-row .lbl { flex:1; min-width:0; display:flex; flex-direction:column; gap:0; }
+      .pv-acct-row .lbl .n { font-size:14px; font-weight:500; color:#121926; }
+      .pv-acct-row .lbl .e { font-size:11px; color:#697586; }
+
+      /* Submenu chev inside a row */
+      .pv-chev { width:14px; height:14px; color:#98A2B3; flex:none; margin-left:auto; }
+
+      /* Combobox / searchable picker */
+      .pv-combo-search { position:relative; margin-bottom:8px; }
+      .pv-combo-search svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:14px; height:14px; color:#98A2B3; pointer-events:none; }
+      .pv-combo-search input { width:100%; height:34px; padding:0 10px 0 30px; border:1px solid #E3E8EF; border-radius:6px; font-size:13px; color:#121926; box-sizing:border-box; outline:none; transition:border-color 120ms, box-shadow 120ms; }
+      .pv-combo-search input:focus { border-color:#FFC094; box-shadow:0 0 0 3px rgba(255, 121, 24, 0.18); }
+      .pv-combo-list { max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:2px; margin:0 -4px; padding:0 4px; }
+      .pv-combo-item { display:flex; align-items:center; gap:12px; padding:8px 10px; border-radius:8px; cursor:pointer; transition:background-color 120ms ease; }
+      .pv-combo-item:hover { background:#F8FAFC; }
+      .pv-combo-item.is-selected { background:#EEF2F6; }
+      .pv-combo-avatar {
+        width:32px; height:32px; border-radius:999px;
+        background:#EEF2F6; color:#364152;
+        font-size:11px; font-weight:600; letter-spacing:.02em;
+        flex:none;
+        display:inline-flex; align-items:center; justify-content:center;
+      }
+      .pv-combo-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:0; }
+      .pv-combo-name { font-size:14px; font-weight:600; color:#0C111D; line-height:1.3; }
+      .pv-combo-email { font-size:13px; color:#697586; line-height:1.3; margin-top:1px; }
+    </style>
+
+    <div class="space-y-4">
+      <!-- Showcase 1: Combobox — searchable picker -->
+      <div class="pv-card">
+        <div class="pv-head">
+          <h3 class="pv-title">Combobox — searchable picker</h3>
+          <p class="pv-rule">Type to filter, Tab to leave. A form input in a floating surface is a Popover, not a Dropdown — a menu's arrow keys would conflict with typing.</p>
+        </div>
+        <div class="pv-stage">
+          <div class="pv-wrap" data-popover>
+            <button class="pv-trigger" data-popover-trigger aria-expanded="false" style="display:inline-flex; align-items:center; gap:8px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              <span>Assign to…</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="pv-panel size-md" style="padding:10px">
+              <div class="pv-combo-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" placeholder="Search by name or email" />
+              </div>
+              <div class="pv-combo-list">
+                <div class="pv-combo-item">
+                  <span class="pv-combo-avatar">PN</span>
+                  <div class="pv-combo-main">
+                    <span class="pv-combo-name">Priya Nair</span>
+                    <span class="pv-combo-email">priya@scienaptic.ai</span>
+                  </div>
+                </div>
+                <div class="pv-combo-item">
+                  <span class="pv-combo-avatar">AS</span>
+                  <div class="pv-combo-main">
+                    <span class="pv-combo-name">Arjun Shah</span>
+                    <span class="pv-combo-email">arjun@scienaptic.ai</span>
+                  </div>
+                </div>
+                <div class="pv-combo-item">
+                  <span class="pv-combo-avatar">MI</span>
+                  <div class="pv-combo-main">
+                    <span class="pv-combo-name">Meera Iyer</span>
+                    <span class="pv-combo-email">meera@scienaptic.ai</span>
+                  </div>
+                </div>
+                <div class="pv-combo-item">
+                  <span class="pv-combo-avatar">VM</span>
+                  <div class="pv-combo-main">
+                    <span class="pv-combo-name">Vikram Menon</span>
+                    <span class="pv-combo-email">vikram@scienaptic.ai</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Showcase 2: Multi-select filter — stays open across clicks -->
+      <div class="pv-card">
+        <div class="pv-head">
+          <h3 class="pv-title">Multi-select filter</h3>
+          <p class="pv-rule">Checkboxes toggle without closing the surface — users can pick several in a row. A Dropdown menu closes on first click, so this pattern needs a Popover.</p>
+        </div>
+        <div class="pv-stage">
+          <div class="mock-chrome" style="width:min(100%, 720px)">
+            <div style="padding:14px 16px; border-bottom:1px solid #E3E8EF; display:flex; align-items:center; gap:10px">
+              <span style="font-size:14px; font-weight:600; color:#121926; margin-right:auto">Applicants · 248</span>
+              <div class="pv-wrap" data-popover>
+                <button class="pv-trigger" data-popover-trigger aria-expanded="false" style="height:34px; font-size:13px; display:inline-flex; align-items:center; gap:6px">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  <span>Filter</span>
+                  <span style="background:#FFEEDB;color:#BB4D08;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:600">2</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="pv-panel size-md right">
+                  <div class="pv-section-label">Status</div>
+                  <div class="pv-row"><span class="pv-check on"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Active</span></div>
+                  <div class="pv-row"><span class="pv-check on"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Pending review</span></div>
+                  <div class="pv-row"><span class="pv-check"></span><span class="lbl">Archived</span></div>
+                  <div class="pv-row"><span class="pv-check"></span><span class="lbl">Rejected</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="mock-chrome-table">
+              <div class="mock-row">
+                <div class="ficon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                <div class="fmeta"><div class="fname">Priya Nair</div><div class="fsub">Active · Score 87%</div></div>
+                <div class="fdate">Today</div>
+              </div>
+              <div class="mock-row">
+                <div class="ficon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                <div class="fmeta"><div class="fname">Arjun Shah</div><div class="fsub">Pending review · Score 74%</div></div>
+                <div class="fdate">1h ago</div>
+              </div>
+            </div>
+          </div>
+          <p class="mock-caption">Stays open across clicks · <code style="background:none;padding:0;color:#BB4D08">role="dialog"</code> with checkboxes</p>
+        </div>
+      </div>
+
+      <!-- Showcase 5: Toggle settings — switches inside a surface -->
+      <div class="pv-card">
+        <div class="pv-head">
+          <h3 class="pv-title">Quick settings · toggles</h3>
+          <p class="pv-rule">A <code style="background:#EEF2F6;padding:0 4px;border-radius:4px">switch</code> inside a <code style="background:#EEF2F6;padding:0 4px;border-radius:4px">role="menu"</code> causes a Tab-vs-ArrowDown focus conflict for screen-reader users. Keep toggles in a Popover and navigate with Tab.</p>
+        </div>
+        <div class="pv-stage">
+          <div class="mock-chrome" style="width:min(100%, 620px)">
+            <div class="mock-chrome-bar">
+              <div class="mock-chrome-dot"></div>
+              <div class="mock-chrome-title">Credit Risk v2.3.1</div>
+              <div class="mock-chrome-crumb"><span class="sl">/</span><span>Flows</span><span class="sl">/</span><span style="color:#364152;font-weight:500">Draft</span></div>
+              <div class="mock-chrome-spacer"></div>
+              <div class="pv-wrap" data-popover>
+                <button class="pv-trigger" data-popover-trigger aria-expanded="false" aria-label="Preferences" style="width:34px; height:34px; padding:0; display:inline-flex; align-items:center; justify-content:center">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                </button>
+                <div class="pv-panel size-md right">
+                  <div class="pv-row"><span class="lbl">Auto-save<span class="sub">Save every 30 seconds</span></span><span class="pv-toggle on"></span></div>
+                  <div class="pv-row"><span class="lbl">Keyboard shortcuts<span class="sub">Show hints in menus</span></span><span class="pv-toggle on"></span></div>
+                  <div class="pv-row"><span class="lbl">Beta features<span class="sub">Opt in to experiments</span></span><span class="pv-toggle"></span></div>
+                </div>
+              </div>
+            </div>
+            <div style="padding:16px 20px">
+              <div style="height:10px; background:#EEF2F6; border-radius:4px; width:72%; margin-bottom:8px"></div>
+              <div style="height:10px; background:#EEF2F6; border-radius:4px; width:88%"></div>
+            </div>
+          </div>
+          <p class="mock-caption">Settings gear in the app chrome · switches inside a <code style="background:none;padding:0;color:#BB4D08">role="dialog"</code></p>
+        </div>
+      </div>
+
+      <!-- Showcase 6: Rich account switcher — composite -->
+      <div class="pv-card">
+        <div class="pv-head">
+          <h3 class="pv-title">Rich account switcher · composite</h3>
+          <p class="pv-rule">Static plan card + inline toggle + account-switcher radios + full-width sign-out button in one surface. A classic <code style="background:#EEF2F6;padding:0 4px;border-radius:4px">role="dialog"</code> composite — too many control types for a menu's keyboard contract.</p>
+        </div>
+        <div class="pv-stage">
+          <div class="mock-chrome" style="width:min(100%, 720px)">
+            <div class="mock-chrome-bar">
+              <div class="mock-chrome-dot"></div>
+              <div class="mock-chrome-title">PULSE</div>
+              <div class="mock-chrome-crumb"><span class="sl">/</span><span>Workspace</span><span class="sl">/</span><span style="color:#364152;font-weight:500">Flows</span></div>
+              <div class="mock-chrome-spacer"></div>
+              <div class="pv-wrap" data-popover>
+                <button class="pv-trigger" data-popover-trigger aria-expanded="false" style="display:inline-flex; align-items:center; gap:8px; padding:4px 12px 4px 4px; height:36px; border-radius:999px">
+              <span style="position:relative; display:inline-block">
+                <img src="https://i.pravatar.cc/120?img=14" alt="" style="width:32px; height:32px; border-radius:999px; display:block"/>
+                <span style="position:absolute; bottom:-1px; right:-1px; width:10px; height:10px; border-radius:999px; background:#17B26A; border:2px solid #fff"></span>
+              </span>
+              <span>Sathish Kumar</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="pv-panel size-md" style="padding:16px">
+              <div class="pv-acct-header">
+                <img src="https://i.pravatar.cc/120?img=14" alt=""/>
+                <div>
+                  <div class="name">PRO account</div>
+                  <div class="sub">Renews 10 August 2028</div>
+                </div>
+              </div>
+              <div class="pv-row"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="lbl">View profile</span></div>
+              <div class="pv-row"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span><span class="lbl">Settings</span></div>
+              <div class="pv-row"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></span><span class="lbl">Dark mode</span><span class="pv-toggle"></span></div>
+              <div class="pv-sep"></div>
+              <div class="pv-section-label">Switch account</div>
+              <div class="pv-acct-row"><img src="https://i.pravatar.cc/120?img=14" alt=""/><span class="lbl"><span class="n">Sathish Kumar</span><span class="e">sathish@scienaptic.ai</span></span><span class="pv-radio on"></span></div>
+              <div class="pv-acct-row"><img src="https://i.pravatar.cc/120?img=47" alt=""/><span class="lbl"><span class="n">Priya Nair</span><span class="e">priya@scienaptic.ai</span></span><span class="pv-radio"></span></div>
+              <div class="pv-row"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span><span class="lbl">Add account</span></div>
+              <div class="pv-sep"></div>
+              <button class="pv-footer-btn" data-popover-close>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                Sign out
+              </button>
+                </div>
+              </div>
+            </div>
+            <div class="mock-chrome-table">
+              <div class="mock-row">
+                <div class="ficon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+                <div class="fmeta"><div class="fname">Credit Risk Scoring</div><div class="fsub">v2.3.1 · Production</div></div>
+                <div class="fdate">Updated 2m ago</div>
+              </div>
+              <div class="mock-row">
+                <div class="ficon pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14 2 14 8 20 8"/><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/></svg></div>
+                <div class="fmeta"><div class="fname">Fraud Detection</div><div class="fsub">v1.8.0 · Shadow traffic</div></div>
+                <div class="fdate">1h ago</div>
+              </div>
+            </div>
+          </div>
+          <p class="mock-caption">Avatar pill in the chrome · composite surface with mixed controls</p>
+        </div>
+      </div>
+
+      <!-- Showcase 7: Workspace multi-selector — indeterminate + sub-nav + create -->
+      <div class="pv-card">
+        <div class="pv-head">
+          <h3 class="pv-title">Workspace picker · indeterminate + sub-nav + create</h3>
+          <p class="pv-rule">Indeterminate checkbox means "some but not all". Pair it with sub-navigation (drill into the group) and a creation action. None of these fit a flat menu — surface them in a Popover.</p>
+        </div>
+        <div class="pv-stage">
+          <div class="mock-chrome" style="width:min(100%, 620px)">
+            <div class="mock-chrome-bar">
+              <div class="mock-chrome-dot"></div>
+              <div class="mock-chrome-title">Flows</div>
+              <div class="mock-chrome-spacer"></div>
+              <div class="pv-wrap" data-popover>
+                <button class="pv-trigger" data-popover-trigger aria-expanded="false" style="height:34px; font-size:13px; display:inline-flex; align-items:center; gap:6px">
+                  <span>Shared teams</span>
+                  <span style="background:#EEF2F6; color:#364152; padding:1px 6px; border-radius:999px; font-size:11px; font-weight:600">1 of 3</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="pv-panel size-md right">
+                  <div class="pv-section-label">Teams</div>
+                  <div class="pv-row">
+                    <span class="pv-check on" style="display:inline-flex; align-items:center; justify-content:center"><span style="width:8px; height:2px; background:#fff; border-radius:1px"></span></span>
+                    <span class="lbl">Scienaptic Research</span>
+                    <svg class="pv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                  </div>
+                  <div class="pv-row"><span class="pv-check on"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Shared team</span></div>
+                  <div class="pv-row"><span class="pv-check"></span><span class="lbl">Personal workspace</span></div>
+                  <div class="pv-sep"></div>
+                  <div class="pv-row"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span><span class="lbl">Create team</span></div>
+                </div>
+              </div>
+            </div>
+            <div style="padding:16px 20px">
+              <div style="height:10px; background:#EEF2F6; border-radius:4px; width:60%; margin-bottom:8px"></div>
+              <div style="height:10px; background:#EEF2F6; border-radius:4px; width:80%"></div>
+            </div>
+          </div>
+          <p class="mock-caption">Workspace chip in the chrome · indeterminate + sub-nav + creation action</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function(){
+        const CHECK_SVG = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+        document.querySelectorAll('[data-popover]').forEach(wrap => {
+          const trigger = wrap.querySelector('[data-popover-trigger]');
+          const close = () => { wrap.classList.remove('open'); trigger.setAttribute('aria-expanded','false'); };
+          const open  = () => { wrap.classList.add('open'); trigger.setAttribute('aria-expanded','true'); };
+          trigger.addEventListener('click', (e) => { e.stopPropagation(); wrap.classList.contains('open') ? close() : open(); });
+          wrap.querySelectorAll('[data-popover-close]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); close(); }));
+          document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) close(); });
+          document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+          // Checkbox rows — multi-select that keeps the popover open
+          wrap.querySelectorAll('.pv-row').forEach(row => {
+            const check = row.querySelector('.pv-check');
+            if (!check) return;
+            // Skip indeterminate checkboxes (they drill into sub-nav, don't toggle)
+            if (row.querySelector('.pv-chev')) return;
+            row.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const isOn = check.classList.contains('on');
+              if (isOn) { check.classList.remove('on'); check.innerHTML = ''; }
+              else      { check.classList.add('on');    check.innerHTML = CHECK_SVG; }
+            });
+          });
+
+          // Toggle switches — stay open
+          wrap.querySelectorAll('.pv-row').forEach(row => {
+            const toggle = row.querySelector('.pv-toggle');
+            if (!toggle) return;
+            row.addEventListener('click', (e) => {
+              e.stopPropagation();
+              toggle.classList.toggle('on');
+            });
+          });
+
+          // Radio rows (.pv-acct-row) — single-select within this wrap
+          const radios = wrap.querySelectorAll('.pv-acct-row');
+          radios.forEach(row => {
+            row.addEventListener('click', (e) => {
+              e.stopPropagation();
+              radios.forEach(r => r.querySelector('.pv-radio')?.classList.remove('on'));
+              row.querySelector('.pv-radio')?.classList.add('on');
+            });
+          });
+        });
+      })();
+    </script>
+  </section>
+
+  <!-- Dropdowns — 15 patterns -->
+  <section class="mb-20" data-page="dropdowns">
+    <div class="mb-6">
+      <h2 class="text-display-md font-semibold text-gray-900 tracking-tight">Dropdowns</h2>
+      <p class="text-text-md text-gray-600 mt-1">Menu patterns with strict <code class="font-mono text-gray-700">role="menu"</code> semantics · 3 triggers · 6 content shapes · single-choice selection · simple account nav + submenu. For multi-select, toggles, or composite surfaces, use <a href="#popovers" class="text-brand-700 font-medium hover:underline">Popover</a>.</p>
+    </div>
+
+    <style>
+      .dd-card { background:#fff; border:1px solid #E3E8EF; border-radius:12px; box-shadow:0 1px 2px 0 rgba(16,24,40,.05); padding:24px; display:flex; flex-direction:column; gap:16px; }
+      .dd-head { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding-bottom:16px; border-bottom:1px solid #E3E8EF; }
+      .dd-title { margin:0; font-size:16px; font-weight:600; color:#121926; }
+      .dd-rule { margin:0; font-size:13px; color:#697586; line-height:20px; max-width:720px; text-align:left; }
+      .dd-stage {
+        min-height:380px; padding:40px; border-radius:12px; position:relative; overflow:visible;
+        background-color:#FCFCFD;
+        background-image: radial-gradient(circle at center, #CDD5DF 1px, transparent 1.2px);
+        background-size: 16px 16px;
+        border:1px solid #EEF2F6;
+      }
+      .dd-stage > * { position:relative; }
+      .dd-stage-row { display:flex; gap:28px; justify-content:center; align-items:flex-start; flex-wrap:wrap; }
+
+      /* Mock app chrome — strip at top of the canvas */
+      .mock-chrome {
+        width:min(100%, 720px); margin:0 auto 32px;
+        background:#fff; border:1px solid #E3E8EF; border-radius:10px;
+        box-shadow: 0 1px 2px 0 rgba(16,24,40,.05);
+      }
+      .mock-chrome-bar {
+        height:56px; padding:0 16px; display:flex; align-items:center; gap:12px;
+        border-bottom:1px solid #E3E8EF;
+      }
+      .mock-chrome-dot { width:10px; height:10px; border-radius:999px; background:#E3E8EF; }
+      .mock-chrome-title { font-size:13px; font-weight:600; color:#121926; margin-left:4px; }
+      .mock-chrome-crumb { font-size:13px; color:#697586; display:flex; align-items:center; gap:6px; }
+      .mock-chrome-crumb .sl { color:#CDD5DF; }
+      .mock-chrome-spacer { flex:1; }
+      .mock-chrome-search {
+        height:32px; min-width:200px; background:#F8FAFC; border:1px solid #EEF2F6; border-radius:6px;
+        display:flex; align-items:center; gap:6px; padding:0 10px;
+        font-size:12px; color:#697586;
+      }
+      .mock-chrome-actions { display:flex; align-items:center; gap:8px; }
+      .mock-chrome-table { padding:4px; }
+      .mock-row {
+        height:52px; padding:0 12px; display:flex; align-items:center; gap:12px;
+        border-radius:6px;
+      }
+      .mock-row:hover { background:#F8FAFC; }
+      .mock-row + .mock-row { border-top:1px solid #E3E8EF; border-radius:0; }
+      .mock-row .ficon {
+        width:32px; height:32px; border-radius:8px; background:#EFF8FF; color:#1570EF;
+        display:flex; align-items:center; justify-content:center; flex:none;
+      }
+      .mock-row .ficon.pdf { background:#FEF3F2; color:#D92D20; }
+      .mock-row .ficon.csv { background:#ECFDF3; color:#039855; }
+      .mock-row .fmeta { flex:1; min-width:0; }
+      .mock-row .fname { font-size:14px; font-weight:500; color:#121926; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .mock-row .fsub { font-size:12px; color:#697586; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .mock-row .fsize { font-size:12px; color:#697586; width:70px; text-align:right; }
+      .mock-row .fdate { font-size:12px; color:#697586; width:92px; text-align:right; }
+      .mock-caption { font-size:12px; letter-spacing:0; text-transform:none; color:#98A2B3; font-weight:500; margin-top:14px; text-align:center; }
+
+      .dd-wrap { position:relative; display:inline-block; }
+      .dd-btn { height:40px; padding:0 14px; border-radius:8px; font-size:14px; font-weight:600; background:#fff; color:#364152; border:1px solid #CDD5DF; cursor:pointer; box-shadow:0 1px 2px 0 rgba(16,24,40,.05); display:inline-flex; align-items:center; gap:6px; }
+      .dd-btn:hover { background:#F8FAFC; }
+      .dd-btn[aria-expanded="true"] { background:#EEF2F6; }
+      .dd-ibtn { width:40px; height:40px; border-radius:8px; background:#fff; border:1px solid #CDD5DF; cursor:pointer; box-shadow:0 1px 2px 0 rgba(16,24,40,.05); display:inline-flex; align-items:center; justify-content:center; color:#364152; }
+      .dd-ibtn:hover { background:#F8FAFC; }
+      .dd-abtn { height:40px; padding:4px 14px 4px 4px; border-radius:999px; background:#fff; border:1px solid #CDD5DF; cursor:pointer; box-shadow:0 1px 2px 0 rgba(16,24,40,.05); display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:#364152; }
+      .dd-abtn img { width:32px; height:32px; border-radius:999px; object-fit:cover; }
+      .dd-abtn:hover { background:#F8FAFC; }
+
+      .dd-panel { position:absolute; top:calc(100% + 8px); left:0; background:#fff; border:1px solid #E3E8EF; border-radius:8px; box-shadow:0 12px 16px -4px rgba(16,24,40,.08),0 4px 6px -2px rgba(16,24,40,.03); z-index:40; display:none; overflow:hidden; }
+      .dd-panel.right { left:auto; right:0; }
+      .dd-wrap.open > .dd-panel { display:block; }
+      .dd-panel.size-sm { width:224px; padding:6px; }
+      .dd-panel.size-md { width:272px; padding:6px; }
+      .dd-panel.size-lg { width:320px; padding:6px; }
+
+      .dd-item { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:6px; cursor:pointer; color:#364152; font-size:14px; font-weight:500; }
+      .dd-item:hover { background:#F8FAFC; color:#121926; }
+      .dd-item.danger { color:#B42318; }
+      .dd-item.danger:hover { background:#FEF3F2; }
+      .dd-item .ico { width:16px; height:16px; color:#697586; flex:none; display:inline-flex; align-items:center; justify-content:center; }
+      .dd-item.danger .ico { color:#B42318; }
+      .dd-item .lbl { flex:1; min-width:0; }
+      .dd-item .lbl .sub { display:block; font-size:12px; font-weight:400; color:#697586; margin-top:1px; }
+      .dd-item .addon { font-size:12px; color:#697586; font-weight:500; margin-left:auto; flex:none; }
+      .dd-item .chev { width:16px; height:16px; color:#98A2B3; flex:none; }
+      .dd-sep { height:1px; background:#E3E8EF; margin:6px -2px; }
+      .dd-label { padding:8px 10px 4px; font-size:11px; font-weight:600; color:#697586; letter-spacing:.05em; text-transform:uppercase; }
+
+      .dd-check { width:16px; height:16px; border:1.5px solid #CDD5DF; border-radius:4px; flex:none; display:inline-flex; align-items:center; justify-content:center; background:#fff; }
+      .dd-check.on { background:#FF7918; border-color:#FF7918; color:#fff; }
+      .dd-radio { width:16px; height:16px; flex:none; display:inline-flex; align-items:center; justify-content:center; color:#FF7918; }
+
+      .dd-toggle { width:32px; height:18px; background:#CDD5DF; border-radius:999px; position:relative; transition:background .15s; flex:none; margin-left:auto; }
+      .dd-toggle::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; background:#fff; border-radius:999px; transition:left .15s; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+      .dd-toggle.on { background:#FF7918; }
+      .dd-toggle.on::after { left:16px; }
+
+      /* Account card header */
+      .dd-acct { padding:12px 10px; display:flex; align-items:center; gap:10px; border-bottom:1px solid #E3E8EF; margin:-6px -6px 6px; }
+      .dd-acct img { width:40px; height:40px; border-radius:999px; }
+      .dd-acct .name { font-size:14px; font-weight:600; color:#121926; line-height:20px; }
+      .dd-acct .mail { font-size:12px; color:#697586; line-height:18px; }
+
+      /* Search */
+      .dd-search { padding:6px 6px 8px; position:sticky; top:0; background:#fff; }
+      .dd-search-input { position:relative; }
+      .dd-search-input svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:#98A2B3; }
+      .dd-search-input input { width:100%; height:36px; padding:0 10px 0 32px; border:1px solid #E3E8EF; border-radius:6px; font-size:14px; color:#121926; box-sizing:border-box; }
+      .dd-search-input input:focus { outline:none; border-color:#FF9F6E; box-shadow:0 0 0 3px rgba(255,159,110,.2); }
+      .dd-scroll { max-height:220px; overflow-y:auto; }
+
+      /* Submenu */
+      .dd-sub { position:relative; }
+      .dd-sub > .dd-panel { top:0; left:calc(100% + 4px); display:none; }
+      .dd-sub.open > .dd-panel { display:block; }
+
+      /* Shortcut kbd */
+      .kbd { font-family:inherit; font-size:11px; padding:1px 5px; border:1px solid #E3E8EF; border-radius:4px; color:#697586; background:#F8FAFC; }
+    </style>
+
+    <div class="space-y-4">
+      <!-- 1. Triggers -->
+      <div class="dd-card">
+        <div class="dd-head">
+          <h3 class="dd-title">Triggers · button · icon · avatar</h3>
+          <p class="dd-rule">Same menu, three triggers — shown in the three places you'll actually use them: a toolbar, a table row, and the user chrome.</p>
+        </div>
+        <div class="dd-stage">
+          <div class="mock-chrome">
+            <div class="mock-chrome-bar">
+              <div class="mock-chrome-dot"></div>
+              <div class="mock-chrome-title">PULSE</div>
+              <div class="mock-chrome-crumb"><span class="sl">/</span><span>Workspace</span><span class="sl">/</span><span style="color:#364152;font-weight:500">Flows</span></div>
+              <div class="mock-chrome-spacer"></div>
+              <div class="mock-chrome-actions">
+                <div class="dd-wrap" data-dd>
+                  <button class="dd-btn" data-dd-trigger aria-expanded="false">Actions
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="dd-panel size-sm right">
+                    <div class="dd-item"><span class="lbl">New flow</span></div>
+                    <div class="dd-item"><span class="lbl">Import JSON…</span></div>
+                    <div class="dd-item"><span class="lbl">Export workspace</span></div>
+                    <div class="dd-sep"></div>
+                    <div class="dd-item"><span class="lbl">Workspace settings</span></div>
+                  </div>
+                </div>
+                <div class="dd-wrap" data-dd>
+                  <button class="dd-abtn" data-dd-trigger aria-expanded="false">
+                    <img src="https://i.pravatar.cc/120?img=14" alt=""/>Sathish
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="dd-panel size-sm right">
+                    <div class="dd-item"><span class="lbl">Profile</span></div>
+                    <div class="dd-item"><span class="lbl">Settings</span></div>
+                    <div class="dd-sep"></div>
+                    <div class="dd-item danger"><span class="lbl">Sign out</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mock-chrome-table">
+              <div class="mock-row">
+                <div class="ficon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+                <div class="fmeta"><div class="fname">Credit Risk Scoring</div><div class="fsub">v2.3.1 · Production</div></div>
+                <div class="fdate">Updated 2m ago</div>
+                <div class="dd-wrap" data-dd>
+                  <button class="dd-ibtn" data-dd-trigger aria-expanded="false" aria-label="More" style="width:32px;height:32px">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                  </button>
+                  <div class="dd-panel size-sm right">
+                    <div class="dd-item"><span class="lbl">Duplicate</span></div>
+                    <div class="dd-item"><span class="lbl">Move to…</span></div>
+                    <div class="dd-item"><span class="lbl">Export CSV</span></div>
+                    <div class="dd-sep"></div>
+                    <div class="dd-item danger"><span class="lbl">Delete</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mock-row">
+                <div class="ficon pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14 2 14 8 20 8"/><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/></svg></div>
+                <div class="fmeta"><div class="fname">Fraud Detection</div><div class="fsub">v1.8.0 · Shadow traffic</div></div>
+                <div class="fdate">Updated 1h ago</div>
+                <div class="dd-wrap" data-dd>
+                  <button class="dd-ibtn" data-dd-trigger aria-expanded="false" aria-label="More" style="width:32px;height:32px">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                  </button>
+                  <div class="dd-panel size-sm right">
+                    <div class="dd-item"><span class="lbl">Duplicate</span></div>
+                    <div class="dd-item"><span class="lbl">Move to…</span></div>
+                    <div class="dd-item"><span class="lbl">Export CSV</span></div>
+                    <div class="dd-sep"></div>
+                    <div class="dd-item danger"><span class="lbl">Delete</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mock-caption">Three triggers · same component · one is in the chrome, one is on a row, one is the user menu</p>
+        </div>
+      </div>
+
+      <!-- 2. Content shapes: simple, with icons, with shortcuts -->
+      <div class="dd-card">
+        <div class="dd-head">
+          <h3 class="dd-title">Content · simple · icons · shortcuts</h3>
+          <p class="dd-rule">Three menus side by side on real rows. Add icons when 5+ items share a trigger — scan speed matters. Add shortcuts only where power users will press them.</p>
+        </div>
+        <div class="dd-stage">
+          <div class="mock-chrome" style="width:min(100%, 620px)">
+            <div class="mock-chrome-table">
+              <div class="mock-row">
+                <div class="ficon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14 2 14 8 20 8"/><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/></svg></div>
+                <div class="fmeta"><div class="fname">Quarterly report</div><div class="fsub">Q3-2026-final.docx</div></div>
+                <div class="fsize">1.2 MB</div>
+                <div class="dd-wrap" data-dd>
+                  <button class="dd-btn" data-dd-trigger aria-expanded="false" style="height:32px;font-size:13px">Simple
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="dd-panel size-sm right">
+                    <div class="dd-item"><span class="lbl">Edit</span></div>
+                    <div class="dd-item"><span class="lbl">Duplicate</span></div>
+                    <div class="dd-item"><span class="lbl">Archive</span></div>
+                    <div class="dd-item"><span class="lbl">Share</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mock-row">
+                <div class="ficon pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14 2 14 8 20 8"/><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/></svg></div>
+                <div class="fmeta"><div class="fname">Risk model whitepaper</div><div class="fsub">Credit-Risk-v2.pdf</div></div>
+                <div class="fsize">4.8 MB</div>
+                <div class="dd-wrap" data-dd>
+                  <button class="dd-btn" data-dd-trigger aria-expanded="false" style="height:32px;font-size:13px">With icons
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="dd-panel size-md right">
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span><span class="lbl">Edit</span></div>
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></span><span class="lbl">Duplicate</span></div>
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></span><span class="lbl">Archive</span></div>
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span><span class="lbl">Share</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mock-row">
+                <div class="ficon csv"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+                <div class="fmeta"><div class="fname">Training dataset</div><div class="fsub">applicants-2026-q3.csv</div></div>
+                <div class="fsize">42.1 MB</div>
+                <div class="dd-wrap" data-dd>
+                  <button class="dd-btn" data-dd-trigger aria-expanded="false" style="height:32px;font-size:13px">With shortcuts
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="dd-panel size-md right">
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span><span class="lbl">Edit</span><span class="addon"><span class="kbd">⌘E</span></span></div>
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></span><span class="lbl">Duplicate</span><span class="addon"><span class="kbd">⌘D</span></span></div>
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><span class="lbl">Download</span><span class="addon"><span class="kbd">⌘S</span></span></div>
+                    <div class="dd-sep"></div>
+                    <div class="dd-item danger"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></span><span class="lbl">Delete</span><span class="addon"><span class="kbd">⌫</span></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mock-caption">Three rows · three menus · same component</p>
+        </div>
+      </div>
+
+      <!-- 3. Descriptions + sections + destructive -->
+      <div class="dd-card">
+        <div class="dd-head">
+          <h3 class="dd-title">Content · descriptions · sections · destructive</h3>
+          <p class="dd-rule">Two-line items for actions where the label alone is ambiguous. Sections group related items with a small label; destructive always lands at the bottom.</p>
+        </div>
+        <div class="dd-stage">
+          <div class="mock-chrome" style="width:min(100%, 720px)">
+            <div class="mock-chrome-bar">
+              <div class="mock-chrome-dot"></div>
+              <div class="mock-chrome-title">Credit Risk v2.3.1</div>
+              <div class="mock-chrome-crumb"><span class="sl">/</span><span>Flows</span><span class="sl">/</span><span style="color:#364152;font-weight:500">Draft</span></div>
+              <div class="mock-chrome-spacer"></div>
+              <div class="mock-chrome-actions">
+                <button class="dd-btn" style="height:36px;background:transparent;border-color:transparent;color:#697586">Preview</button>
+                <div class="dd-wrap" data-dd>
+                  <button class="dd-btn" data-dd-trigger aria-expanded="false" style="height:36px;background:linear-gradient(to bottom,#FF8C45,#E5610A);border-color:#E5610A;color:#fff">Publish
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="dd-panel size-lg right">
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span><span class="lbl">Publish now<span class="sub">Make visible immediately</span></span></div>
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span class="lbl">Schedule publish<span class="sub">Publish at a specific date & time</span></span></div>
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span><span class="lbl">Save as draft<span class="sub">Keep private until you're ready</span></span></div>
+                  </div>
+                </div>
+                <div class="dd-wrap" data-dd>
+                  <button class="dd-abtn" data-dd-trigger aria-expanded="false">
+                    <img src="https://i.pravatar.cc/120?img=14" alt=""/>Sathish
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="dd-panel size-md right">
+                    <div class="dd-label">Workspace</div>
+                    <div class="dd-item"><span class="lbl">Members</span></div>
+                    <div class="dd-item"><span class="lbl">Billing</span></div>
+                    <div class="dd-item"><span class="lbl">Integrations</span></div>
+                    <div class="dd-sep"></div>
+                    <div class="dd-label">Account</div>
+                    <div class="dd-item"><span class="lbl">Profile</span></div>
+                    <div class="dd-item"><span class="lbl">Notifications</span></div>
+                    <div class="dd-sep"></div>
+                    <div class="dd-item danger"><span class="lbl">Sign out</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="padding:20px 24px 24px">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px"><div style="width:6px; height:6px; border-radius:999px; background:#17B26A"></div><span style="font-size:13px; color:#697586">Ready to publish · 3 changes since last version</span></div>
+              <div style="display:flex; flex-direction:column; gap:8px">
+                <div style="height:12px; background:#EEF2F6; border-radius:4px; width:72%"></div>
+                <div style="height:12px; background:#EEF2F6; border-radius:4px; width:88%"></div>
+                <div style="height:12px; background:#EEF2F6; border-radius:4px; width:54%"></div>
+              </div>
+            </div>
+          </div>
+          <p class="mock-caption">Publish button opens a two-line menu · avatar opens a sectioned menu</p>
+        </div>
+      </div>
+
+      <!-- 4. Single-choice selection — sort order -->
+      <div class="dd-card">
+        <div class="dd-head">
+          <h3 class="dd-title">Single-choice selection · sort order</h3>
+          <p class="dd-rule">A sort picker is the one selection pattern that fits a menu — the choice is exclusive, the menu closes on select, and the keyboard contract (↑↓ to move, Enter to pick) matches the role. For multi-select, toggles, or composite menus with mixed controls, use Popover.</p>
+        </div>
+        <div class="dd-stage">
+          <div class="mock-chrome" style="width:min(100%, 720px)">
+            <!-- Table toolbar -->
+            <div style="padding:14px 16px; border-bottom:1px solid #E3E8EF; display:flex; align-items:center; gap:10px; flex-wrap:wrap">
+              <span style="font-size:14px; font-weight:600; color:#121926; margin-right:auto">Applicants · 248</span>
+              <div class="dd-wrap" data-dd>
+                <button class="dd-btn" data-dd-trigger aria-expanded="false" style="height:34px;font-size:13px">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+                  Sort: Newest
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="dd-panel size-sm right">
+                  <div class="dd-label">Sort by</div>
+                  <div class="dd-item" data-radio data-selected="true"><span class="dd-radio"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Newest</span></div>
+                  <div class="dd-item" data-radio><span class="dd-radio"></span><span class="lbl">Oldest</span></div>
+                  <div class="dd-item" data-radio><span class="dd-radio"></span><span class="lbl">Name A→Z</span></div>
+                  <div class="dd-item" data-radio><span class="dd-radio"></span><span class="lbl">Name Z→A</span></div>
+                </div>
+              </div>
+            </div>
+            <!-- Table skeleton -->
+            <div class="mock-chrome-table">
+              <div class="mock-row">
+                <div class="ficon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                <div class="fmeta"><div class="fname">Priya Nair</div><div class="fsub">Active · Score 87%</div></div>
+                <div class="fdate">Today</div>
+              </div>
+              <div class="mock-row">
+                <div class="ficon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                <div class="fmeta"><div class="fname">Arjun Shah</div><div class="fsub">Pending review · Score 74%</div></div>
+                <div class="fdate">1h ago</div>
+              </div>
+              <div class="mock-row">
+                <div class="ficon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                <div class="fmeta"><div class="fname">Meera Iyer</div><div class="fsub">Active · Score 91%</div></div>
+                <div class="fdate">3h ago</div>
+              </div>
+            </div>
+          </div>
+          <p class="mock-caption">Exclusive choice · closes on select · <code style="background:none;padding:0;color:#BB4D08">menuitemradio</code></p>
+        </div>
+      </div>
+
+      <!-- 5. Composites · account menu · submenu -->
+      <div class="dd-card">
+        <div class="dd-head">
+          <h3 class="dd-title">Composites · account menu · submenu</h3>
+          <p class="dd-rule">Account menus belong on the avatar, not in the nav. Submenus go one level deep — never two. For a searchable picker, build a Combobox on top of the Popover primitive.</p>
+        </div>
+        <div class="dd-stage">
+          <!-- Row of two: account menu in chrome · file row with submenu -->
+          <div class="dd-stage-row">
+            <!-- Mini app chrome for account menu -->
+            <div class="mock-chrome" style="width:min(100%, 360px); flex:1; max-width:360px">
+              <div class="mock-chrome-bar">
+                <div class="mock-chrome-dot"></div>
+                <div class="mock-chrome-title">PULSE</div>
+                <div class="mock-chrome-spacer"></div>
+                <div class="dd-wrap" data-dd>
+                  <button class="dd-abtn" data-dd-trigger aria-expanded="false">
+                    <img src="https://i.pravatar.cc/120?img=14" alt=""/>Sathish
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="dd-panel size-md right">
+                    <div class="dd-acct">
+                      <img src="https://i.pravatar.cc/120?img=14" alt=""/>
+                      <div><div class="name">Sathish Kumar</div><div class="mail">sathish@scienaptic.ai</div></div>
+                    </div>
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="lbl">Profile</span></div>
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span><span class="lbl">Settings</span><span class="addon"><span class="kbd">⌘,</span></span></div>
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9c1.48 0 2.87.36 4.1 1"/></svg></span><span class="lbl">Keyboard shortcuts</span><span class="addon"><span class="kbd">?</span></span></div>
+                    <div class="dd-sep"></div>
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></span><span class="lbl">Changelog</span></div>
+                    <div class="dd-item"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg></span><span class="lbl">Help & support</span></div>
+                    <div class="dd-sep"></div>
+                    <div class="dd-item danger"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></span><span class="lbl">Sign out</span></div>
+                  </div>
+                </div>
+              </div>
+              <div style="padding:16px">
+                <div style="height:10px; background:#EEF2F6; border-radius:4px; width:60%; margin-bottom:8px"></div>
+                <div style="height:10px; background:#EEF2F6; border-radius:4px; width:80%"></div>
+              </div>
+            </div>
+
+            <!-- File row with submenu -->
+            <div class="mock-chrome" style="width:min(100%, 340px); flex:1; max-width:340px">
+              <div class="mock-chrome-table">
+                <div class="mock-row">
+                  <div class="ficon csv"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+                  <div class="fmeta"><div class="fname">applicants-q3.csv</div><div class="fsub">42.1 MB</div></div>
+                  <div class="dd-wrap" data-dd>
+                    <button class="dd-ibtn" data-dd-trigger aria-expanded="false" aria-label="More" style="width:32px;height:32px">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                    </button>
+                    <div class="dd-panel size-sm right">
+                      <div class="dd-item"><span class="lbl">Rename</span></div>
+                      <div class="dd-item"><span class="lbl">Duplicate</span></div>
+                      <div class="dd-sub" data-dd-sub>
+                        <div class="dd-item" data-dd-sub-trigger><span class="lbl">Move to…</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+                        <div class="dd-panel size-sm">
+                          <div class="dd-item"><span class="lbl">Personal</span></div>
+                          <div class="dd-item"><span class="lbl">Scienaptic Research</span></div>
+                          <div class="dd-item"><span class="lbl">Shared team</span></div>
+                          <div class="dd-sep"></div>
+                          <div class="dd-item"><span class="lbl">+ New workspace…</span></div>
+                        </div>
+                      </div>
+                      <div class="dd-sep"></div>
+                      <div class="dd-item danger"><span class="lbl">Delete</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mock-row">
+                  <div class="ficon pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14 2 14 8 20 8"/><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/></svg></div>
+                  <div class="fmeta"><div class="fname">audit-report.pdf</div><div class="fsub">1.4 MB</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mock-caption">Avatar opens the account menu · kebab opens a menu with a nested "Move to…"</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function(){
+        const wraps = document.querySelectorAll('[data-page="dropdowns"] [data-dd]');
+        function closeAll(exceptEl) {
+          wraps.forEach(w => {
+            if (w !== exceptEl) {
+              w.classList.remove('open');
+              const t = w.querySelector(':scope > [data-dd-trigger]');
+              if (t) t.setAttribute('aria-expanded','false');
+            }
+          });
+          document.querySelectorAll('[data-page="dropdowns"] [data-dd-sub].open').forEach(s => s.classList.remove('open'));
+        }
+        wraps.forEach(wrap => {
+          const trigger = wrap.querySelector(':scope > [data-dd-trigger]');
+          trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = wrap.classList.contains('open');
+            closeAll(isOpen ? null : wrap);
+            if (!isOpen) { wrap.classList.add('open'); trigger.setAttribute('aria-expanded','true'); }
+          });
+          // Account-switcher radios (avatar rows)
+          const acctRadios = wrap.querySelectorAll('[data-radio-acct]');
+          acctRadios.forEach(r => r.addEventListener('click', (e) => {
+            e.stopPropagation();
+            acctRadios.forEach(x => {
+              x.dataset.selected = 'false';
+              const dot = x.querySelector('span[style*="position:absolute"]');
+              if (dot) { dot.style.border = '1.5px solid #CDD5DF'; dot.innerHTML = ''; }
+            });
+            r.dataset.selected = 'true';
+            const dot = r.querySelector('span[style*="position:absolute"]');
+            if (dot) { dot.style.border = '1.5px solid #FF7918'; dot.innerHTML = '<span style="width:8px; height:8px; border-radius:999px; background:#FF7918"></span>'; }
+          }));
+          // Radio group — single-select
+          const radios = wrap.querySelectorAll('[data-radio]');
+          radios.forEach(r => r.addEventListener('click', (e) => {
+            e.stopPropagation();
+            radios.forEach(x => { x.dataset.selected = 'false'; x.querySelector('.dd-radio').innerHTML = ''; });
+            r.dataset.selected = 'true';
+            r.querySelector('.dd-radio').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+            trigger.firstChild.textContent = 'Sort by: ' + r.querySelector('.lbl').textContent.trim() + ' ';
+          }));
+          // Checkboxes — multi
+          wrap.querySelectorAll('[data-check]').forEach(c => c.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const on = c.dataset.checked === 'true';
+            c.dataset.checked = on ? 'false' : 'true';
+            const box = c.querySelector('.dd-check');
+            if (on) { box.classList.remove('on'); box.innerHTML = ''; }
+            else    { box.classList.add('on');    box.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'; }
+            const count = wrap.querySelectorAll('[data-check][data-checked="true"]').length;
+            trigger.firstChild.textContent = 'Filter · ' + count + ' ';
+          }));
+          // Toggles
+          wrap.querySelectorAll('[data-toggle]').forEach(t => t.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const on = t.dataset.on === 'true';
+            t.dataset.on = on ? 'false' : 'true';
+            t.querySelector('.dd-toggle').classList.toggle('on', !on);
+          }));
+          // Search
+          const searchInput = wrap.querySelector('[data-dd-search-input]');
+          if (searchInput) {
+            searchInput.addEventListener('input', () => {
+              const q = searchInput.value.toLowerCase();
+              wrap.querySelectorAll('[data-dd-search-list] [data-search-term]').forEach(it => {
+                it.style.display = it.dataset.searchTerm.includes(q) ? '' : 'none';
+              });
+            });
+            searchInput.addEventListener('click', e => e.stopPropagation());
+          }
+          // Submenu
+          wrap.querySelectorAll('[data-dd-sub]').forEach(sub => {
+            const subTrig = sub.querySelector('[data-dd-sub-trigger]');
+            subTrig.addEventListener('click', (e) => { e.stopPropagation(); sub.classList.toggle('open'); });
+          });
+        });
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('[data-page="dropdowns"] [data-dd]')) closeAll(null);
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(null); });
+      })();
+    </script>
+  </section>
+
 </main>
 
   <!-- Right-side "On this page" TOC · sticky, hidden on narrow viewports -->
   <aside id="toc-sidebar" class="hidden xl:flex w-60 shrink-0 sticky top-0 self-start flex-col h-screen overflow-y-auto pt-10 px-6 pb-10">
-    <div class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">On this page</div>
-    <nav id="toc" class="flex flex-col"></nav>
+    <div class="text-[11px] font-semibold text-gray-400 mb-3 pl-[14px]">On this page</div>
+    <nav id="toc" class="flex flex-col">
+      <div class="toc-indicator" id="toc-indicator"></div>
+    </nav>
   </aside>
 </div>
 
@@ -2102,14 +3423,23 @@
     });
     const navLink = document.querySelector(`.nav-link[data-nav="${pageId}"]`);
     if (navLink) {
-      document.title = navLink.textContent.trim() + ' · PULSE Design System';
+      // Use the label span only — avoids picking up the "New" pill text
+      const labelEl = navLink.querySelector('span:not(.nav-new)') || navLink;
+      document.title = labelEl.textContent.trim() + ' · PULSE Design System';
     }
     if (updateHash) history.replaceState(null, '', '#' + pageId);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    // Smooth scroll on user-triggered nav; instant on initial load (no hash → smooth is fine either way)
+    window.scrollTo({ top: 0, behavior: updateHash ? 'smooth' : 'instant' });
 
     // Refresh breadcrumb + on-this-page TOC for the new page
     updateBreadcrumb(pageId);
     updateToc(pageId);
+    // Playground pages (Buttons, Tooltips, Toasts) inject their cards
+    // after setActivePage runs. Re-scan once the microtask queue drains
+    // and again after a short delay to catch slower renders.
+    requestAnimationFrame(() => updateToc(pageId));
+    setTimeout(() => updateToc(pageId), 120);
+    if (typeof syncTopnavActive === 'function') syncTopnavActive();
   }
 
   // ============================================================
@@ -2134,19 +3464,60 @@
     'status-pills':   'Components',
     'forms':          'Components',
     'cards':          'Components',
+    'tooltips':       'Components',
+    'toasts':         'Components',
+    'dialogs':        'Components',
+    'popovers':       'Components',
+    'dropdowns':      'Components',
   };
+
+  // Files that a "View source" link should point to on GitHub.
+  // Only component pages have a source file; foundations are generated.
+  const PAGE_SOURCE = {
+    'buttons':        'src/components/Button.tsx',
+    'button-group':   'src/components/ButtonGroup.tsx',
+    'social-buttons': 'src/components/SocialButton.tsx',
+    'close-button':   'src/components/CloseButton.tsx',
+    'avatars':        'src/components/Avatar.tsx',
+    'badges':         'src/components/Badge.tsx',
+    'badge-groups':   'src/components/BadgeGroup.tsx',
+    'status-pills':   'src/components/StatusPill.tsx',
+    'forms':          'src/components/Input.tsx',
+    'cards':          'src/components/Card.tsx',
+    'tooltips':       'src/components/Tooltip.tsx',
+    'toasts':         'src/components/Toast.tsx',
+    'dialogs':        'src/components/Dialog.tsx',
+    'popovers':       'src/components/Popover.tsx',
+    'dropdowns':      'src/components/Dropdown.tsx',
+    'colors':         'src/tokens/primitives/colors.ts',
+    'typography':     'src/tokens/primitives/typography.ts',
+  };
+  const REPO_URL = 'https://github.com/sathishkumarparthasarathy/pulse-design-system/blob/main/';
 
   function updateBreadcrumb(pageId) {
     const bc = document.getElementById('breadcrumb');
     if (!bc) return;
     const navLink = document.querySelector(`.nav-link[data-nav="${pageId}"]`);
     if (!navLink) { bc.innerHTML = ''; return; }
-    const pageName = navLink.textContent.trim();
+    const labelEl = navLink.querySelector('span:not(.nav-new)') || navLink;
+    const pageName = labelEl.textContent.trim();
     const groupName = PAGE_GROUP[pageId] || '';
 
     const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
     bc.innerHTML = (groupName ? `<span>${groupName}</span> ${chev} ` : '') +
       `<span class="breadcrumb-current">${pageName}</span>`;
+
+    // Wire the "View source" link, hide it on pages that have no source file
+    const src = document.getElementById('page-source');
+    const file = PAGE_SOURCE[pageId];
+    if (src) {
+      if (file) {
+        src.href = REPO_URL + file;
+        src.style.display = '';
+      } else {
+        src.style.display = 'none';
+      }
+    }
   }
 
   // ============================================================
@@ -2188,6 +3559,17 @@
       items.push({ id: el.id, text: t, level: 'h3' });
     });
 
+    // Showcase card titles on Dropdown/Popover/Toast pages (.dd-title, .pv-title, .ts-title)
+    const cardTitles = Array.from(page.querySelectorAll('.dd-title, .pv-title, .ts-title'));
+    cardTitles.forEach((el, i) => {
+      const t = el.textContent.trim();
+      if (!t) return;
+      // Anchor id lives on the enclosing card, not the title, so it scrolls to the card top
+      const card = el.closest('.dd-card, .pv-card, .ts-card') || el;
+      if (!card.id) card.id = 'card-' + slug(t) + '-' + i;
+      items.push({ id: card.id, text: t, level: 'h3' });
+    });
+
     // Sub-section labels — legacy uppercase chip headers on other pages (Colors, Icons, etc.)
     const subSels = '.text-text-xs.font-semibold.uppercase.tracking-wider, .text-xs.font-semibold.uppercase.tracking-wider';
     const subEls = Array.from(page.querySelectorAll(subSels));
@@ -2203,6 +3585,13 @@
       if (!el.id) el.id = 'sub-' + slug(t) + '-' + i;
       items.push({ id: el.id, text: t, level: 'h3' });
     });
+
+    // Dedup by id — a page could match two scanners for the same element
+    const seen = new Set();
+    for (let i = items.length - 1; i >= 0; i--) {
+      if (seen.has(items[i].id)) items.splice(i, 1);
+      else seen.add(items[i].id);
+    }
 
     if (items.length === 0) { tocHost.innerHTML = ''; return; }
 
@@ -2276,22 +3665,135 @@
       const label = link.textContent.trim().toLowerCase();
       link.style.display = (!q || label.includes(q)) ? '' : 'none';
     });
-    // Hide a group label if every nav-link in its group is filtered out
-    document.querySelectorAll('.nav-group-title').forEach(title => {
-      // A group title introduces the items that follow it (until the next title).
-      // If none of those items are visible, the title should hide too.
-      let hasVisibleAfter = false;
-      let el = title.nextElementSibling;
-      while (el) {
-        if (el.classList?.contains('nav-group-title')) break;
-        if (el.classList?.contains('nav-link') && el.style.display !== 'none') { hasVisibleAfter = true; break; }
-        el = el.nextElementSibling;
-      }
-      title.style.display = hasVisibleAfter ? '' : 'none';
+    // Hide a group header if every nav-link inside its body is filtered out
+    document.querySelectorAll('.nav-group[data-group]').forEach(group => {
+      const groupKey = group.dataset.group;
+      const body = document.querySelector(`[data-group-body="${groupKey}"]`);
+      if (!body) return;
+      const anyVisible = Array.from(body.querySelectorAll('.nav-link'))
+        .some(l => l.style.display !== 'none');
+      group.style.display = anyVisible ? '' : 'none';
     });
+    // Reposition the indicator after a filter
+    requestAnimationFrame(positionNavIndicator);
   }
   // expose globally so the inline `oninput` handler works
   window.filterNav = filterNav;
+
+  // ─── Left-nav hairline indicator ───
+  // Slides to the active row; replaces the filled-pill active state.
+  function positionNavIndicator() {
+    const indicator = document.getElementById('nav-indicator');
+    const rail = document.querySelector('.nav-rail');
+    const active = rail?.querySelector('.nav-link.is-active');
+    if (!indicator || !rail || !active) return;
+    if (active.offsetParent === null) {
+      indicator.classList.remove('is-ready');
+      return;
+    }
+    const railRect = rail.getBoundingClientRect();
+    const rowRect = active.getBoundingClientRect();
+    const y = rowRect.top - railRect.top + rail.scrollTop + (rowRect.height - 20) / 2;
+    indicator.style.transform = `translateY(${y}px)`;
+    indicator.classList.add('is-ready');
+  }
+  // Watch for page changes (setActivePage toggles .is-active) and reposition
+  const _navObserver = new MutationObserver(() => requestAnimationFrame(positionNavIndicator));
+  document.querySelectorAll('.nav-rail .nav-link[data-nav]').forEach(el => {
+    _navObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+  window.addEventListener('resize', () => requestAnimationFrame(positionNavIndicator));
+  document.querySelector('.nav-rail')?.addEventListener('scroll', () => requestAnimationFrame(positionNavIndicator));
+  requestAnimationFrame(positionNavIndicator);
+
+  // ─── Collapsible nav groups with localStorage memory ───
+  document.querySelectorAll('.nav-group[data-group]').forEach(group => {
+    const key = 'pulse.nav.group.' + group.dataset.group;
+    const stored = localStorage.getItem(key);
+    if (stored === 'collapsed') {
+      group.classList.add('is-collapsed');
+      group.setAttribute('aria-expanded', 'false');
+    }
+    const toggle = () => {
+      const willCollapse = !group.classList.contains('is-collapsed');
+      group.classList.toggle('is-collapsed', willCollapse);
+      group.setAttribute('aria-expanded', String(!willCollapse));
+      try { localStorage.setItem(key, willCollapse ? 'collapsed' : 'expanded'); } catch (_) {}
+      requestAnimationFrame(positionNavIndicator);
+    };
+    group.addEventListener('click', toggle);
+    group.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  // ─── TOC hairline indicator — same gesture as the left nav ───
+  function positionTocIndicator() {
+    const indicator = document.getElementById('toc-indicator');
+    const toc = document.getElementById('toc');
+    const active = toc?.querySelector('a.is-active');
+    if (!indicator || !toc || !active) {
+      if (indicator) indicator.classList.remove('is-ready');
+      return;
+    }
+    const tocRect = toc.getBoundingClientRect();
+    const rowRect = active.getBoundingClientRect();
+    const y = rowRect.top - tocRect.top + toc.scrollTop + (rowRect.height - 18) / 2;
+    indicator.style.transform = `translateY(${y}px)`;
+    indicator.classList.add('is-ready');
+  }
+  // Watch TOC links for active-class changes
+  const _tocIndObserver = new MutationObserver(() => requestAnimationFrame(positionTocIndicator));
+  function observeTocLinks() {
+    _tocIndObserver.disconnect();
+    document.querySelectorAll('#toc a').forEach(a => {
+      _tocIndObserver.observe(a, { attributes: true, attributeFilter: ['class'] });
+    });
+    requestAnimationFrame(positionTocIndicator);
+  }
+  // Re-attach after TOC rebuilds (page switch wipes the indicator)
+  function ensureTocIndicator() {
+    const tocHost = document.getElementById('toc');
+    if (!tocHost) return;
+    if (!document.getElementById('toc-indicator')) {
+      const ind = document.createElement('div');
+      ind.id = 'toc-indicator';
+      ind.className = 'toc-indicator';
+      tocHost.insertBefore(ind, tocHost.firstChild);
+    }
+  }
+  const _tocHostObserver = new MutationObserver(() => {
+    ensureTocIndicator();
+    observeTocLinks();
+  });
+  const tocHostEl = document.getElementById('toc');
+  if (tocHostEl) _tocHostObserver.observe(tocHostEl, { childList: true });
+  ensureTocIndicator();
+  observeTocLinks();
+  window.addEventListener('resize', () => requestAnimationFrame(positionTocIndicator));
+
+  // ─── Top nav: active-section underline + scroll shadow ───
+  function syncTopnavActive() {
+    const hash = location.hash.slice(1) || 'overview';
+    const group = PAGE_GROUP[hash] || 'overview';
+    const groupKey = (group === 'Foundations') ? 'foundations'
+                   : (group === 'Components')  ? 'components'
+                   : (hash === 'icons')        ? 'icons'
+                   : 'overview';
+    document.querySelectorAll('.topnav-link').forEach(a => {
+      a.classList.toggle('is-active', a.dataset.navTop === groupKey);
+    });
+  }
+  syncTopnavActive();
+  window.addEventListener('hashchange', syncTopnavActive);
+
+  const _topnav = document.getElementById('topnav');
+  function onScroll() {
+    if (!_topnav) return;
+    _topnav.classList.toggle('is-scrolled', window.scrollY > 4);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
   // ============================================================
   // Color scales (used by Colors page)
@@ -2304,7 +3806,7 @@
     zinc:  {25:'#FCFCFD',50:'#FAFAFA',100:'#F4F4F5',200:'#E4E4E7',300:'#D4D4D8',400:'#A1A1AA',500:'#71717A',600:'#52525B',700:'#3F3F46',800:'#27272A',900:'#18181B',950:'#09090B'},
     stone: {25:'#FDFCFB',50:'#FAFAF9',100:'#F5F5F4',200:'#E7E5E4',300:'#D6D3D1',400:'#A8A29E',500:'#78716C',600:'#57534E',700:'#44403C',800:'#292524',900:'#1C1917',950:'#0C0A09'},
     warmGray: {25:'#FCFAF7',50:'#F9F5F0',100:'#F3EBE0',200:'#E5D5C0',300:'#CDB89F',400:'#A8927A',500:'#7E6C57',600:'#5E4F3F',700:'#443A2F',800:'#2D2620',900:'#1A1614',950:'#0F0C0A'},
-    coolGray: {25:'#F9FAFB',50:'#F3F6FA',100:'#E5EDF3',200:'#C9D6E1',300:'#A6B7C7',400:'#7B8FA3',500:'#56697D',600:'#3F4F5F',700:'#2C3845',800:'#1B232C',900:'#10141A',950:'#07090C'},
+    coolGray: {25:'#F8FAFC',50:'#F3F6FA',100:'#E5EDF3',200:'#C9D6E1',300:'#A6B7C7',400:'#7B8FA3',500:'#56697D',600:'#3F4F5F',700:'#2C3845',800:'#1B232C',900:'#10141A',950:'#07090C'},
     error: {25:'#FFFBFA',50:'#FEF2F2',100:'#FEE2E2',200:'#FECACA',300:'#FCA5A5',400:'#F87171',500:'#EF4444',600:'#DC2626',700:'#B91C1C',800:'#991B1B',900:'#7F1D1D',950:'#450A0A'},
     warning: {25:'#FFFDF2',50:'#FEFCE8',100:'#FEF9C3',200:'#FEF08A',300:'#FDE047',400:'#FACC15',500:'#EAB308',600:'#CA8A04',700:'#A16207',800:'#854D0E',900:'#713F12',950:'#422006'},
     success: {25:'#F6FDF9',50:'#ECFDF5',100:'#D1FAE5',200:'#A7F3D0',300:'#6EE7B7',400:'#34D399',500:'#10B981',600:'#059669',700:'#047857',800:'#065F46',900:'#064E3B',950:'#022C22'},
@@ -2413,7 +3915,7 @@
     if (!scale) return '';
     const steps = Object.keys(scale);
     const cells = steps.map(s => shadeCard(s, scale[s])).join('');
-    return `<div class="py-3 border-b border-gray-100 last:border-0">
+    return `<div class="py-3 border-b border-gray-200 last:border-0">
       <div class="text-sm font-semibold text-gray-800 mb-2">${name}</div>
       <div class="grid gap-2" style="grid-template-columns: repeat(${steps.length}, minmax(0, 1fr))">${cells}</div>
     </div>`;
@@ -2914,7 +4416,7 @@
   ];
 
   document.getElementById('spacing-recipes').innerHTML = RECIPES.map(([label, cls, value]) => `
-    <div class="flex items-center justify-between gap-4 py-2 border-b border-gray-100 last:border-0">
+    <div class="flex items-center justify-between gap-4 py-2 border-b border-gray-200 last:border-0">
       <span class="text-gray-700">${label}</span>
       <div class="flex items-center gap-3">
         <code class="font-mono text-xs text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded">${cls}</code>
@@ -3285,7 +4787,7 @@
     const id = `sec-${padded}-${slug}`;
     return `
       <div id="${id}" data-toc-title="${padded} · ${title}" class="bg-white border border-gray-200 rounded-xl shadow-xs px-6 py-6 scroll-mt-24">
-        <div class="flex items-baseline gap-3 mb-4 pb-3 border-b border-gray-100">
+        <div class="flex items-baseline gap-3 mb-4 pb-3 border-b border-gray-200">
           <span class="font-mono text-xs font-semibold text-gray-400">${padded}</span>
           <span class="text-base font-semibold text-gray-900">${title}</span>
           <span class="text-xs text-gray-500 ml-auto text-right">${description}</span>
@@ -3452,7 +4954,7 @@
            data-current-size="${defaults.size}"
            class="bg-white border border-gray-200 rounded-xl shadow-xs px-6 py-6 scroll-mt-24">
 
-        <div class="flex items-baseline gap-3 mb-4 pb-3 border-b border-gray-100">
+        <div class="flex items-baseline gap-3 mb-4 pb-3 border-b border-gray-200">
           <span class="font-mono text-xs font-semibold text-gray-400">${padded}</span>
           <span class="text-base font-semibold text-gray-900">${title}</span>
           <span class="text-xs text-gray-500 ml-auto text-right">${description}</span>
@@ -3516,7 +5018,7 @@
   function sourceRibbon({ file, install }) {
     const url = `https://github.com/sathishkumarparthasarathy/pulse-design-system/blob/main/${file}`;
     return `
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-500 mb-4 pb-3 border-b border-gray-100">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-500 mb-4 pb-3 border-b border-gray-200">
         <span class="inline-flex items-center gap-1.5">
           <svg class="h-3.5 w-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M13 2v7h7"/></svg>
           Source
@@ -3905,7 +5407,7 @@
         </div>
 
         <!-- Controls -->
-        <div class="border-t border-gray-100 px-4 pb-4 pt-2 divide-y divide-gray-100">
+        <div class="border-t border-gray-200 px-4 pb-4 pt-2 divide-y divide-gray-200">
           ${pgDropdownRow('Hierarchy', 'hierarchy', defaults.hierarchy, HIERARCHIES, 240)}
           ${pgPillRow('Size',      'size',      defaults.size,      PG_SIZES)}
           ${pgDropdownRow('Icon',   'icon',      defaults.icon,      PG_ICONS, 160)}
@@ -3931,7 +5433,7 @@
     </div>`,
     // Combined usage guidance for the whole Button component
     `<div class="bg-white border border-gray-200 rounded-xl shadow-xs px-6 py-6" data-toc-title="Usage guidance" id="button-usage">
-      <div class="flex items-baseline gap-3 mb-4 pb-3 border-b border-gray-100">
+      <div class="flex items-baseline gap-3 mb-4 pb-3 border-b border-gray-200">
         <span class="text-base font-semibold text-gray-900">Usage guidance</span>
         <span class="text-xs text-gray-500 ml-auto text-right">When to use each hierarchy · when to avoid</span>
       </div>
@@ -4176,7 +5678,7 @@
     }
 
     // Arrow — follow alignment so it stays near the trigger
-    const arrowColor = variant === 'light' ? '#ffffff' : '#101828';
+    const arrowColor = variant === 'light' ? '#ffffff' : '#121926';
     let arrowAlign;
     if (isHoriz) {
       arrowAlign = align === 'start' ? 'left:12px;'
@@ -4206,7 +5708,7 @@
   }
 
   function ttBox(html) {
-    return `<div class="relative min-h-[140px] flex flex-wrap items-center justify-center gap-x-16 gap-y-14 px-6 py-14 bg-gray-50 border border-gray-100 rounded-lg">
+    return `<div class="relative min-h-[140px] flex flex-wrap items-center justify-center gap-x-16 gap-y-14 px-6 py-14 bg-gray-50 border border-gray-200 rounded-lg">
       <div class="absolute top-2 right-3 text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Tooltips pinned open · hover in the React showcase for real behavior</div>
       ${html}
     </div>`;
@@ -4424,7 +5926,7 @@ ${childJsx}
         </div>
 
         <!-- Controls -->
-        <div class="border-t border-gray-100 px-4 pb-4 pt-2 divide-y divide-gray-100">
+        <div class="border-t border-gray-200 px-4 pb-4 pt-2 divide-y divide-gray-200">
           ${pgPillRow('Trigger', 'trigger', defaults.trigger, TT_TRIGGERS)}
           ${pgPillRow('Variant', 'variant', defaults.variant, TT_VARIANTS)}
           ${pgPillRow('Size',    'size',    defaults.size,    TT_SIZES)}
@@ -4453,7 +5955,7 @@ ${childJsx}
     </div>`,
     // Usage guidance
     `<div class="bg-white border border-gray-200 rounded-xl shadow-xs px-6 py-6" data-toc-title="Usage guidance" id="tooltip-usage">
-      <div class="flex items-baseline gap-3 mb-4 pb-3 border-b border-gray-100">
+      <div class="flex items-baseline gap-3 mb-4 pb-3 border-b border-gray-200">
         <span class="text-base font-semibold text-gray-900">Usage guidance</span>
         <span class="text-xs text-gray-500 ml-auto text-right">When to reach for a Tooltip · when to avoid</span>
       </div>
@@ -4651,7 +6153,7 @@ ${childJsx}
         </div>
 
         <!-- Variant controls -->
-        <div class="border-t border-gray-100 px-4 pb-4 pt-2 divide-y divide-gray-100">
+        <div class="border-t border-gray-200 px-4 pb-4 pt-2 divide-y divide-gray-200">
           ${pgPillRow('Layout',     'layout', defaults.layout, TS_LAYOUTS)}
           ${pgPillRow('Intent',     'intent', defaults.intent, TS_INTENTS)}
           ${pgDropdownRow('Action', 'action', defaults.action, TS_ACTIONS, 220)}
@@ -4691,7 +6193,7 @@ ${childJsx}
     </div>`,
     // Usage guidance
     `<div class="bg-white border border-gray-200 rounded-xl shadow-xs px-6 py-6" data-toc-title="Usage guidance" id="toast-usage">
-      <div class="flex items-baseline gap-3 mb-4 pb-3 border-b border-gray-100">
+      <div class="flex items-baseline gap-3 mb-4 pb-3 border-b border-gray-200">
         <span class="text-base font-semibold text-gray-900">Usage guidance</span>
         <span class="text-xs text-gray-500 ml-auto text-right">When to reach for a Toast · when to avoid</span>
       </div>
@@ -5041,6 +6543,9 @@ ${childJsx}
       { id: 'cards',          label: 'Cards' },
       { id: 'tooltips',       label: 'Tooltips' },
       { id: 'toasts',         label: 'Toasts' },
+      { id: 'dialogs',        label: 'Dialogs' },
+      { id: 'popovers',       label: 'Popovers' },
+      { id: 'dropdowns',      label: 'Dropdowns' },
     ];
 
     const CARD_BASE = 'group flex items-center gap-3 p-4 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors no-underline';
@@ -5066,7 +6571,7 @@ ${childJsx}
       const prev = i > 0 ? PAGE_ORDER[i - 1] : null;
       const next = i < PAGE_ORDER.length - 1 ? PAGE_ORDER[i + 1] : null;
       const nav = document.createElement('div');
-      nav.className = 'mt-12 pt-8 border-t border-gray-100 grid grid-cols-2 gap-4';
+      nav.className = 'mt-12 pt-8 border-t border-gray-200 grid grid-cols-2 gap-4';
       nav.innerHTML = makeCard(prev, 'prev') + makeCard(next, 'next');
       section.appendChild(nav);
     });
