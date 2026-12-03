@@ -2118,17 +2118,54 @@ function CardsPage() {
         subtitle="Surface primitive · 5 elevations × 4 radii × interactive · composable Header / Content / Footer"
       />
 
-      {/* Design principle — note-style, not another section container */}
-      <div className="bg-gray-50 border-l-4 border-brand-500 pl-5 pr-6 py-4 mb-6 rounded-r">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-brand-700 mb-1.5">Design principle</div>
-        <p className="text-base text-gray-700 max-w-3xl leading-relaxed">
-          Pulse treats the card as a <strong>surface</strong>, not a layout. It carries elevation, a radius,
-          a 1-px border, and a white ground — nothing else. Content shape comes from the slots you compose
-          inside: <code className="font-mono text-sm bg-white px-1.5 py-0.5 rounded border border-gray-200">CardHeader</code>,
-          <code className="font-mono text-sm bg-white px-1.5 py-0.5 rounded border border-gray-200 ml-1">CardContent</code>,
-          <code className="font-mono text-sm bg-white px-1.5 py-0.5 rounded border border-gray-200 ml-1">CardFooter</code>.
-          Pick the lowest elevation that reads — bump up one level only on hover.
-        </p>
+      {/* Design principle — the illustration demonstrates the principle itself:
+          a Card surface with its three composable slots called out.
+          Tasteful brand hairline, no shadow stack (this is prose, not a section). */}
+      <div className="relative mb-6 overflow-hidden rounded-xl border border-gray-200 bg-gradient-to-br from-brand-50/60 via-white to-white">
+        {/* thin brand rule along the top */}
+        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-brand-500 via-brand-400 to-transparent" />
+
+        <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6 md:gap-8 p-6 md:p-7">
+
+          {/* Left · a working Card with labelled slots */}
+          <div className="flex items-center justify-center">
+            <div className="relative w-full max-w-[160px]">
+              {/* the card */}
+              <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden" aria-hidden="true">
+                <div className="h-6 border-b border-gray-200 bg-white" />
+                <div className="h-10 bg-white" />
+                <div className="h-6 border-t border-gray-200 bg-gray-50" />
+              </div>
+              {/* slot callouts */}
+              <div className="absolute -left-2 top-[9px] -translate-x-full font-mono text-[9px] text-gray-500 whitespace-nowrap hidden md:block">Header</div>
+              <div className="absolute -left-2 top-[32px] -translate-x-full font-mono text-[9px] text-gray-500 whitespace-nowrap hidden md:block">Content</div>
+              <div className="absolute -left-2 bottom-[7px] -translate-x-full font-mono text-[9px] text-gray-500 whitespace-nowrap hidden md:block">Footer</div>
+            </div>
+          </div>
+
+          {/* Right · prose */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-brand-500 text-white">
+                <Stars01 className="w-3 h-3" aria-hidden="true" />
+              </span>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-brand-700">Design principle</div>
+            </div>
+            <p className="text-[15px] text-gray-800 leading-relaxed max-w-2xl">
+              Pulse treats the card as a <strong className="text-gray-900">surface</strong>, not a layout.
+              It carries elevation, a radius, a 1-px border, and a white ground — nothing else. Content
+              shape comes from the slots you compose inside:
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5 mt-3">
+              <code className="font-mono text-xs bg-white px-2 py-1 rounded border border-gray-200 text-gray-800">CardHeader</code>
+              <code className="font-mono text-xs bg-white px-2 py-1 rounded border border-gray-200 text-gray-800">CardContent</code>
+              <code className="font-mono text-xs bg-white px-2 py-1 rounded border border-gray-200 text-gray-800">CardFooter</code>
+            </div>
+            <p className="text-sm text-gray-600 mt-3 italic">
+              Pick the lowest elevation that reads — bump up one level only on hover.
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Elevation */}
