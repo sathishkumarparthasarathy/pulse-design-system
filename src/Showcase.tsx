@@ -2098,20 +2098,13 @@ function HoverStateSpecimen({
       <div
         className={`w-full h-32 bg-white border border-gray-200 rounded-xl ${shadowClass}`}
         aria-hidden="true"
-      >
-        <div className="h-full flex flex-col items-center justify-center text-center px-4">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
-            Hover state
-          </div>
-          <div className="text-sm font-semibold text-gray-900">{caption}</div>
-          <div className="text-xs text-gray-600 mt-0.5">{hint}</div>
-        </div>
-      </div>
+      />
       <div className="text-center">
-        <div className="font-mono text-xs text-brand-700 flex items-center justify-center gap-2">
-          <span>{propValue}</span>
+        <div className="font-mono text-sm text-gray-900 flex items-center justify-center gap-2">
+          <span>{caption} <span className="text-gray-500">· {hint}</span></span>
           {isDefault && <DefaultChip />}
         </div>
+        <div className="font-mono text-xs text-brand-700 mt-1">{propValue}</div>
       </div>
     </div>
   );
@@ -2142,7 +2135,7 @@ function CardsPage() {
       <div className="bg-white border border-gray-200 rounded-xl shadow-xs">
         <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Elevation · 5 levels</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Elevation</div>
             <div className="text-sm text-gray-600 mt-1">
               From <code className="font-mono text-xs">flat</code> for in-page tables to <code className="font-mono text-xs">lg</code> for floating overlays
             </div>
@@ -2162,7 +2155,7 @@ function CardsPage() {
       <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
         <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Radius · 4 steps</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Radius</div>
             <div className="text-sm text-gray-600 mt-1">
               Match the card radius to the hierarchy it anchors — bigger cards wear bigger corners
             </div>
@@ -2181,7 +2174,7 @@ function CardsPage() {
       <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
         <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Interactive · hover elevations</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Interactive</div>
             <div className="text-sm text-gray-600 mt-1">
               Every target resolves to a token in <a href="#shadows-blurs" className="text-brand-700 underline underline-offset-2">Shadows &amp; blurs</a> — the grid shows each card AT its hover state so you can compare at rest
             </div>
@@ -2251,7 +2244,7 @@ function CardsPage() {
       <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
         <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Explicit state · toggled surfaces</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Explicit state</div>
             <div className="text-sm text-gray-600 mt-1">
               Not a hover transition — a prop you set when the card is selected, pinned, or active
             </div>
