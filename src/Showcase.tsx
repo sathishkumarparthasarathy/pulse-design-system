@@ -2039,19 +2039,29 @@ function FormsPage() {
   );
 }
 
-/* Reusable sample fill — content-agnostic so the surface variable
-   is what the eye reads, not the content. */
-function CardSample({ label, sub }: { label: string; sub?: string }) {
+/* Reusable sample fill for elevation/radius swatches. The caption is
+   centred under each specimen so the eye reads the surface first. */
+function CardSpecimen({
+  elevation, radius, caption, px, isDefault,
+}: {
+  elevation?: "flat" | "xs" | "sm" | "md" | "lg";
+  radius?: "md" | "lg" | "xl" | "2xl";
+  caption: string;
+  px: string;
+  isDefault?: boolean;
+}) {
   return (
-    <CardContent>
-      <div className="text-sm font-semibold text-gray-900">{label}</div>
-      {sub && <div className="text-xs text-gray-500 mt-1 font-mono">{sub}</div>}
-    </CardContent>
+    <div className="flex flex-col items-center gap-4">
+      <Card elevation={elevation} radius={radius} className="w-full h-24" />
+      <div className="text-center">
+        <div className="font-mono text-sm text-gray-900">{caption}</div>
+        <div className="text-xs text-gray-500 mt-1">
+          {px}
+          {isDefault && <span className="ml-1.5 text-brand-700">· default</span>}
+        </div>
+      </div>
+    </div>
   );
-}
-
-function SwatchRow({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">{children}</div>;
 }
 
 function CardsPage() {
@@ -2059,84 +2069,122 @@ function CardsPage() {
     <section data-page="cards">
       <PageHeader
         title="Cards"
-        subtitle="Surface primitive · elevation × radius × interactive · Header / Content / Footer anatomy"
+        subtitle="Surface primitive · 5 elevations × 4 radii × interactive · composable Header / Content / Footer"
       />
 
-      <div className="space-y-4">
+      {/* Design principle — mirrors Shadows & blurs intro */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs p-6 mb-6">
+        <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Design principle</div>
+        <p className="text-base text-gray-700 max-w-3xl">
+          Pulse treats the card as a <strong>surface</strong>, not a layout. It carries elevation, a radius,
+          a 1-px border, and a white ground — nothing else. Content shape comes from the slots you compose
+          inside: <code className="font-mono text-sm bg-gray-50 px-1.5 py-0.5 rounded">CardHeader</code>,
+          <code className="font-mono text-sm bg-gray-50 px-1.5 py-0.5 rounded ml-1">CardContent</code>,
+          <code className="font-mono text-sm bg-gray-50 px-1.5 py-0.5 rounded ml-1">CardFooter</code>.
+          Pick the lowest elevation that reads — bump up one level only on hover.
+        </p>
+      </div>
 
-        {/* 01 · Elevation */}
-        <NumberedSection
-          num={1}
-          title="Elevation"
-          description="shadow-{flat · xs · sm · md · lg} · default xs"
-        >
-          <SwatchRow>
-            <Card elevation="flat"><CardSample label="flat"  sub="shadow-none" /></Card>
-            <Card elevation="xs"  ><CardSample label="xs"    sub="shadow-xs (default)" /></Card>
-            <Card elevation="sm"  ><CardSample label="sm"    sub="shadow-sm" /></Card>
-            <Card elevation="md"  ><CardSample label="md"    sub="shadow-md" /></Card>
-            <Card elevation="lg"  ><CardSample label="lg"    sub="shadow-lg" /></Card>
-          </SwatchRow>
-        </NumberedSection>
-
-        {/* 02 · Radius */}
-        <NumberedSection
-          num={2}
-          title="Radius"
-          description="rounded-{md · lg · xl · 2xl} · default xl"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <Card radius="md" ><CardSample label="md"  sub="6px" /></Card>
-            <Card radius="lg" ><CardSample label="lg"  sub="8px" /></Card>
-            <Card radius="xl" ><CardSample label="xl"  sub="12px (default)" /></Card>
-            <Card radius="2xl"><CardSample label="2xl" sub="16px" /></Card>
+      {/* Elevation */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs">
+        <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Elevation · 5 levels</div>
+            <div className="text-sm text-gray-600 mt-1">
+              From <code className="font-mono text-xs">flat</code> for in-page tables to <code className="font-mono text-xs">lg</code> for floating overlays
+            </div>
           </div>
-        </NumberedSection>
+          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">elevation="xs"</code>
+        </div>
+        <div className="px-8 py-10 bg-gray-50/50 grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-8">
+          <CardSpecimen elevation="flat" caption="flat" px="shadow-none" />
+          <CardSpecimen elevation="xs"   caption="xs"   px="shadow-xs" isDefault />
+          <CardSpecimen elevation="sm"   caption="sm"   px="shadow-sm" />
+          <CardSpecimen elevation="md"   caption="md"   px="shadow-md" />
+          <CardSpecimen elevation="lg"   caption="lg"   px="shadow-lg" />
+        </div>
+      </div>
 
-        {/* 03 · Interactive */}
-        <NumberedSection
-          num={3}
-          title="Interactive"
-          description="hover lifts to shadow-md · cursor-pointer · opt-in"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <Card>
-              <CardSample label="Default" sub="Hover: no change" />
-            </Card>
-            <Card interactive>
-              <CardSample label="Interactive" sub="Hover to lift" />
-            </Card>
+      {/* Radius */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
+        <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Radius · 4 steps</div>
+            <div className="text-sm text-gray-600 mt-1">
+              Match the card radius to the hierarchy it anchors — bigger cards wear bigger corners
+            </div>
           </div>
-        </NumberedSection>
+          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">radius="xl"</code>
+        </div>
+        <div className="px-8 py-10 bg-gray-50/50 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8">
+          <CardSpecimen radius="md"  caption="md"  px="6px" />
+          <CardSpecimen radius="lg"  caption="lg"  px="8px" />
+          <CardSpecimen radius="xl"  caption="xl"  px="12px" isDefault />
+          <CardSpecimen radius="2xl" caption="2xl" px="16px" />
+        </div>
+      </div>
 
-        {/* 04 · Spec */}
-        <NumberedSection
-          num={4}
-          title="Surface tokens"
-          description="The values this primitive bakes in"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1 text-sm">
-            {[
-              ["Background",      "bg-white",                 "color/base/white"],
-              ["Border",          "border border-gray-200",   "1px · color/gray/200"],
-              ["Header padding",  "px-6 pt-5 pb-5",           "24px / 20px / 20px"],
-              ["Header divider",  "border-b border-gray-200", "1px · color/gray/200"],
-              ["Content padding", "px-6 py-5",                "24px / 20px"],
-              ["Footer padding",  "px-6 py-4",                "24px / 16px"],
-              ["Footer surface",  "bg-gray-50",               "color/gray/50"],
-              ["Footer gap",      "gap-3",                    "12px between actions"],
-            ].map(([label, cls, px]) => (
-              <div key={label} className="flex items-center justify-between gap-4 py-2 border-b border-gray-100 last:border-0">
-                <span className="text-gray-700">{label}</span>
-                <div className="flex items-center gap-3">
-                  <code className="font-mono text-xs text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded">{cls}</code>
-                  <span className="text-xs text-gray-500">{px}</span>
-                </div>
+      {/* Interactive */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
+        <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Interactive · hover state</div>
+            <div className="text-sm text-gray-600 mt-1">
+              Opt in when the whole card is a click target — never for cards that only contain buttons or links
+            </div>
+          </div>
+          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">interactive</code>
+        </div>
+        <div className="px-8 py-10 bg-gray-50/50 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+          <div className="flex flex-col items-center gap-4">
+            <Card className="w-full">
+              <CardContent className="py-10 text-center">
+                <div className="text-sm font-semibold text-gray-900">Static</div>
+                <div className="text-xs text-gray-500 mt-1">No hover response</div>
+              </CardContent>
+            </Card>
+            <code className="font-mono text-xs text-gray-500">&lt;Card&gt;</code>
+          </div>
+          <div className="flex flex-col items-center gap-4">
+            <Card interactive className="w-full">
+              <CardContent className="py-10 text-center">
+                <div className="text-sm font-semibold text-gray-900">Hover me</div>
+                <div className="text-xs text-gray-500 mt-1">Lifts to shadow-md</div>
+              </CardContent>
+            </Card>
+            <code className="font-mono text-xs text-brand-700">&lt;Card interactive&gt;</code>
+          </div>
+        </div>
+      </div>
+
+      {/* Surface tokens */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
+        <div className="px-6 py-5 border-b border-gray-200">
+          <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Surface tokens · the values this primitive bakes in</div>
+          <div className="text-sm text-gray-600 mt-1">
+            Everything rendered above resolves to one of these — no other values are hard-coded on the card surface
+          </div>
+        </div>
+        <div className="px-8 py-6 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-1 text-sm">
+          {[
+            ["Background",      "bg-white",                 "color/base/white"],
+            ["Border",          "border border-gray-200",   "1px · color/gray/200"],
+            ["Header padding",  "px-6 pt-5 pb-5",           "24px / 20px / 20px"],
+            ["Header divider",  "border-b border-gray-200", "1px · color/gray/200"],
+            ["Content padding", "px-6 py-5",                "24px / 20px"],
+            ["Footer padding",  "px-6 py-4",                "24px / 16px"],
+            ["Footer surface",  "bg-gray-50",               "color/gray/50"],
+            ["Footer gap",      "gap-3",                    "12px between actions"],
+          ].map(([label, cls, px]) => (
+            <div key={label} className="flex items-center justify-between gap-4 py-2 border-b border-gray-100 last:border-0">
+              <span className="text-gray-700">{label}</span>
+              <div className="flex items-center gap-3">
+                <code className="font-mono text-xs text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded">{cls}</code>
+                <span className="text-xs text-gray-500">{px}</span>
               </div>
-            ))}
-          </div>
-        </NumberedSection>
-
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
