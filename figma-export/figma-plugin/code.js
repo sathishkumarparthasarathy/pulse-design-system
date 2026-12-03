@@ -1686,17 +1686,17 @@ function pvRadio(selected) {
 function pvSeparator() {
   const sep = figma.createFrame();
   sep.name = "separator";
-  sep.layoutAlign = "STRETCH";
   sep.resize(1, 1);
   sep.fills = solid(COLORS.gray[200], 1, "color/gray/200");
+  // layoutSizingHorizontal=FILL applied by caller via fillH() after appendChild
   return sep;
 }
 
 function pvSectionLabel(label) {
   const t = text(label, { size: 11, weight: "Semi Bold", color: COLORS.gray[500], colorVar: "color/gray/500" });
   t.name = "section-label";
-  t.layoutSizingHorizontal = "FILL";
   t.textAutoResize = "HEIGHT";
+  // layoutSizingHorizontal=FILL applied by caller via fillH() after appendChild
   return t;
 }
 
@@ -1713,32 +1713,37 @@ function pvIconPlaceholder(iconColor, iconColorVar) {
 
 /* ─── Popover row builders (one per `kind`) ─── */
 
+// Helper: safely apply horizontal-FILL after node is in an auto-layout parent.
+// Figma throws if layoutSizingHorizontal is set on a node with no auto-layout parent.
+function fillH(parent, child) {
+  parent.appendChild(child);
+  try { child.layoutSizingHorizontal = "FILL"; } catch (e) {}
+  if (child.type !== "TEXT") {
+    try { child.layoutSizingVertical = "HUG"; } catch (e) {}
+  }
+  return child;
+}
+
 function pvRowIcon(label) {
   const row = autoFrame("row-icon", "HORIZONTAL", { gap: 10, px: 10, py: 8, radius: 6, fill: null });
-  row.layoutSizingHorizontal = "FILL";
-  row.layoutSizingVertical = "HUG";
   row.counterAxisAlignItems = "CENTER";
   row.appendChild(pvIconPlaceholder(COLORS.gray[500], "color/gray/500"));
   const lbl = text(label, { size: 14, weight: "Medium", color: COLORS.gray[700], colorVar: "color/gray/700" });
   lbl.name = "label";
-  lbl.layoutSizingHorizontal = "FILL";
   lbl.textAutoResize = "HEIGHT";
-  row.appendChild(lbl);
+  fillH(row, lbl);
   return row;
 }
 
 function pvRowCheckbox(spec) {
   const row = autoFrame("row-check", "HORIZONTAL", { gap: 10, px: 10, py: 8, radius: 6, fill: null });
-  row.layoutSizingHorizontal = "FILL";
-  row.layoutSizingVertical = "HUG";
   row.counterAxisAlignItems = "CENTER";
   const state = spec.indeterminate ? "indeterminate" : !!spec.checked;
   row.appendChild(pvCheckbox(state));
   const lbl = text(spec.label, { size: 14, weight: "Medium", color: COLORS.gray[700], colorVar: "color/gray/700" });
   lbl.name = "label";
-  lbl.layoutSizingHorizontal = "FILL";
   lbl.textAutoResize = "HEIGHT";
-  row.appendChild(lbl);
+  fillH(row, lbl);
   if (spec.hasChevron) {
     const chev = pvIconPlaceholder(COLORS.gray[400], "color/gray/400");
     chev.name = "chevron";
@@ -1750,107 +1755,81 @@ function pvRowCheckbox(spec) {
 
 function pvRowToggle(spec) {
   const row = autoFrame("row-toggle", "HORIZONTAL", { gap: 10, px: 10, py: 8, radius: 6, fill: null });
-  row.layoutSizingHorizontal = "FILL";
-  row.layoutSizingVertical = "HUG";
   row.counterAxisAlignItems = "CENTER";
   const col = autoFrame("label-col", "VERTICAL", { gap: 2, fill: null });
-  col.layoutSizingHorizontal = "FILL";
-  col.layoutSizingVertical = "HUG";
   col.counterAxisAlignItems = "MIN";
+  fillH(row, col);
   const lbl = text(spec.label, { size: 14, weight: "Medium", color: COLORS.gray[700], colorVar: "color/gray/700" });
   lbl.name = "label";
-  lbl.layoutSizingHorizontal = "FILL";
   lbl.textAutoResize = "HEIGHT";
-  col.appendChild(lbl);
+  fillH(col, lbl);
   if (spec.desc) {
     const d = text(spec.desc, { size: 12, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
     d.name = "description";
-    d.layoutSizingHorizontal = "FILL";
-  d.textAutoResize = "HEIGHT";
-    col.appendChild(d);
+    d.textAutoResize = "HEIGHT";
+    fillH(col, d);
   }
-  row.appendChild(col);
   row.appendChild(pvToggle(spec.on));
   return row;
 }
 
 function pvRowContact(spec) {
   const row = autoFrame("row-contact", "HORIZONTAL", { gap: 12, px: 10, py: 8, radius: 8, fill: null });
-  row.layoutSizingHorizontal = "FILL";
-  row.layoutSizingVertical = "HUG";
   row.counterAxisAlignItems = "CENTER";
   row.appendChild(pvAvatarInitials(spec.initials));
   const col = autoFrame("label-col", "VERTICAL", { gap: 0, fill: null });
-  col.layoutSizingHorizontal = "FILL";
-  col.layoutSizingVertical = "HUG";
   col.counterAxisAlignItems = "MIN";
+  fillH(row, col);
   const name = text(spec.name, { size: 14, weight: "Semi Bold", color: COLORS.gray[900], colorVar: "color/gray/900" });
   name.name = "name";
-  name.layoutSizingHorizontal = "FILL";
   name.textAutoResize = "HEIGHT";
-  col.appendChild(name);
+  fillH(col, name);
   const email = text(spec.email, { size: 13, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
   email.name = "email";
-  email.layoutSizingHorizontal = "FILL";
   email.textAutoResize = "HEIGHT";
-  col.appendChild(email);
-  row.appendChild(col);
+  fillH(col, email);
   return row;
 }
 
 function pvRowAccount(spec) {
   // Account-switcher row: smaller avatar + name/email + radio
   const row = autoFrame("row-account", "HORIZONTAL", { gap: 10, px: 10, py: 8, radius: 6, fill: null });
-  row.layoutSizingHorizontal = "FILL";
-  row.layoutSizingVertical = "HUG";
   row.counterAxisAlignItems = "CENTER";
   const av = pvAvatarInitials(spec.initials);
   av.resize(28, 28);
   row.appendChild(av);
   const col = autoFrame("label-col", "VERTICAL", { gap: 0, fill: null });
-  col.layoutSizingHorizontal = "FILL";
-  col.layoutSizingVertical = "HUG";
   col.counterAxisAlignItems = "MIN";
+  fillH(row, col);
   const name = text(spec.name, { size: 14, weight: "Medium", color: COLORS.gray[900], colorVar: "color/gray/900" });
   name.name = "name";
-  name.layoutSizingHorizontal = "FILL";
   name.textAutoResize = "HEIGHT";
-  col.appendChild(name);
+  fillH(col, name);
   const email = text(spec.email, { size: 11, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
   email.name = "email";
-  email.layoutSizingHorizontal = "FILL";
   email.textAutoResize = "HEIGHT";
-  col.appendChild(email);
-  row.appendChild(col);
+  fillH(col, email);
   row.appendChild(pvRadio(spec.selected));
   return row;
 }
 
 function pvAccountHeader(spec) {
-  const header = autoFrame("account-header", "HORIZONTAL", {
-    gap: 12, px: 10, py: 8, radius: 0, fill: null,
-  });
-  header.layoutSizingHorizontal = "FILL";
-  header.layoutSizingVertical = "HUG";
+  const header = autoFrame("account-header", "HORIZONTAL", { gap: 12, px: 10, py: 8, radius: 0, fill: null });
   header.counterAxisAlignItems = "CENTER";
   const av = pvAvatarInitials(spec.initials);
   av.resize(40, 40);
   header.appendChild(av);
   const col = autoFrame("meta", "VERTICAL", { gap: 1, fill: null });
-  col.layoutSizingHorizontal = "FILL";
-  col.layoutSizingVertical = "HUG";
   col.counterAxisAlignItems = "MIN";
+  fillH(header, col);
   const title = text(spec.name, { size: 14, weight: "Semi Bold", color: COLORS.gray[900], colorVar: "color/gray/900" });
   title.name = "title";
-  title.layoutSizingHorizontal = "FILL";
   title.textAutoResize = "HEIGHT";
-  col.appendChild(title);
+  fillH(col, title);
   const sub = text(spec.sub, { size: 12, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
   sub.name = "sub";
-  sub.layoutSizingHorizontal = "FILL";
   sub.textAutoResize = "HEIGHT";
-  col.appendChild(sub);
-  header.appendChild(col);
+  fillH(col, sub);
   return header;
 }
 
@@ -1860,15 +1839,12 @@ function pvSearchField(placeholder) {
     fill: COLORS.gray[50], fillVar: "color/gray/50",
     stroke: COLORS.gray[200], strokeVar: "color/gray/200",
   });
-  field.layoutSizingHorizontal = "FILL";
-  field.layoutSizingVertical = "HUG";
   field.counterAxisAlignItems = "CENTER";
   field.appendChild(pvIconPlaceholder(COLORS.gray[400], "color/gray/400"));
   const ph = text(placeholder, { size: 13, weight: "Regular", color: COLORS.gray[500], colorVar: "color/gray/500" });
   ph.name = "placeholder";
-  ph.layoutSizingHorizontal = "FILL";
   ph.textAutoResize = "HEIGHT";
-  field.appendChild(ph);
+  fillH(field, ph);
   return field;
 }
 
@@ -1879,8 +1855,6 @@ function pvFooterButton(label) {
     stroke: COLORS.gray[300], strokeVar: "color/gray/300",
     shadow: SHADOW_XS,
   });
-  btn.layoutSizingHorizontal = "FILL";
-  btn.layoutSizingVertical = "HUG";
   btn.primaryAxisAlignItems = "CENTER";
   btn.counterAxisAlignItems = "CENTER";
   btn.appendChild(pvIconPlaceholder(COLORS.gray[500], "color/gray/500"));
@@ -1951,18 +1925,20 @@ function buildPopoverPatternSurface(pattern) {
   pop.resize(pattern.width, pop.height);
 
   for (const item of pattern.items) {
+    let node = null;
     switch (item.kind) {
-      case "section-label": pop.appendChild(pvSectionLabel(item.text)); break;
-      case "separator":     pop.appendChild(pvSeparator()); break;
-      case "search":        pop.appendChild(pvSearchField(item.placeholder)); break;
-      case "contact":       pop.appendChild(pvRowContact(item)); break;
-      case "check":         pop.appendChild(pvRowCheckbox(item)); break;
-      case "toggle":        pop.appendChild(pvRowToggle(item)); break;
-      case "icon-row":      pop.appendChild(pvRowIcon(item.label)); break;
-      case "account-header":pop.appendChild(pvAccountHeader(item)); break;
-      case "account-row":   pop.appendChild(pvRowAccount(item)); break;
-      case "footer-button": pop.appendChild(pvFooterButton(item.label)); break;
+      case "section-label": node = pvSectionLabel(item.text); break;
+      case "separator":     node = pvSeparator(); break;
+      case "search":        node = pvSearchField(item.placeholder); break;
+      case "contact":       node = pvRowContact(item); break;
+      case "check":         node = pvRowCheckbox(item); break;
+      case "toggle":        node = pvRowToggle(item); break;
+      case "icon-row":      node = pvRowIcon(item.label); break;
+      case "account-header":node = pvAccountHeader(item); break;
+      case "account-row":   node = pvRowAccount(item); break;
+      case "footer-button": node = pvFooterButton(item.label); break;
     }
+    if (node) fillH(pop, node);
   }
   return pop;
 }
