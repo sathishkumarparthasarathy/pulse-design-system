@@ -2125,15 +2125,15 @@ function CardsPage() {
         subtitle="Surface primitive · 5 elevations × 4 radii × interactive · composable Header / Content / Footer"
       />
 
-      {/* Design principle — mirrors Shadows & blurs intro */}
-      <div className="bg-white border border-gray-200 rounded-xl shadow-xs p-6 mb-6">
-        <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Design principle</div>
-        <p className="text-base text-gray-700 max-w-3xl">
+      {/* Design principle — note-style, not another section container */}
+      <div className="bg-gray-50 border-l-4 border-brand-500 pl-5 pr-6 py-4 mb-6 rounded-r">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-brand-700 mb-1.5">Design principle</div>
+        <p className="text-base text-gray-700 max-w-3xl leading-relaxed">
           Pulse treats the card as a <strong>surface</strong>, not a layout. It carries elevation, a radius,
           a 1-px border, and a white ground — nothing else. Content shape comes from the slots you compose
-          inside: <code className="font-mono text-sm bg-gray-50 px-1.5 py-0.5 rounded">CardHeader</code>,
-          <code className="font-mono text-sm bg-gray-50 px-1.5 py-0.5 rounded ml-1">CardContent</code>,
-          <code className="font-mono text-sm bg-gray-50 px-1.5 py-0.5 rounded ml-1">CardFooter</code>.
+          inside: <code className="font-mono text-sm bg-white px-1.5 py-0.5 rounded border border-gray-200">CardHeader</code>,
+          <code className="font-mono text-sm bg-white px-1.5 py-0.5 rounded border border-gray-200 ml-1">CardContent</code>,
+          <code className="font-mono text-sm bg-white px-1.5 py-0.5 rounded border border-gray-200 ml-1">CardFooter</code>.
           Pick the lowest elevation that reads — bump up one level only on hover.
         </p>
       </div>
@@ -2282,28 +2282,37 @@ function CardsPage() {
 
       {/* Surface tokens */}
       <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
-        <div className="px-6 py-5 border-b border-gray-200">
-          <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Surface tokens · the values this primitive bakes in</div>
-          <div className="text-sm text-gray-600 mt-1">
-            Everything rendered above resolves to one of these — no other values are hard-coded on the card surface
+        <div className="px-6 py-5 border-b border-gray-200 flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Surface tokens</div>
+            <div className="text-sm text-gray-600 mt-1">
+              Everything above resolves to one of these — no other values are hard-coded on the card surface
+            </div>
           </div>
+          <a
+            href="#shadows-blurs"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800 transition-colors"
+          >
+            All shadow tokens
+            <ArrowRight className="h-4 w-4" />
+          </a>
         </div>
         <div className="px-8 py-6 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-1 text-sm">
           {[
-            ["Background",      "bg-white",                 "color/base/white"],
-            ["Border",          "border border-gray-200",   "1px · color/gray/200"],
-            ["Header padding",  "px-6 pt-5 pb-5",           "24px / 20px / 20px"],
-            ["Header divider",  "border-b border-gray-200", "1px · color/gray/200"],
-            ["Content padding", "px-6 py-5",                "24px / 20px"],
-            ["Footer padding",  "px-6 py-4",                "24px / 16px"],
-            ["Footer surface",  "bg-gray-50",               "color/gray/50"],
-            ["Footer gap",      "gap-3",                    "12px between actions"],
-          ].map(([label, cls, px]) => (
+            ["Background",      "bg-white",                 "White surface"],
+            ["Border",          "border border-gray-200",   "1px hairline"],
+            ["Header padding",  "px-6 pt-5 pb-5",           "24 horizontal · 20 vertical"],
+            ["Header divider",  "border-b border-gray-200", "Separates header from content"],
+            ["Content padding", "px-6 py-5",                "24 horizontal · 20 vertical"],
+            ["Footer padding",  "px-6 py-4",                "24 horizontal · 16 vertical"],
+            ["Footer surface",  "bg-gray-50",               "Tinted zone for actions"],
+            ["Footer gap",      "gap-3",                    "12 between footer actions"],
+          ].map(([label, cls, role]) => (
             <div key={label} className="flex items-center justify-between gap-4 py-2 border-b border-gray-100 last:border-0">
               <span className="text-gray-700">{label}</span>
               <div className="flex items-center gap-3">
                 <code className="font-mono text-xs text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded">{cls}</code>
-                <span className="text-xs text-gray-500">{px}</span>
+                <span className="text-xs text-gray-600">{role}</span>
               </div>
             </div>
           ))}
