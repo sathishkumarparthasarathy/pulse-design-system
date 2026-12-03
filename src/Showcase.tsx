@@ -2039,6 +2039,16 @@ function FormsPage() {
   );
 }
 
+/* Small "default" chip — consistent marker across every showcase section
+   so readers can spot the baseline value at a glance. */
+function DefaultChip() {
+  return (
+    <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-brand-50 text-brand-700 text-[10px] font-semibold uppercase tracking-wider">
+      default
+    </span>
+  );
+}
+
 /* Reusable sample fill for elevation/radius swatches. The caption is
    centred under each specimen so the eye reads the surface first. */
 function CardSpecimen({
@@ -2052,12 +2062,55 @@ function CardSpecimen({
 }) {
   return (
     <div className="flex flex-col items-center gap-4">
-      <Card elevation={elevation} radius={radius} className="w-full h-24" />
+      <Card
+        elevation={elevation}
+        radius={radius}
+        className="w-full h-32"
+        aria-hidden="true"
+      />
       <div className="text-center">
-        <div className="font-mono text-sm text-gray-900">{caption}</div>
-        <div className="text-xs text-gray-500 mt-1">
-          {px}
-          {isDefault && <span className="ml-1.5 text-brand-700">· default</span>}
+        <div className="font-mono text-sm text-gray-900 flex items-center justify-center gap-2">
+          <span>{caption}</span>
+          {isDefault && <DefaultChip />}
+        </div>
+        <div className="text-xs text-gray-600 mt-1">{px}</div>
+      </div>
+    </div>
+  );
+}
+
+/* Hover-state specimen — renders with the target shadow APPLIED AT REST
+   so readers can visually compare lift levels without hovering each one.
+   The second-ring `ring-brand-500/0` is a no-op placeholder that keeps
+   the surface identical to a real Card; interactivity is demo'd in the
+   dedicated "Try hover" card above the grid. */
+function HoverStateSpecimen({
+  shadowClass, propValue, caption, hint, isDefault,
+}: {
+  shadowClass: string;
+  propValue: string;
+  caption: string;
+  hint: string;
+  isDefault?: boolean;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <div
+        className={`w-full h-32 bg-white border border-gray-200 rounded-xl ${shadowClass}`}
+        aria-hidden="true"
+      >
+        <div className="h-full flex flex-col items-center justify-center text-center px-4">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+            Hover state
+          </div>
+          <div className="text-sm font-semibold text-gray-900">{caption}</div>
+          <div className="text-xs text-gray-600 mt-0.5">{hint}</div>
+        </div>
+      </div>
+      <div className="text-center">
+        <div className="font-mono text-xs text-brand-700 flex items-center justify-center gap-2">
+          <span>{propValue}</span>
+          {isDefault && <DefaultChip />}
         </div>
       </div>
     </div>
@@ -2094,9 +2147,9 @@ function CardsPage() {
               From <code className="font-mono text-xs">flat</code> for in-page tables to <code className="font-mono text-xs">lg</code> for floating overlays
             </div>
           </div>
-          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">elevation="xs"</code>
+          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">elevation</code>
         </div>
-        <div className="px-8 py-10 bg-gray-50/50 grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-8">
+        <div className="px-8 py-12 bg-gray-100 grid grid-cols-2 md:grid-cols-5 gap-x-8 gap-y-10">
           <CardSpecimen elevation="flat" caption="flat" px="shadow-none" />
           <CardSpecimen elevation="xs"   caption="xs"   px="shadow-xs" isDefault />
           <CardSpecimen elevation="sm"   caption="sm"   px="shadow-sm" />
@@ -2114,9 +2167,9 @@ function CardsPage() {
               Match the card radius to the hierarchy it anchors — bigger cards wear bigger corners
             </div>
           </div>
-          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">radius="xl"</code>
+          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">radius</code>
         </div>
-        <div className="px-8 py-10 bg-gray-50/50 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8">
+        <div className="px-8 py-12 bg-gray-100 grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10">
           <CardSpecimen radius="md"  caption="md"  px="6px" />
           <CardSpecimen radius="lg"  caption="lg"  px="8px" />
           <CardSpecimen radius="xl"  caption="xl"  px="12px" isDefault />
@@ -2124,103 +2177,106 @@ function CardsPage() {
         </div>
       </div>
 
-      {/* Interactive · shadow-driven card states */}
+      {/* Interactive · hover elevations */}
       <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
         <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Interactive · 6 states</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Interactive · hover elevations</div>
             <div className="text-sm text-gray-600 mt-1">
-              Every state resolves to a token in <a href="#shadows-blurs" className="text-brand-700 underline underline-offset-2">Shadows &amp; blurs</a> — pick one that matches the signal you want to send on hover
+              Every target resolves to a token in <a href="#shadows-blurs" className="text-brand-700 underline underline-offset-2">Shadows &amp; blurs</a> — the grid shows each card AT its hover state so you can compare at rest
             </div>
           </div>
-          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">interactive + hoverElevation</code>
+          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">hoverElevation</code>
         </div>
-        <div className="px-8 py-10 bg-gray-50/50 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-          {/* Static */}
-          <div className="flex flex-col items-center gap-3">
-            <Card className="w-full">
-              <CardContent className="py-10 text-center">
-                <div className="text-sm font-semibold text-gray-900">Static</div>
-                <div className="text-xs text-gray-500 mt-1">No hover response</div>
+        {/* Try-hover live demo */}
+        <div className="px-8 pt-10 pb-6 bg-gray-100">
+          <div className="max-w-md mx-auto">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 text-center mb-3">
+              Try hover
+            </div>
+            <Card interactive hoverElevation="md" className="cursor-pointer">
+              <CardContent className="py-8 text-center">
+                <div className="text-sm font-semibold text-gray-900">Hover me</div>
+                <div className="text-xs text-gray-600 mt-1">Live transition · 150ms · motion-safe</div>
               </CardContent>
             </Card>
-            <div className="text-center">
-              <div className="font-mono text-xs text-gray-700">&lt;Card&gt;</div>
-              <div className="text-xs text-gray-500 mt-0.5">shadow-xs → shadow-xs</div>
+          </div>
+        </div>
+
+        {/* Static comparison grid */}
+        <div className="px-8 pb-12 pt-6 bg-gray-100 grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10">
+          <HoverStateSpecimen
+            shadowClass="shadow-sm" propValue='hoverElevation="sm"'
+            caption="Subtle" hint="shadow-xs → shadow-sm"
+          />
+          <HoverStateSpecimen
+            shadowClass="shadow-md" propValue='hoverElevation="md"'
+            caption="Standard" hint="shadow-xs → shadow-md" isDefault
+          />
+          <HoverStateSpecimen
+            shadowClass="shadow-lg" propValue='hoverElevation="lg"'
+            caption="Prominent" hint="shadow-xs → shadow-lg"
+          />
+          <HoverStateSpecimen
+            shadowClass="shadow-glow-brand" propValue='hoverElevation="glow-brand"'
+            caption="Brand glow" hint="shadow-xs → shadow-glow-brand"
+          />
+        </div>
+
+        {/* Usage guidance */}
+        <div className="px-6 py-5 border-t border-gray-200 bg-white">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-success-700 mb-2">Do</div>
+              <ul className="space-y-1.5 text-gray-700">
+                <li>· Use when the whole card is the click target</li>
+                <li>· Pick one step above resting elevation (xs → md)</li>
+                <li>· Reserve <code className="font-mono text-xs">glow-brand</code> for AI entry points and marketing CTAs</li>
+              </ul>
+            </div>
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-error-700 mb-2">Don't</div>
+              <ul className="space-y-1.5 text-gray-700">
+                <li>· Make a card interactive if it only contains a button or link inside</li>
+                <li>· Jump more than two elevation steps on hover — reads as a bounce, not a lift</li>
+                <li>· Combine <code className="font-mono text-xs">interactive</code> with <code className="font-mono text-xs">pressed</code> — pick one</li>
+              </ul>
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Hover · subtle */}
+      {/* Explicit state */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
+        <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Explicit state · toggled surfaces</div>
+            <div className="text-sm text-gray-600 mt-1">
+              Not a hover transition — a prop you set when the card is selected, pinned, or active
+            </div>
+          </div>
+          <code className="font-mono text-xs text-brand-700 bg-brand-50 px-2 py-1 rounded">pressed</code>
+        </div>
+        <div className="px-8 py-12 bg-gray-100 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
           <div className="flex flex-col items-center gap-3">
-            <Card interactive hoverElevation="sm" className="w-full">
+            <Card className="w-full" aria-hidden="true">
               <CardContent className="py-10 text-center">
-                <div className="text-sm font-semibold text-gray-900">Subtle lift</div>
-                <div className="text-xs text-gray-500 mt-1">Dense tables &amp; list rows</div>
+                <div className="text-sm font-semibold text-gray-900">Default</div>
+                <div className="text-xs text-gray-600 mt-1">Resting surface</div>
               </CardContent>
             </Card>
-            <div className="text-center">
-              <div className="font-mono text-xs text-brand-700">hoverElevation="sm"</div>
-              <div className="text-xs text-gray-500 mt-0.5">shadow-xs → shadow-sm</div>
-            </div>
+            <div className="font-mono text-xs text-gray-700">&lt;Card&gt;</div>
           </div>
-
-          {/* Hover · standard */}
           <div className="flex flex-col items-center gap-3">
-            <Card interactive hoverElevation="md" className="w-full">
-              <CardContent className="py-10 text-center">
-                <div className="text-sm font-semibold text-gray-900">Standard lift</div>
-                <div className="text-xs text-gray-500 mt-1">Default clickable card</div>
-              </CardContent>
-            </Card>
-            <div className="text-center">
-              <div className="font-mono text-xs text-brand-700">hoverElevation="md"<span className="text-gray-500"> · default</span></div>
-              <div className="text-xs text-gray-500 mt-0.5">shadow-xs → shadow-md</div>
-            </div>
-          </div>
-
-          {/* Hover · prominent */}
-          <div className="flex flex-col items-center gap-3">
-            <Card interactive hoverElevation="lg" className="w-full">
-              <CardContent className="py-10 text-center">
-                <div className="text-sm font-semibold text-gray-900">Prominent lift</div>
-                <div className="text-xs text-gray-500 mt-1">Hero tiles &amp; feature cards</div>
-              </CardContent>
-            </Card>
-            <div className="text-center">
-              <div className="font-mono text-xs text-brand-700">hoverElevation="lg"</div>
-              <div className="text-xs text-gray-500 mt-0.5">shadow-xs → shadow-lg</div>
-            </div>
-          </div>
-
-          {/* Hover · brand glow */}
-          <div className="flex flex-col items-center gap-3">
-            <Card interactive hoverElevation="glow-brand" className="w-full">
-              <CardContent className="py-10 text-center">
-                <div className="text-sm font-semibold text-gray-900">Brand glow</div>
-                <div className="text-xs text-gray-500 mt-1">AI &amp; marketing CTAs</div>
-              </CardContent>
-            </Card>
-            <div className="text-center">
-              <div className="font-mono text-xs text-brand-700">hoverElevation="glow-brand"</div>
-              <div className="text-xs text-gray-500 mt-0.5">shadow-xs → shadow-glow-brand</div>
-            </div>
-          </div>
-
-          {/* Pressed */}
-          <div className="flex flex-col items-center gap-3">
-            <Card pressed className="w-full">
+            <Card pressed className="w-full" aria-hidden="true">
               <CardContent className="py-10 text-center">
                 <div className="text-sm font-semibold text-gray-900">Pressed</div>
-                <div className="text-xs text-gray-500 mt-1">Selected / toggled state</div>
+                <div className="text-xs text-gray-600 mt-1">shadow-inner-sm · bg-gray-50</div>
               </CardContent>
             </Card>
-            <div className="text-center">
-              <div className="font-mono text-xs text-brand-700">pressed</div>
-              <div className="text-xs text-gray-500 mt-0.5">shadow-inner-sm · bg-gray-50</div>
-            </div>
+            <div className="font-mono text-xs text-brand-700">&lt;Card pressed&gt;</div>
           </div>
-
         </div>
       </div>
 
