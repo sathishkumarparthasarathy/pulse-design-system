@@ -1491,29 +1491,29 @@ function IconsPage() {
           )}
 
           {/* The bar itself */}
-          <div className="rounded-xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-lg px-3 py-2">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="rounded-2xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-lg px-5 py-3.5">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               {/* Search */}
-              <div className="relative flex-1 min-w-[180px] max-w-md">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+              <div className="relative flex-1 min-w-[220px] max-w-md">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
                 <input
                   type="search"
                   placeholder={`Search ${LUCIDE_ICON_NAMES.length.toLocaleString()} icons`}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="w-full h-8 pl-8 pr-2.5 text-sm bg-gray-50 border border-gray-200 rounded-md text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-400 focus:bg-white transition-colors"
+                  className="w-full h-10 pl-9 pr-3 text-sm bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-400 focus:bg-white transition-colors"
                 />
               </div>
 
               {/* Size segmented */}
-              <div className="inline-flex items-center gap-0.5 rounded-md bg-gray-100 p-0.5">
+              <div className="inline-flex items-center gap-0.5 rounded-lg bg-gray-100 p-1">
                 {ICON_SIZE_PRESETS.map((p) => (
                   <button
                     key={p}
                     type="button"
                     onClick={() => setSize(p)}
                     className={cn(
-                      "h-6 px-1.5 rounded text-[11px] font-mono transition-colors",
+                      "h-8 px-2.5 rounded-md text-xs font-mono transition-colors",
                       size === p ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-900"
                     )}
                   >
@@ -1528,14 +1528,14 @@ function IconsPage() {
                 onClick={() => setAutoStroke((v) => !v)}
                 aria-pressed={autoStroke}
                 className={cn(
-                  "inline-flex items-center gap-1.5 h-6 px-2 rounded-md text-[11px] font-mono transition-colors",
+                  "inline-flex items-center gap-2 h-8 px-2.5 rounded-lg text-xs font-mono transition-colors",
                   autoStroke
                     ? "bg-gray-900 text-white"
                     : "bg-white border border-gray-200 text-gray-700 hover:border-gray-300"
                 )}
                 title={autoStroke ? "Stroke follows size · click to lock" : "Stroke is manual · click to auto-size"}
               >
-                <span className={cn("text-[9px] font-semibold uppercase tracking-wider", autoStroke ? "opacity-80" : "opacity-60")}>
+                <span className={cn("text-[10px] font-semibold uppercase tracking-wider", autoStroke ? "opacity-80" : "opacity-60")}>
                   {autoStroke ? "Auto" : "Lock"}
                 </span>
                 {stroke}
@@ -1551,7 +1551,7 @@ function IconsPage() {
                     aria-label={c.label}
                     title={c.label}
                     className={cn(
-                      "h-5 w-5 rounded-full transition-transform",
+                      "h-6 w-6 rounded-full transition-transform",
                       c.swatch,
                       color.key === c.key
                         ? "ring-2 ring-offset-2 ring-gray-900"
@@ -1568,7 +1568,7 @@ function IconsPage() {
               <button
                 type="button"
                 onClick={() => setScaleOpen((v) => !v)}
-                className="text-[11px] font-medium text-gray-500 hover:text-gray-900 transition-colors px-1.5"
+                className="text-xs font-medium text-gray-500 hover:text-gray-900 transition-colors px-2 h-8"
               >
                 {scaleOpen ? "Hide scale" : "Scale"}
               </button>
@@ -1578,7 +1578,7 @@ function IconsPage() {
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="text-[11px] font-medium text-gray-500 hover:text-gray-900 transition-colors px-1.5"
+                  className="text-xs font-medium text-gray-500 hover:text-gray-900 transition-colors px-2 h-8"
                 >
                   Reset
                 </button>
