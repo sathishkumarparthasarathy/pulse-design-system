@@ -1372,10 +1372,27 @@ const ICON_COLORS: readonly IconColor[] = [
 
 const ICON_SIZE_PRESETS = [16, 20, 24, 28, 32, 40, 48];
 
+/**
+ * Pulse's recommended stroke for a given icon size. Smaller icons need a
+ * larger relative stroke to stay legible; larger icons need a smaller
+ * relative stroke so they don't read as chunky. The curve below is tuned
+ * against Lucide's 24/2 anchor.
+ */
+function recommendedStroke(size: number): number {
+  if (size <= 14) return 1.5;
+  if (size <= 18) return 1.75;
+  if (size <= 32) return 2;
+  if (size <= 48) return 1.75;
+  return 1.5;
+}
+
 function IconsPage() {
   const [query, setQuery] = React.useState("");
   const [size, setSize] = React.useState(24);
-  const [stroke, setStroke] = React.useState(2);
+  const [autoStroke, setAutoStroke] = React.useState(true);
+  const [manualStroke, setManualStroke] = React.useState(2);
+  const stroke = autoStroke ? recommendedStroke(size) : manualStroke;
+  const setStroke = (v: number) => { setAutoStroke(false); setManualStroke(v); };
   const [color, setColor] = React.useState<IconColor>(ICON_COLORS[1]); // gray-700 default
 
   const q = query.trim().toLowerCase();
@@ -1414,7 +1431,7 @@ function IconsPage() {
           </div>
           <button
             type="button"
-            onClick={() => { setSize(24); setStroke(2); setColor(ICON_COLORS[1]); }}
+            onClick={() => { setSize(24); setAutoStroke(true); setManualStroke(2); setColor(ICON_COLORS[1]); }}
             className="shrink-0 h-8 px-3 text-xs font-medium text-gray-700 bg-white border border-gray-200 rounded-md hover:bg-gray-50 hover:border-gray-300 transition-colors"
           >
             Reset playground
@@ -1439,8 +1456,8 @@ function IconsPage() {
             </span>
             <div className="min-w-0">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Stroke</div>
-              <div className="text-sm font-semibold text-gray-900 mt-0.5">2 px</div>
-              <div className="text-[11px] text-gray-500 mt-0.5">Lucide's native weight</div>
+              <div className="text-sm font-semibold text-gray-900 mt-0.5">2 px at 24</div>
+              <div className="text-[11px] text-gray-500 mt-0.5">Scales with size · see table below</div>
             </div>
           </div>
           {/* Color */}
@@ -1453,6 +1470,33 @@ function IconsPage() {
               <div className="text-sm font-semibold text-gray-900 mt-0.5">gray-700 <span className="font-mono text-gray-500 font-normal">#364152</span></div>
               <div className="text-[11px] text-gray-500 mt-0.5">WCAG 2.2 AAA on white · inherits currentColor</div>
             </div>
+          </div>
+        </div>
+
+        {/* Size → stroke recommendation curve */}
+        <div className="mt-5 pt-5 border-t border-gray-100">
+          <div className="flex items-baseline justify-between mb-3">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Recommended stroke by size</div>
+            <div className="text-[11px] text-gray-500">Playground uses this when <span className="font-mono text-gray-700">Auto</span> is on</div>
+          </div>
+          <div className="grid grid-cols-5 sm:grid-cols-9 gap-2">
+            {[12, 14, 16, 18, 20, 24, 32, 40, 48].map((s) => {
+              const rs = recommendedStroke(s);
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => { setSize(s); setAutoStroke(true); }}
+                  className="group flex flex-col items-center gap-1.5 p-2.5 rounded-lg border border-gray-100 bg-white hover:border-gray-300 hover:shadow-xs transition"
+                >
+                  <span className="flex items-center justify-center h-10 w-10 text-gray-700">
+                    <Stars01 style={{ width: s, height: s }} strokeWidth={rs} />
+                  </span>
+                  <span className="text-[11px] font-mono text-gray-900">{s}</span>
+                  <span className="text-[10px] font-mono text-brand-700">stroke {rs}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -1502,11 +1546,27 @@ function IconsPage() {
             </div>
           </div>
 
-          {/* Stroke */}
+          {/* Stroke — Auto by default, follows the size → stroke curve */}
           <div>
             <div className="flex items-baseline justify-between mb-2">
               <label htmlFor="icon-stroke" className="text-xs font-semibold text-gray-700">Stroke</label>
-              <code className="font-mono text-[11px] text-gray-500">{stroke}</code>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAutoStroke((v) => !v)}
+                  aria-pressed={autoStroke}
+                  className={cn(
+                    "h-5 px-1.5 rounded text-[10px] font-semibold uppercase tracking-wider transition-colors",
+                    autoStroke
+                      ? "bg-gray-900 text-white"
+                      : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                  )}
+                  title="Auto-pick stroke based on size"
+                >
+                  Auto
+                </button>
+                <code className="font-mono text-[11px] text-gray-500">{stroke}</code>
+              </div>
             </div>
             <input
               id="icon-stroke"
@@ -1516,24 +1576,35 @@ function IconsPage() {
               step={0.25}
               value={stroke}
               onChange={(e) => setStroke(Number(e.target.value))}
-              className="w-full accent-gray-900"
+              disabled={autoStroke}
+              className={cn("w-full accent-gray-900", autoStroke && "opacity-50 cursor-not-allowed")}
             />
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {[1, 1.5, 2, 2.5, 3].map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setStroke(p)}
-                  className={cn(
-                    "h-6 px-2 rounded text-[11px] font-mono border transition-colors",
-                    stroke === p
-                      ? "bg-gray-900 text-white border-gray-900"
-                      : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
-                  )}
-                >
-                  {p}
-                </button>
-              ))}
+              {[1, 1.5, 2, 2.5, 3].map((p) => {
+                const isRecommended = Math.abs(p - recommendedStroke(size)) < 0.01;
+                return (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setStroke(p)}
+                    className={cn(
+                      "h-6 px-2 rounded text-[11px] font-mono border transition-colors relative",
+                      Math.abs(stroke - p) < 0.01
+                        ? "bg-gray-900 text-white border-gray-900"
+                        : "bg-white text-gray-700 border-gray-200 hover:border-gray-300",
+                      isRecommended && Math.abs(stroke - p) > 0.01 && "ring-1 ring-brand-300"
+                    )}
+                    title={isRecommended ? `Recommended for ${size}px` : undefined}
+                  >
+                    {p}
+                  </button>
+                );
+              })}
+              {!autoStroke && (
+                <span className="text-[10px] text-gray-500 self-center ml-1">
+                  Recommended for {size}px: <span className="font-mono text-brand-700">{recommendedStroke(size)}</span>
+                </span>
+              )}
             </div>
           </div>
 
