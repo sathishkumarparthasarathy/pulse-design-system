@@ -375,6 +375,47 @@ function OverviewPage({ go }: { go: (p: PageId) => void }) {
           </CardContent>
         </Card>
       </div>
+
+      {/* Design principles — the three-color rule everything in Pulse follows */}
+      <div className="max-w-2xl mt-10">
+        <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Design principle</div>
+        <h2 className="text-display-xs font-semibold text-gray-900 mb-2">The three-color rule</h2>
+        <p className="text-sm text-gray-600 mb-4">Every color in Pulse has one job. A color may not borrow another color's job.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* Brand orange */}
+          <div className="rounded-xl border border-gray-200 bg-white p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="h-5 w-5 rounded-full bg-brand-500 ring-2 ring-brand-100" />
+              <span className="text-sm font-semibold text-gray-900">Brand orange</span>
+            </div>
+            <div className="text-xs text-gray-600 leading-snug">Identity · data · direction. Logo, hero CTAs, focus rings, link color, charts.</div>
+          </div>
+          {/* Indigo */}
+          <div className="rounded-xl border border-gray-200 bg-white p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="h-5 w-5 rounded-full bg-indigo-500 ring-2 ring-indigo-100" />
+              <span className="text-sm font-semibold text-gray-900">Indigo</span>
+            </div>
+            <div className="text-xs text-gray-600 leading-snug">Illustrations only. Scene art and empty states.</div>
+          </div>
+          {/* Gray-900 */}
+          <div className="rounded-xl border border-gray-200 bg-white p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="h-5 w-5 rounded-full bg-gray-900 ring-2 ring-gray-200" />
+              <span className="text-sm font-semibold text-gray-900">Gray-900</span>
+            </div>
+            <div className="text-xs text-gray-600 leading-snug">Commitment. Primary CTA, checked controls, toggle-on, selected rows, active tabs.</div>
+          </div>
+        </div>
+        <a
+          href="https://github.com/sathishkumarparthasarathy/pulse-design-system/blob/main/docs/DECISIONS/0001-interactive-color.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-800"
+        >
+          Read the full decision record <ArrowRight className="h-4 w-4" />
+        </a>
+      </div>
     </section>
   );
 }
