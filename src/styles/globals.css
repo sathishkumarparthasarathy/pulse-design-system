@@ -2,43 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Sidebar "New" pill — brand-gradient "snake" running around the border.
-   Technique: conic-gradient painted on the BORDER box (so it traces the
-   rounded rect), with a solid padding-box layer masking the interior.
-   Rotating the conic's start angle makes the gradient travel around.
-   The @property declaration lets us animate --angle smoothly. */
-@property --snake-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-@keyframes pulse-new-tag {
-  to { --snake-angle: 360deg; }
-}
-.pulse-new-tag {
-  position: relative;
-  /* Transparent border acts as the paint target for the conic layer. */
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(theme(colors.gray.50), theme(colors.gray.50)) padding-box,
-    conic-gradient(
-      from var(--snake-angle),
-      theme(colors.brand.400) 0deg,
-      theme(colors.brand.600) 90deg,
-      theme(colors.brand.400) 180deg,
-      theme(colors.brand.600) 270deg,
-      theme(colors.brand.400) 360deg
-    ) border-box;
-  animation: pulse-new-tag 2.4s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pulse-new-tag {
-    animation: none;
-    background:
-      theme(colors.gray.50) padding-box,
-      linear-gradient(theme(colors.brand.500), theme(colors.brand.500)) border-box;
-  }
-}
 
 /* Dialog shake — fires when a close attempt is blocked (preventClose).
    Uses the standalone `translate` property (separate from `transform`), so
