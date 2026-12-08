@@ -1,4 +1,4 @@
-<!-- @dsCard group="Components" height=520 subtitle="14 hierarchies · 5 sizes · gray-900 primary, brand reserved for marketing" -->
+<!-- @dsCard group="Components" height=2300 subtitle="14 hierarchies · 5 sizes · gray-900 commit, brand reserved for marketing" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Button</title></head>
@@ -8,53 +8,74 @@
 (function () {
   var e = React.createElement;
   var P = window.PULSE;
-  var Button = P.Button, ArrowRight = P.ArrowRight, Plus = P.Plus, Trash = P.Trash;
+  var B = P.Button;
+  var Plus = P.Plus, Download = P.Download, Stars01 = P.Stars01,
+      ArrowRight = P.ArrowRight, ExternalLink = P.ExternalLink,
+      Copy = P.Copy, Menu = P.Menu, Trash = P.Trash;
 
-  function Label(props) {
-    return e('div', { className: 'text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2.5' }, props.children);
-  }
-  function Block(props) {
-    return e('div', null,
-      e(Label, null, props.title),
+  // Mirrors the Usage section of the PULSE site's Buttons page.
+  var SIZES = ['sm', 'md', 'lg', 'xl', '2xl'];
+  var SIZE_LABEL = { sm: 'Small', md: 'Medium', lg: 'Large', xl: 'Extra Large', '2xl': '2XL' };
+
+  function Row(props) {
+    return e('div', { className: 'border-b border-gray-100 py-5 last:border-b-0' },
+      e('div', { className: 'flex items-baseline justify-between gap-4 mb-3' },
+        e('div', { className: 'text-sm font-semibold text-gray-900' }, props.label),
+        props.hint && e('code', {
+          className: 'font-mono text-[11px] text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded'
+        }, props.hint)),
       e('div', { className: 'flex flex-wrap items-center gap-3' }, props.children));
   }
 
+  function Scale(h, label, text) {
+    return e(Row, { key: h, label: label, hint: 'hierarchy="' + h + '"' },
+      SIZES.map(function (s) {
+        return e(B, { key: s, hierarchy: h, size: s }, text || SIZE_LABEL[s]);
+      }));
+  }
+
   function Demo() {
-    return e('div', { className: 'flex flex-col gap-6 p-6' },
-      e(Block, { title: 'Product — gray-900 commits, brand stays out of the way' },
-        e(Button, { hierarchy: 'primary' }, 'Primary'),
-        e(Button, { hierarchy: 'secondary-navy' }, 'Navy'),
-        e(Button, { hierarchy: 'secondary-gray' }, 'Secondary gray'),
-        e(Button, { hierarchy: 'secondary-color' }, 'Secondary color'),
-        e(Button, { hierarchy: 'tertiary-gray' }, 'Tertiary gray'),
-        e(Button, { hierarchy: 'tertiary-color' }, 'Tertiary color'),
-        e(Button, { hierarchy: 'link-gray' }, 'Link gray'),
-        e(Button, { hierarchy: 'link-color' }, 'Link color')
+    return e('div', { className: 'p-6' },
+      e('div', { className: 'rounded-xl border border-gray-200 bg-white px-6' },
+        Scale('primary', 'Primary · gray-900 (system default)'),
+        Scale('primary-brand', 'Primary · brand gradient (marketing opt-in)'),
+        Scale('secondary-navy', 'Secondary · navy'),
+        Scale('secondary-gray', 'Secondary · gray'),
+        Scale('secondary-color', 'Secondary · color'),
+        Scale('tertiary-gray', 'Tertiary · gray (ghost)'),
+        Scale('tertiary-color', 'Tertiary · color (ghost brand)'),
+        Scale('link-color', 'Link · color'),
+        Scale('link-gray', 'Link · gray'),
+        Scale('destructive-primary', 'Destructive · primary', 'Delete'),
+        Scale('destructive-secondary', 'Destructive · secondary', 'Delete'),
+        Scale('destructive-tertiary', 'Destructive · tertiary', 'Delete'),
+
+        e(Row, { label: 'With leading icon' },
+          e(B, { hierarchy: 'primary', leadingIcon: e(Plus, null) }, 'New application'),
+          e(B, { hierarchy: 'secondary-gray', leadingIcon: e(Download, null) }, 'Export CSV'),
+          e(B, { hierarchy: 'secondary-color', leadingIcon: e(Stars01, null) }, 'Run AI decision'),
+          e(B, { hierarchy: 'link-color', leadingIcon: e(Plus, null) }, 'Add project')),
+        e(Row, { label: 'With trailing icon' },
+          e(B, { hierarchy: 'primary', trailingIcon: e(ArrowRight, null) }, 'Continue'),
+          e(B, { hierarchy: 'secondary-gray', trailingIcon: e(ExternalLink, null) }, 'View report'),
+          e(B, { hierarchy: 'link-color', trailingIcon: e(ArrowRight, null) }, 'Learn more')),
+        e(Row, { label: 'Icon only' },
+          e(B, { hierarchy: 'primary', iconOnly: true, 'aria-label': 'Add' }, e(Plus, null)),
+          e(B, { hierarchy: 'secondary-gray', iconOnly: true, 'aria-label': 'Copy' }, e(Copy, null)),
+          e(B, { hierarchy: 'tertiary-gray', iconOnly: true, 'aria-label': 'More' }, e(Menu, null)),
+          e(B, { hierarchy: 'destructive-tertiary', iconOnly: true, 'aria-label': 'Delete' }, e(Trash, null))),
+        e(Row, { label: 'Loading' },
+          e(B, { hierarchy: 'primary', loading: true }, 'Saving…'),
+          e(B, { hierarchy: 'secondary-gray', loading: true }, 'Fetching…'),
+          e(B, { hierarchy: 'destructive-primary', loading: true }, 'Deleting…')),
+        e(Row, { label: 'Disabled' },
+          e(B, { hierarchy: 'primary', disabled: true }, 'Save'),
+          e(B, { hierarchy: 'secondary-gray', disabled: true }, 'Cancel'),
+          e(B, { hierarchy: 'destructive-primary', disabled: true }, 'Delete'))
       ),
-      e(Block, { title: 'Marketing only — never inside product UI' },
-        e(Button, { hierarchy: 'primary-brand' }, 'Primary brand'),
-        e(Button, { hierarchy: 'primary-brand-solid' }, 'Brand solid'),
-        e(Button, { hierarchy: 'primary-hero', size: 'xl' }, 'Get started')
-      ),
-      e(Block, { title: 'Destructive' },
-        e(Button, { hierarchy: 'destructive-primary', leadingIcon: e(Trash, null) }, 'Delete'),
-        e(Button, { hierarchy: 'destructive-secondary' }, 'Delete'),
-        e(Button, { hierarchy: 'destructive-tertiary' }, 'Delete')
-      ),
-      e(Block, { title: 'Size' },
-        e(Button, { size: 'sm' }, 'Small'),
-        e(Button, { size: 'md' }, 'Medium'),
-        e(Button, { size: 'lg' }, 'Large'),
-        e(Button, { size: 'xl' }, 'XL'),
-        e(Button, { size: '2xl' }, '2XL')
-      ),
-      e(Block, { title: 'States and slots' },
-        e(Button, { leadingIcon: e(Plus, null) }, 'New application'),
-        e(Button, { hierarchy: 'secondary-gray', trailingIcon: e(ArrowRight, null) }, 'Continue'),
-        e(Button, { loading: true }, 'Submitting'),
-        e(Button, { disabled: true }, 'Disabled'),
-        e(Button, { iconOnly: true, 'aria-label': 'Add' }, e(Plus, null))
-      )
+      e('p', { className: 'mt-4 text-xs text-gray-500' },
+        'Two hierarchies exist in Button.tsx but appear on no page of the PULSE site: ' +
+        'primary-brand-solid (flat brand-600) and primary-hero (glossy gradient, 26px pill, marketing hero only).')
     );
   }
 

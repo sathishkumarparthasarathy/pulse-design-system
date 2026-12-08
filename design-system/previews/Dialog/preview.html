@@ -1,4 +1,4 @@
-<!-- @dsCard group="Components" height=460 subtitle="Radix modal · 4 sizes · destructive intent · focus and dismiss control" -->
+<!-- @dsCard group="Components" height=560 subtitle="Composition-based modal · 4 sizes · icon slot · gray-900 primary · Esc + overlay to dismiss" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Dialog</title></head>
@@ -8,61 +8,100 @@
 (function () {
   var e = React.createElement;
   var P = window.PULSE;
-  var Dialog = P.Dialog, Trigger = P.DialogTrigger, Content = P.DialogContent,
+  var D = P.Dialog, Trigger = P.DialogTrigger, Content = P.DialogContent,
       Header = P.DialogHeader, Title = P.DialogTitle, Desc = P.DialogDescription,
       Body = P.DialogBody, Footer = P.DialogFooter, Close = P.DialogClose;
-  var Button = P.Button, Field = P.Field, Input = P.Input, Trash = P.Trash;
+  var B = P.Button, Field = P.Field, Input = P.Input,
+      Folder = P.Folder, Edit = P.Edit, CheckCircle = P.CheckCircle, Trash = P.Trash;
 
-  function Label(props) {
-    return e('div', { className: 'text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2.5' }, props.children);
+  var SIZE_BLURB = {
+    sm: 'Single field or a one-line confirmation.',
+    md: 'A short form — rename, edit, invite one member.',
+    lg: 'A two-column layout or a form with 4–6 fields.',
+    xl: 'Data-dense panel — a record preview with meta and a table.'
+  };
+
+  function Section(props) {
+    return e('section', { className: 'mb-6' },
+      e('div', { className: 'flex items-baseline gap-2 mb-1' },
+        e('span', { className: 'text-xs font-mono text-gray-400' }, ('0' + props.num).slice(-2)),
+        e('h3', { className: 'text-sm font-semibold text-gray-900' }, props.title)),
+      e('p', { className: 'text-xs text-gray-500 mb-3 max-w-3xl' }, props.description),
+      e('div', { className: 'flex flex-wrap items-center gap-3' }, props.children));
   }
 
   function Demo() {
     return e('div', { className: 'p-6' },
-      e(Label, null, 'Triggers — the sm form dialog is shown open'),
-      e('div', { className: 'flex flex-wrap gap-3' },
-        e(Dialog, null,
-          e(Trigger, { asChild: true }, e(Button, { hierarchy: 'secondary-gray' }, 'Medium')),
+
+      e(Section, { num: 1, title: 'Sizes',
+        description: 'sm 400 · md 480 · lg 600 · xl 720 — pick by content density, not importance' },
+        ['sm', 'md', 'lg', 'xl'].map(function (s) {
+          return e(D, { key: s },
+            e(Trigger, { asChild: true }, e(B, { hierarchy: 'secondary-gray' }, 'Open ' + s)),
+            e(Content, { size: s },
+              e(Header, { icon: Folder, iconIntent: 'gray' },
+                e(Title, null, 'Size preview — ' + s),
+                e(Desc, null, SIZE_BLURB[s])),
+              e(Body, null, e('p', { className: 'text-sm text-gray-700' },
+                'The body scrolls when content overflows. Header and footer stay visible.')),
+              e(Footer, null,
+                e(Close, { asChild: true }, e(B, { hierarchy: 'secondary-gray' }, 'Cancel')),
+                e(B, null, 'Save'))));
+        })),
+
+      e(Section, { num: 2, title: 'Form dialog',
+        description: 'An editable task on top of the page · icon slot · Cancel / Save · gray-900 primary' },
+        e(D, null,
+          e(Trigger, { asChild: true }, e(B, { hierarchy: 'secondary-gray' }, 'Rename rule set')),
           e(Content, { size: 'md' },
-            e(Header, null,
-              e(Title, null, 'Assign this application'),
-              e(Desc, null, 'The assignee is notified straight away.')),
-            e(Body, null, e(Field, { label: 'Analyst', htmlFor: 'd-a' }, e(Input, { id: 'd-a', placeholder: 'Search by name' }))),
+            e(Header, { icon: Edit, iconIntent: 'brand' },
+              e(Title, null, 'Rename rule set'),
+              e(Desc, null, 'The name shows on every decision this rule set produces.')),
+            e(Body, null,
+              e(Field, { label: 'Rule set name', htmlFor: 'd-name', helper: 'Up to 60 characters.' },
+                e(Input, { id: 'd-name', defaultValue: 'Auto loan · tier 2' }))),
             e(Footer, null,
-              e(Close, { asChild: true }, e(Button, { hierarchy: 'secondary-gray' }, 'Cancel')),
-              e(Button, null, 'Assign')))
-        ),
-        e(Dialog, null,
-          e(Trigger, { asChild: true }, e(Button, { hierarchy: 'destructive-secondary' }, 'Destructive')),
+              e(Close, { asChild: true }, e(B, { hierarchy: 'secondary-gray' }, 'Cancel')),
+              e(B, null, 'Save'))))),
+
+      e(Section, { num: 3, title: 'Details dialog',
+        description: 'Read-first content with one commit action — a record preview, an audit entry, meta' },
+        e(D, null,
+          e(Trigger, { asChild: true }, e(B, { hierarchy: 'secondary-gray' }, 'View application')),
+          e(Content, { size: 'lg' },
+            e(Header, null,
+              e(Title, null, 'Application #48219'),
+              e(Desc, null, 'Auto loan · submitted 2 hours ago')),
+            e(Body, null,
+              e('dl', { className: 'grid grid-cols-2 gap-x-8 gap-y-3 text-sm' },
+                [['Requested', '$28,400'], ['Term', '60 months'], ['Score', '712'], ['Decision', 'Manual review']]
+                  .map(function (row) {
+                    return e(React.Fragment, { key: row[0] },
+                      e('dt', { className: 'text-gray-600' }, row[0]),
+                      e('dd', { className: 'text-gray-900 font-medium text-right' }, row[1]));
+                  }))),
+            e(Footer, null,
+              e(Close, { asChild: true }, e(B, { hierarchy: 'secondary-gray' }, 'Close')),
+              e(B, null, 'Open decision'))))),
+
+      e(Section, { num: 4, title: 'Status dialog',
+        description: 'A post-action moment — the header icon slot carries the status, with one follow-up action' },
+        e(D, null,
+          e(Trigger, { asChild: true }, e(B, { hierarchy: 'secondary-gray' }, 'Decision sent')),
+          e(Content, { size: 'sm' },
+            e(Header, { icon: CheckCircle, iconIntent: 'success' },
+              e(Title, null, 'Decision sent'),
+              e(Desc, null, 'The member gets an email and an SMS within the hour.')),
+            e(Footer, null, e(B, null, 'Back to queue')))),
+        e(D, null,
+          e(Trigger, { asChild: true }, e(B, { hierarchy: 'destructive-secondary' }, 'Destructive')),
           e(Content, { size: 'sm', intent: 'destructive' },
             e(Header, { icon: Trash, iconIntent: 'error' },
               e(Title, null, 'Delete this decision?'),
               e(Desc, null, 'The reason codes and the audit trail go with it. This cannot be undone.')),
             e(Footer, null,
-              e(Close, { asChild: true }, e(Button, { hierarchy: 'secondary-gray' }, 'Keep')),
-              e(Button, { hierarchy: 'destructive-primary' }, 'Delete')))
-        ),
-        e(Dialog, null,
-          e(Trigger, { asChild: true }, e(Button, { hierarchy: 'secondary-gray' }, 'Large')),
-          e(Content, { size: 'lg' },
-            e(Header, null, e(Title, null, 'Adverse action letter')),
-            e(Body, null, e('p', { className: 'text-sm text-gray-600' }, 'Body scrolls; the header and footer stay put.')),
-            e(Footer, null, e(Button, null, 'Send')))
-        )
-      ),
-
-      e(Dialog, { open: true, modal: false },
-        e(Content, { size: 'sm', onInteractOutside: function (ev) { ev.preventDefault(); } },
-          e(Header, null,
-            e(Title, null, 'Change the cutoff score'),
-            e(Desc, null, 'Applies to applications received from tomorrow.')),
-          e(Body, null,
-            e(Field, { label: 'Minimum score', htmlFor: 'd-score', helper: 'Between 500 and 850.' },
-              e(Input, { id: 'd-score', defaultValue: '640' }))),
-          e(Footer, null,
-            e(Button, { hierarchy: 'secondary-gray' }, 'Cancel'),
-            e(Button, null, 'Save')))
-      )
+              e(Close, { asChild: true }, e(B, { hierarchy: 'secondary-gray' }, 'Keep')),
+              e(B, { hierarchy: 'destructive-primary' }, 'Delete')))))
     );
   }
 

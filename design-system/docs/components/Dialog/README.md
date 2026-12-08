@@ -25,6 +25,13 @@ A trigger, and the parts in order. `DialogBody` is the only part that scrolls �
 </Dialog>
 ```
 
+## The four shapes the site documents
+
+- **Form** — an editable task on top of the page. Icon slot, Cancel / Save, `gray-900` primary.
+- **Details** — read-first content with a single commit action: a record preview, an audit entry, meta.
+- **Status** — a post-action moment. The header icon carries the status; one follow-up action.
+- **Destructive** — `intent="destructive"`, which turns the title red, defaults the icon to the error intent and moves initial focus to Cancel.
+
 ## Rules
 
 - **Destructive work sets `intent="destructive"` on `DialogContent`, not just a red button.** The intent turns the title red, defaults the header icon to the error intent, and moves initial focus to *Cancel* — so a reflexive Enter backs out instead of deleting. Pair it with `destructive-primary` on the confirm button.

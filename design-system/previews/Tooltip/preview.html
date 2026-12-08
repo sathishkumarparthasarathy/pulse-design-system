@@ -1,4 +1,4 @@
-<!-- @dsCard group="Components" height=470 subtitle="Radix-backed · dark and light · rich variant with shortcuts" -->
+<!-- @dsCard group="Components" height=2200 subtitle="8 patterns · dark + light · 12 positions · sm/md/lg · rich mode · Radix-backed" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Tooltip</title></head>
@@ -8,53 +8,124 @@
 (function () {
   var e = React.createElement;
   var P = window.PULSE;
-  var Tooltip = P.Tooltip, TooltipRich = P.TooltipRich, TooltipProvider = P.TooltipProvider;
-  var Button = P.Button, HelpCircle = P.HelpCircle;
+  var T = P.Tooltip, TR = P.TooltipRich, Provider = P.TooltipProvider;
+  var B = P.Button, ExternalLink = P.ExternalLink, InfoCircle = P.InfoCircle,
+      Trash = P.Trash, ArrowRight = P.ArrowRight, Search = P.Search;
 
-  function Label(props) {
-    return e('div', { className: 'text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2.5' }, props.children);
+  // Mirrors the eight numbered sections of the PULSE site's Tooltips page.
+  function Box(props) {
+    return e('div', {
+      className: 'min-h-[80px] flex flex-wrap items-center justify-center gap-6 px-4 py-8 ' +
+                 'bg-gray-50 border border-gray-100 rounded-lg'
+    }, props.children);
   }
+  function Sub(props) {
+    return e('div', { className: 'mt-3' },
+      e('div', { className: 'text-xs text-gray-500 mb-2' }, props.label),
+      e(Box, null, props.children));
+  }
+  function Section(props) {
+    return e('section', { className: 'mb-7' },
+      e('div', { className: 'flex items-baseline gap-2 mb-1' },
+        e('span', { className: 'text-xs font-mono text-gray-400' }, ('0' + props.num).slice(-2)),
+        e('h3', { className: 'text-sm font-semibold text-gray-900' }, props.title)),
+      e('p', { className: 'text-xs text-gray-500 mb-3' }, props.description),
+      props.children);
+  }
+  var gray = function (label, extra) {
+    return e(B, Object.assign({ hierarchy: 'secondary-gray' }, extra || {}), label);
+  };
 
   function Demo() {
-    return e(TooltipProvider, { delayDuration: 150 },
-      e('div', { className: 'flex flex-col gap-6 p-6' },
-        e('div', null,
-          e(Label, null, 'Hover any trigger'),
-          e('div', { className: 'flex flex-wrap items-center gap-3' },
-            e(Tooltip, { content: 'Re-run the model with the current bureau pull' },
-              e(Button, { hierarchy: 'secondary-gray' }, 'Rescore')),
-            e(Tooltip, { content: 'Light variant', variant: 'light' },
-              e(Button, { hierarchy: 'secondary-gray' }, 'Light')),
-            e(Tooltip, { content: 'Large', size: 'lg' },
-              e(Button, { hierarchy: 'tertiary-gray' }, 'Large')),
-            e(Tooltip, { content: 'Why this decision?' },
-              e('button', { type: 'button', className: 'text-gray-500 hover:text-gray-700' }, e(HelpCircle, { className: 'h-5 w-5' })))
-          )
-        ),
-        e('div', null,
-          e(Label, null, 'Always open — dark on light, light on dark'),
-          e('div', { className: 'flex items-start gap-16 pb-14 pl-4' },
-            e(Tooltip, { content: 'Dark', open: true, side: 'bottom' },
-              e(Button, { hierarchy: 'secondary-gray' }, 'Dark')),
-            e('div', { className: 'rounded-xl bg-gray-800 p-3' },
-              e(Tooltip, { content: 'Light', variant: 'light', open: true, side: 'bottom' },
-                e(Button, { hierarchy: 'secondary-gray' }, 'Light')))
-          )
-        ),
-        e('div', null,
-          e(Label, null, 'Rich — title, description, shortcut'),
-          e('div', { className: 'flex pb-28 pl-32' },
-            e(TooltipRich, {
-              title: 'Save decision',
-              description: 'Writes the adverse action reason codes and notifies the member.',
-              shortcut: ['⌘', 'S'],
-              open: true,
-              side: 'bottom'
-            }, e(Button, null, 'Save decision'))
-          )
-        )
-      )
-    );
+    return e(Provider, { delayDuration: 150 },
+      e('div', { className: 'p-6' },
+
+        e(Section, { num: 1, title: 'Basic tooltip', description: 'Hover to reveal · single-line hint' },
+          e(Box, null,
+            e(T, { content: 'Save your changes' }, gray('Save')),
+            e(T, { content: 'Duplicate this record' }, gray('Duplicate')),
+            e(T, { content: 'Learn more about this metric' },
+              e('button', { type: 'button', className: 'text-gray-500 hover:text-gray-700' },
+                e(InfoCircle, { className: 'h-5 w-5' }))))),
+
+        e(Section, { num: 2, title: 'Positions', description: 'side · top · bottom · left · right' },
+          e(Box, null,
+            ['top', 'bottom', 'left', 'right'].map(function (s) {
+              return e(T, { key: s, content: 'Appears on ' + s, side: s },
+                gray(s.charAt(0).toUpperCase() + s.slice(1), { size: 'sm' }));
+            }))),
+
+        e(Section, { num: 3, title: 'Alignment', description: 'Within each side · align=start · center · end · 12 positions total' },
+          e(Sub, { label: 'Top (align start · center · end)' },
+            ['start', 'center', 'end'].map(function (a) {
+              return e(T, { key: a, content: 'align=' + a, side: 'top', align: a }, gray(a, { size: 'sm' }));
+            })),
+          e(Sub, { label: 'Bottom (align start · center · end)' },
+            ['start', 'center', 'end'].map(function (a) {
+              return e(T, { key: a, content: 'align=' + a, side: 'bottom', align: a }, gray(a, { size: 'sm' }));
+            })),
+          e(Sub, { label: 'Right · Left (align start · center · end)' },
+            e(T, { content: 'right · start', side: 'right', align: 'start' }, gray('Right', { size: 'lg' })),
+            e(T, { content: 'right · end', side: 'right', align: 'end' }, gray('Right', { size: 'lg' })),
+            e(T, { content: 'left · start', side: 'left', align: 'start' }, gray('Left', { size: 'lg' })),
+            e(T, { content: 'left · end', side: 'left', align: 'end' }, gray('Left', { size: 'lg' })))),
+
+        e(Section, { num: 4, title: 'Variants', description: 'Dark for content · light for marketing / airy surfaces' },
+          e(Sub, { label: 'Dark (default)' },
+            e(T, { content: 'Dark tooltip on gray-900', variant: 'dark' }, gray('Dark')),
+            e(T, { content: 'Also dark', variant: 'dark' }, gray('Dark'))),
+          e(Sub, { label: 'Light' },
+            e(T, { content: 'Light tooltip with border + shadow', variant: 'light' }, gray('Light')),
+            e(T, { content: 'Also light', variant: 'light' }, gray('Light')))),
+
+        e(Section, { num: 5, title: 'Sizes', description: 'sm · compact · md · default · lg · marketing / critical hints' },
+          e(Box, null,
+            e(T, { content: 'Small tooltip', size: 'sm' }, gray('sm', { size: 'sm' })),
+            e(T, { content: 'Medium tooltip (default)', size: 'md' }, gray('md')),
+            e(T, { content: 'Larger tooltip · more padding · body text size', size: 'lg' }, gray('lg', { size: 'lg' })))),
+
+        e(Section, { num: 6, title: 'Arrow', description: 'On by default · turn off for a floating pill look' },
+          e(Box, null,
+            e(T, { content: 'With arrow (default)' }, gray('With arrow')),
+            e(T, { content: 'No arrow — free-floating', arrow: false }, gray('No arrow')))),
+
+        e(Section, { num: 7, title: 'Rich content', description: 'Title · optional description · optional shortcut chips' },
+          e(Sub, { label: 'Title + description' },
+            e(TR, { title: 'Save changes', description: 'Writes the decision and notifies the member.' }, gray('Save')),
+            e(TR, { title: 'Auto-refresh disabled', description: 'Turn it on to pull new applications every minute.' },
+              e(B, { hierarchy: 'secondary-gray', iconOnly: true, 'aria-label': 'Refresh' }, e(ArrowRight, null)))),
+          e(Sub, { label: 'With keyboard shortcut' },
+            e(TR, { title: 'Save changes', shortcut: ['⌘', 'S'] }, gray('Save')),
+            e(TR, { title: 'Search', shortcut: ['⌘', 'K'] },
+              e(B, { hierarchy: 'secondary-gray', iconOnly: true, 'aria-label': 'Search' }, e(Search, null))),
+            e(TR, { title: 'Delete', shortcut: ['⇧', '⌫'] },
+              e(B, { hierarchy: 'destructive-secondary', iconOnly: true, 'aria-label': 'Delete' }, e(Trash, null))))),
+
+        e(Section, { num: 8, title: 'In-context', description: 'Real UI · icon-only toolbar · metric explainer · disabled action' },
+          e(Box, null,
+            e('div', { className: 'inline-flex items-center gap-0.5 p-1 bg-white rounded-md border border-gray-200 shadow-xs' },
+              e(T, { content: 'Bold', size: 'sm' },
+                e(B, { hierarchy: 'tertiary-gray', size: 'sm', iconOnly: true, 'aria-label': 'Bold' },
+                  e('span', { className: 'text-sm font-bold' }, 'B'))),
+              e(T, { content: 'Italic', size: 'sm' },
+                e(B, { hierarchy: 'tertiary-gray', size: 'sm', iconOnly: true, 'aria-label': 'Italic' },
+                  e('span', { className: 'text-sm italic' }, 'I'))),
+              e(T, { content: 'Underline', size: 'sm' },
+                e(B, { hierarchy: 'tertiary-gray', size: 'sm', iconOnly: true, 'aria-label': 'Underline' },
+                  e('span', { className: 'text-sm underline' }, 'U'))),
+              e('div', { className: 'w-px h-5 bg-gray-200 mx-1' }),
+              e(T, { content: 'Add link', size: 'sm' },
+                e(B, { hierarchy: 'tertiary-gray', size: 'sm', iconOnly: true, 'aria-label': 'Add link' },
+                  e(ExternalLink, null)))),
+            e(TR, {
+              title: 'Auto-approve threshold',
+              description: 'Applications scoring above this value skip manual review and go straight to funding.'
+            }, e('span', { className: 'inline-flex items-center gap-1 text-sm text-gray-700 border-b border-dotted border-gray-400 cursor-help' },
+                 'Threshold ', e(InfoCircle, { className: 'h-3.5 w-3.5 text-gray-500' }))),
+            e(T, { content: 'You need admin permission to delete this record' },
+              e('span', { className: 'inline-block' },
+                e(B, { hierarchy: 'destructive-secondary', disabled: true }, 'Delete')))))
+      ));
   }
 
   var root = document.getElementById('root');

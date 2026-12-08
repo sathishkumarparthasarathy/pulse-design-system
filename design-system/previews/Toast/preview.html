@@ -1,4 +1,4 @@
-<!-- @dsCard group="Components" height=720 subtitle="5 intents · compact and full · loading, busy, count, actions" -->
+<!-- @dsCard group="Components" height=1960 subtitle="Non-blocking status messages · the 14 edge cases from the PULSE spec" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Toast</title></head>
@@ -7,43 +7,92 @@
 <script>
 (function () {
   var e = React.createElement;
-  var Toast = window.PULSE.Toast;
-
-  function Label(props) {
-    return e('div', { className: 'text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2.5' }, props.children);
-  }
+  var T = window.PULSE.Toast;
   var noop = function () {};
 
+  // Mirrors the 14 numbered cases on the PULSE site's Toasts page.
+  function Case(props) {
+    return e('section', { className: 'mb-6' },
+      e('div', { className: 'flex items-baseline gap-2 mb-1' },
+        e('span', { className: 'text-xs font-mono text-gray-400' }, ('0' + props.num).slice(-2)),
+        e('h3', { className: 'text-sm font-semibold text-gray-900' }, props.title)),
+      e('p', { className: 'text-xs text-gray-500 mb-3 max-w-3xl' }, props.description),
+      e('div', { className: 'flex flex-col items-start gap-2' }, props.children));
+  }
+
   function Demo() {
-    return e('div', { className: 'flex flex-col gap-6 p-6' },
-      e('div', null,
-        e(Label, null, 'Intent'),
-        e('div', { className: 'flex flex-col items-start gap-2' },
-          e(Toast, { intent: 'success', subject: 'Approved.', message: 'Decision letter queued.', onClose: noop }),
-          e(Toast, { intent: 'info', subject: 'Rescoring.', message: 'Bureau pull refreshed 2 minutes ago.', onClose: noop }),
-          e(Toast, { intent: 'warning', subject: 'Review needed.', message: '3 applications past SLA.', onClose: noop }),
-          e(Toast, { intent: 'error', subject: 'Upload failed.', message: 'Pay stub was larger than 10 MB.', onClose: noop }),
-          e(Toast, { intent: 'neutral', message: 'No icon on neutral.', onClose: noop })
-        )
-      ),
-      e('div', null,
-        e(Label, null, 'States, count and actions'),
-        e('div', { className: 'flex flex-col items-start gap-2' },
-          e(Toast, { state: 'loading', subject: 'Saving', message: 'Writing reason codes…' }),
-          e(Toast, { intent: 'error', subject: 'Declined.', message: 'Notify the member?', action: 'Send', onAction: noop, onClose: noop }),
-          e(Toast, { intent: 'info', subject: 'Model updated.', message: 'v4 is live.', action: 'Review', actionVariant: 'primary', onAction: noop, onClose: noop }),
-          e(Toast, { intent: 'warning', subject: 'Duplicate.', message: 'Same applicant submitted twice.', count: 4, onClose: noop })
-        )
-      ),
-      e('div', null,
-        e(Label, null, 'Full width, wrapping'),
-        e(Toast, {
-          layout: 'full', intent: 'info', wrap: true,
-          subject: 'Income verification is slower than usual.',
-          message: 'The payroll provider is rate-limiting requests, so results may take up to 15 minutes to come back.',
-          action: 'Details', onAction: noop, onClose: noop
-        })
-      )
+    return e('div', { className: 'p-6' },
+
+      e(Case, { num: 1, title: 'Very short message',
+        description: 'Min width 240px, so a one-word toast never shrinks into a chip.' },
+        e(T, { intent: 'success', subject: 'Saved', onClose: noop })),
+
+      e(Case, { num: 2, title: 'Long message — truncate',
+        description: 'Max width 560px, one line. Overflow ends in an ellipsis; full text shows on hover.' },
+        e(T, { intent: 'info', subject: 'Bulk decision',
+          message: 'sent for 248 applications across 6 branches; members get an email and SMS within the hour',
+          action: 'View', onAction: noop, onClose: noop })),
+
+      e(Case, { num: 3, title: 'Long message — wrap',
+        description: 'When the full sentence matters, wrap to 2 lines max. Icon pins to the first line; action stays centred.' },
+        e(T, { intent: 'warning', subject: 'Credit report', wrap: true,
+          message: 'is over 30 days old. Re-pull it before giving a final decision on this application.',
+          action: 'Re-pull', onAction: noop, onClose: noop })),
+
+      e(Case, { num: 4, title: 'Long subject',
+        description: 'Names and IDs truncate first, at 200px, so the verb — what happened — always stays visible.' },
+        e(T, { intent: 'success', subject: 'Jonathan Alexander Whitfield-Ramirez',
+          message: 'moved to manual review', action: 'Open', onAction: noop, onClose: noop })),
+
+      e(Case, { num: 5, title: 'Long action label',
+        description: '2 words, ~16 characters max. Never truncate the action — shorten the copy instead.' },
+        e(T, { intent: 'info', subject: 'Income verification', message: 'is pending',
+          action: 'View application', onAction: noop, onClose: noop })),
+
+      e(Case, { num: 6, title: 'No icon',
+        description: 'Neutral confirmations may drop the icon. Status toasts — success, warning, error — always keep it.' },
+        e(T, { intent: 'neutral', subject: 'Draft', message: 'saved', action: 'Undo', onAction: noop, onClose: noop })),
+
+      e(Case, { num: 7, title: 'Persistent — action + close',
+        description: "Errors that block work don't auto-close. They show the fix action and a close button." },
+        e(T, { intent: 'error', subject: 'Bureau pull', message: 'failed, connection timed out',
+          action: 'Retry', onAction: noop, onClose: noop })),
+
+      e(Case, { num: 8, title: 'Loading',
+        description: 'Long tasks: spinner, no timer, no close. It swaps in place to success or error when done.' },
+        e(T, { state: 'loading', subject: 'Exporting', message: '1,240 applications…', action: 'Cancel', onAction: noop })),
+
+      e(Case, { num: 9, title: 'Action in progress',
+        description: "After a tap the action shows a spinner and disables, so a slow network can't trigger it twice." },
+        e(T, { intent: 'info', subject: 'Amount range', message: 'filter removed',
+          action: 'Undoing…', state: 'busy', onAction: noop, onClose: noop })),
+
+      e(Case, { num: 10, title: 'Same event repeats',
+        description: 'Identical messages merge into one toast with a count, and the timer restarts. No duplicate stack.' },
+        e(T, { intent: 'error', subject: 'Bureau pull', message: 'failed', count: 3,
+          action: 'Retry', onAction: noop, onClose: noop })),
+
+      e(Case, { num: 11, title: 'Keyboard & hover',
+        description: 'Toasts never steal focus. A tabbed action gets the 4px brand ring. Hover or focus pauses the timer; Esc closes. Timing and focus are the app layer’s job — the component renders the surface.' },
+        e(T, { intent: 'info', subject: 'Decision', message: 'saved', action: 'Undo', onAction: noop, onClose: noop })),
+
+      e(Case, { num: 12, title: 'Primary CTA',
+        description: 'Gradient button only for time-sensitive, high-value actions. One per screen, never on errors.' },
+        e(T, { intent: 'warning', subject: 'Rate sheet', message: 'expires on 31 Dec',
+          action: 'Update rates', actionVariant: 'primary', onAction: noop, onClose: noop })),
+
+      e(Case, { num: 13, title: 'Too many at once',
+        description: 'Cap the stack and collapse the rest — the manager’s job, not the component’s. Three is a sensible ceiling.' },
+        e(T, { intent: 'success', subject: 'Approved', message: '#48219', onClose: noop }),
+        e(T, { intent: 'success', subject: 'Approved', message: '#48220', onClose: noop }),
+        e(T, { intent: 'info', subject: '4 more', message: 'decisions queued', action: 'View all', onAction: noop, onClose: noop })),
+
+      e(Case, { num: 14, title: 'Small screens (360px)',
+        description: 'Below the 560px cap the toast fills the width. Use layout="full" when it is docked across a panel.' },
+        e('div', { className: 'w-[360px] rounded-lg border border-dashed border-gray-300 p-2' },
+          e(T, { layout: 'full', intent: 'info', wrap: true, subject: 'Income verification',
+            message: 'is slower than usual; the payroll provider is rate-limiting requests.',
+            action: 'Details', onAction: noop, onClose: noop })))
     );
   }
 

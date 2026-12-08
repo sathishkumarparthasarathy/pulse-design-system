@@ -22,6 +22,27 @@ The parts, in order. The shell owns the border, radius and overflow; the parts o
 </Card>
 ```
 
+## Surface tokens
+
+Everything the card paints resolves to one of these. Nothing else is hard-coded on the surface.
+
+| | | |
+|---|---|---|
+| Background | `bg-white` | White surface |
+| Border | `border border-gray-200` | 1px hairline |
+| Header padding | `px-6 pt-5 pb-5` | 24 horizontal · 20 vertical |
+| Header divider | `border-b border-gray-200` | Separates header from content |
+| Content padding | `px-6 py-5` | 24 horizontal · 20 vertical |
+| Footer padding | `px-6 py-4` | 24 horizontal · 16 vertical |
+| Footer surface | `bg-gray-50` | Tinted zone for actions |
+| Footer gap | `gap-3` | 12 between footer actions |
+
+## Do and don't
+
+**Do** — use `interactive` when the whole card is the click target · pick one step above resting elevation (`xs` → `md`) · reserve `hoverElevation="glow-brand"` for AI entry points and marketing CTAs.
+
+**Don't** — make a card interactive when it only *contains* a button or link · jump more than two elevation steps on hover, which reads as a bounce rather than a lift · combine `interactive` with `pressed`; pick one.
+
 ## Rules
 
 - Padding is fixed: header and content `px-6 py-5`, footer `px-6 py-4`. The footer also takes a `bg-gray-50` ground and a top hairline, which is what separates actions from content.

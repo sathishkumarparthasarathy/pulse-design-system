@@ -26,6 +26,10 @@ Everything, including the lifecycle. `Toast` renders the surface and nothing els
 />
 ```
 
+## The spec
+
+The site documents fourteen edge cases, and the card mirrors them: short message, long message truncated, long message wrapped, long subject, long action label, no icon, persistent error, loading, action in progress, repeated event, keyboard and hover, primary CTA, too many at once, and small screens. Those are the shapes to design against — they are where a toast usually breaks.
+
 ## Rules
 
 - `subject` is the bold outcome and ends in a full stop — "Approved.", "Upload failed.". `message` is the detail. Together they should read as one sentence.
