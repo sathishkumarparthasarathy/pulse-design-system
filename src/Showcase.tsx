@@ -344,11 +344,14 @@ function Swatch({ hex, step }: { hex: string; step: string }) {
   );
 }
 
-function ColorRow({ name, scale }: { name: string; scale: Record<string, string> }) {
+function ColorRow({ name, scale, note }: { name: string; scale: Record<string, string>; note?: string }) {
   const steps = Object.keys(scale);
   return (
     <div className="grid items-center gap-4 py-2.5" style={{ gridTemplateColumns: "140px 1fr" }}>
-      <div className="text-sm font-semibold text-gray-700">{name}</div>
+      <div>
+        <div className="text-sm font-semibold text-gray-700">{name}</div>
+        {note && <div className="text-xs text-gray-500 mt-0.5 leading-snug">{note}</div>}
+      </div>
       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0,1fr))` }}>
         {steps.map((s) => <Swatch key={s} hex={scale[s]} step={s} />)}
       </div>
@@ -399,7 +402,8 @@ function OverviewPage({ go }: { go: (p: PageId) => void }) {
 
 function ColorsPage() {
   const scales = [
-    { name: "Brand", key: "brand" }, { name: "Gray (modern)", key: "gray" },
+    { name: "Brand", key: "brand", note: "Anchors to orange #FF7918 today. Rename only if the brand itself changes — the token name is semantic, not descriptive." },
+    { name: "Gray (modern)", key: "gray" },
     { name: "Error", key: "error" }, { name: "Warning", key: "warning" }, { name: "Success", key: "success" },
     { name: "Blue", key: "blue" }, { name: "Indigo", key: "indigo" }, { name: "Purple", key: "purple" },
     { name: "Pink", key: "pink" }, { name: "Teal", key: "teal" }, { name: "AI Process", key: "aiProcess" },
@@ -410,7 +414,7 @@ function ColorsPage() {
       <Card>
         <CardContent>
           {scales.map((s) => (
-            <ColorRow key={s.key} name={s.name} scale={colors[s.key] as Record<string, string>} />
+            <ColorRow key={s.key} name={s.name} scale={colors[s.key] as Record<string, string>} note={"note" in s ? s.note : undefined} />
           ))}
         </CardContent>
       </Card>
