@@ -1403,6 +1403,60 @@ function IconsPage() {
         subtitle={`Lucide (MIT) · ${Object.keys(iconRegistry).length} curated + ${brandMarks.length} brand marks · all 1,500 Lucide icons available via @/icons`}
       />
 
+      {/* Defaults — the rule stated before the playground invites deviation */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs p-5 mb-6">
+        <div className="flex items-baseline justify-between gap-4 mb-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Defaults</div>
+            <div className="text-sm text-gray-700 mt-1 max-w-prose">
+              Every Pulse icon ships at these values unless a surface explicitly needs otherwise. Prefer the default over a one-off size or color — the system holds together when icons read as one family.
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => { setSize(24); setStroke(2); setColor(ICON_COLORS[1]); }}
+            className="shrink-0 h-8 px-3 text-xs font-medium text-gray-700 bg-white border border-gray-200 rounded-md hover:bg-gray-50 hover:border-gray-300 transition-colors"
+          >
+            Reset playground
+          </button>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {/* Size */}
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-100">
+            <span className="flex items-center justify-center h-10 w-10 rounded-md bg-white border border-gray-200 text-gray-700">
+              <Stars01 className="h-6 w-6" strokeWidth={2} />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Size</div>
+              <div className="text-sm font-semibold text-gray-900 mt-0.5">24 × 24 px</div>
+              <div className="text-[11px] text-gray-500 mt-0.5">Optical match to 16px body</div>
+            </div>
+          </div>
+          {/* Stroke */}
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-100">
+            <span className="flex items-center justify-center h-10 w-10 rounded-md bg-white border border-gray-200 text-gray-700">
+              <Stars01 className="h-6 w-6" strokeWidth={2} />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Stroke</div>
+              <div className="text-sm font-semibold text-gray-900 mt-0.5">2 px</div>
+              <div className="text-[11px] text-gray-500 mt-0.5">Lucide's native weight</div>
+            </div>
+          </div>
+          {/* Color */}
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-100">
+            <span className="flex items-center justify-center h-10 w-10 rounded-md bg-white border border-gray-200" style={{ color: "#364152" }}>
+              <Stars01 className="h-6 w-6" strokeWidth={2} />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Color</div>
+              <div className="text-sm font-semibold text-gray-900 mt-0.5">gray-700 <span className="font-mono text-gray-500 font-normal">#364152</span></div>
+              <div className="text-[11px] text-gray-500 mt-0.5">WCAG 2.2 AAA on white · inherits currentColor</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Playground — size, stroke, color drive every icon in the grid */}
       <div className="bg-white border border-gray-200 rounded-xl shadow-xs p-5 mb-6">
         <div className="flex items-baseline justify-between gap-4 mb-4">
