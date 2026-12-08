@@ -1629,17 +1629,6 @@ function BulletList({ items }: { items: string[] }) {
   );
 }
 
-function PropRow({ name, type, def, description }: { name: string; type: string; def?: string; description: string }) {
-  return (
-    <tr className="border-b border-gray-100 last:border-b-0">
-      <td className="py-3 pr-4 align-top"><code className="font-mono text-xs text-gray-900 bg-gray-50 px-1.5 py-0.5 rounded">{name}</code></td>
-      <td className="py-3 pr-4 align-top"><code className="font-mono text-xs text-brand-700">{type}</code></td>
-      <td className="py-3 pr-4 align-top"><code className="font-mono text-xs text-gray-500">{def ?? "—"}</code></td>
-      <td className="py-3 align-top text-sm text-gray-700">{description}</td>
-    </tr>
-  );
-}
-
 const BTN_FAQ = [
   { q: "When should I use the gradient primary over the gray-900 primary?", a: "Reach for the gradient on marketing, landing, pricing, and signup entry points — one per screen. Everywhere inside the product (forms, dialogs, toolbars, table footers), use the gray-900 primary so the brand doesn't fight status colors." },
   { q: "Why does the destructive button have three variants?", a: "The three hierarchies let the component express the confidence of the action: destructive-primary for the final commit, destructive-secondary for a confirm-first screen, destructive-tertiary for an inline delete that should recede until hovered." },
@@ -1647,13 +1636,6 @@ const BTN_FAQ = [
   { q: "How does the loading state work?", a: "`<Button loading>` swaps the leading icon for a spinner, disables the button (prevents double-submit), and keeps the label visible so the user knows which action is running." },
   { q: "Can I use a Button as a link?", a: "Yes — pass `asChild` and nest an `<a>` or router `<Link>`. The styles stay the same; the semantics become anchor." },
   { q: "What's the focus ring behaviour?", a: "`focus-visible` only. Mouse users get the hover bloom; keyboard users get the 4px brand-tinted ring — the brand's single appearance on system surfaces." },
-];
-
-const BTN_RELATED = [
-  { title: "Button group", desc: "Joined/segmented buttons for view toggles, filters, date ranges.", id: "button-group" },
-  { title: "Social buttons", desc: "Branded OAuth entry points — Google, Apple, GitHub, Microsoft.", id: "social-buttons" },
-  { title: "Close button", desc: "The icon-only ✕ affordance used in dialogs, toasts, and chips.", id: "close-button" },
-  { title: "Dialog", desc: "Primary + secondary-gray button pairing lives inside the DialogFooter.", id: "dialogs" },
 ];
 
 function ButtonsPage() {
@@ -1758,31 +1740,6 @@ function ButtonsPage() {
           ]} />
         </DocSection>
 
-        <DocSection id="props" title="Props">
-          <div className="rounded-xl border border-gray-200 overflow-hidden">
-            <table className="w-full text-left">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="py-2 px-4 text-xs font-semibold uppercase tracking-wider text-gray-500">Prop</th>
-                  <th className="py-2 px-4 text-xs font-semibold uppercase tracking-wider text-gray-500">Type</th>
-                  <th className="py-2 px-4 text-xs font-semibold uppercase tracking-wider text-gray-500">Default</th>
-                  <th className="py-2 px-4 text-xs font-semibold uppercase tracking-wider text-gray-500">Description</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white">
-                <PropRow name="hierarchy" type="ButtonHierarchy" def='"primary"' description="One of 13 variants — primary, primary-brand, primary-hero, secondary-navy, secondary-gray, secondary-color, tertiary-gray, tertiary-color, link-color, link-gray, destructive-primary, destructive-secondary, destructive-tertiary." />
-                <PropRow name="size" type='"sm" | "md" | "lg" | "xl" | "2xl"' def='"md"' description="Height, padding, and font-size scale. 2xl is reserved for marketing hero CTAs." />
-                <PropRow name="loading" type="boolean" def="false" description="Swaps the leading icon for a spinner and disables the button." />
-                <PropRow name="leadingIcon" type="React.ReactNode" description="Icon rendered before the label. Auto-sized to match the button." />
-                <PropRow name="trailingIcon" type="React.ReactNode" description="Icon rendered after the label." />
-                <PropRow name="iconOnly" type="boolean" def="false" description="Square aspect, no horizontal padding. Requires `aria-label`." />
-                <PropRow name="fullWidth" type="boolean" def="false" description="Stretches to 100% of its container." />
-                <PropRow name="asChild" type="boolean" def="false" description="Delegates rendering to the single child via Radix Slot — use for anchor or router link composition." />
-              </tbody>
-            </table>
-          </div>
-        </DocSection>
-
         <DocSection id="use-cases" title="Use cases">
           <BulletList items={[
             "Form commit actions (Save, Submit, Publish) — gray-900 primary",
@@ -1821,17 +1778,6 @@ function ButtonsPage() {
             "Add a new hierarchy by extending the cva variants map in Button.tsx — the public API stays the same",
             "Swap the brand gradient by changing a token in src/tokens/primitives/gradients.ts — every primary-brand button updates in lockstep",
           ]} />
-        </DocSection>
-
-        <DocSection id="related" title="Related components">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {BTN_RELATED.map((r) => (
-              <a key={r.id} href={`#${r.id}`} className="block rounded-xl border border-gray-200 bg-white p-4 hover:border-gray-300 hover:shadow-xs transition">
-                <div className="text-sm font-semibold text-gray-900 mb-1">{r.title}</div>
-                <div className="text-sm text-gray-600">{r.desc}</div>
-              </a>
-            ))}
-          </div>
         </DocSection>
 
         <DocSection id="faq" title="FAQ">
