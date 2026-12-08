@@ -376,44 +376,46 @@ function OverviewPage({ go }: { go: (p: PageId) => void }) {
         </Card>
       </div>
 
-      {/* Design principles — the three-color rule everything in Pulse follows */}
-      <div className="max-w-2xl mt-10">
+      {/* Design principle — the three-color rule everything in Pulse follows.
+          Bigger heading, cards sit visibly above the page surface, 2px lift
+          on hover. No tilt, no scroll-triggered fade-in. */}
+      <div className="max-w-5xl mt-16">
         <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Design principle</div>
-        <h2 className="text-display-xs font-semibold text-gray-900 mb-2">The three-color rule</h2>
-        <p className="text-sm text-gray-600 mb-4">Every color in Pulse has one job. A color may not borrow another color's job.</p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <h2 className="text-display-md font-semibold text-gray-900 tracking-tight mb-3">The three-color rule</h2>
+        <p className="text-text-lg text-gray-600 mb-8 max-w-2xl">
+          Every color in Pulse has one job. A color may not borrow another color's job.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Brand orange */}
-          <div className="rounded-xl border border-gray-200 bg-white p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="h-5 w-5 rounded-full bg-brand-500 ring-2 ring-brand-100" />
-              <span className="text-sm font-semibold text-gray-900">Brand orange</span>
-            </div>
-            <div className="text-xs text-gray-600 leading-snug">Identity · data · direction. Logo, hero CTAs, focus rings, link color, charts.</div>
+          <div className="group rounded-2xl border border-gray-100 bg-white p-6 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-150 ease-out">
+            <span className="block h-14 w-14 rounded-full bg-brand-500 ring-8 ring-brand-50 mb-5 transition-transform duration-150 ease-out group-hover:scale-[1.04]" />
+            <div className="text-xl font-semibold text-gray-900 mb-1.5">Brand orange</div>
+            <div className="text-xs font-mono text-brand-700 mb-3">Identity · Data · Direction</div>
+            <p className="text-sm text-gray-600 leading-relaxed">Logo, hero CTAs, focus rings, link color, chart primary series. Where the brand needs to be seen.</p>
           </div>
           {/* Indigo */}
-          <div className="rounded-xl border border-gray-200 bg-white p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="h-5 w-5 rounded-full bg-indigo-500 ring-2 ring-indigo-100" />
-              <span className="text-sm font-semibold text-gray-900">Indigo</span>
-            </div>
-            <div className="text-xs text-gray-600 leading-snug">Illustrations only. Scene art and empty states.</div>
+          <div className="group rounded-2xl border border-gray-100 bg-white p-6 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-150 ease-out">
+            <span className="block h-14 w-14 rounded-full bg-indigo-500 ring-8 ring-indigo-50 mb-5 transition-transform duration-150 ease-out group-hover:scale-[1.04]" />
+            <div className="text-xl font-semibold text-gray-900 mb-1.5">Indigo</div>
+            <div className="text-xs font-mono text-indigo-700 mb-3">Illustrations only</div>
+            <p className="text-sm text-gray-600 leading-relaxed">Scene art and empty states. Never a commit control, never a brand accent.</p>
           </div>
           {/* Gray-900 */}
-          <div className="rounded-xl border border-gray-200 bg-white p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="h-5 w-5 rounded-full bg-gray-900 ring-2 ring-gray-200" />
-              <span className="text-sm font-semibold text-gray-900">Gray-900</span>
-            </div>
-            <div className="text-xs text-gray-600 leading-snug">Commitment. Primary CTA, checked controls, toggle-on, selected rows, active tabs.</div>
+          <div className="group rounded-2xl border border-gray-100 bg-white p-6 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-150 ease-out">
+            <span className="block h-14 w-14 rounded-full bg-gray-900 ring-8 ring-gray-100 mb-5 transition-transform duration-150 ease-out group-hover:scale-[1.04]" />
+            <div className="text-xl font-semibold text-gray-900 mb-1.5">Gray-900</div>
+            <div className="text-xs font-mono text-gray-700 mb-3">Commitment</div>
+            <p className="text-sm text-gray-600 leading-relaxed">Primary CTA, checked controls, toggle-on, selected rows, active tabs. Every moment of user commit.</p>
           </div>
         </div>
         <a
           href="https://github.com/sathishkumarparthasarathy/pulse-design-system/blob/main/docs/DECISIONS/0001-interactive-color.md"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-800"
+          className="group mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
         >
-          Read the full decision record <ArrowRight className="h-4 w-4" />
+          Read the full decision record
+          <ArrowRight className="h-4 w-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
         </a>
       </div>
     </section>
