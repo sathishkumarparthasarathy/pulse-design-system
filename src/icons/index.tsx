@@ -19,7 +19,7 @@ export {
   ChevronRight, ChevronLeft, ChevronDown, ChevronUp,
   Plus, Minus, Check, Search, Download, Upload, Copy, ExternalLink,
   Clock, Calendar, Mail, Phone, Bell,
-  User, Users, Eye, EyeOff,
+  User, Users, Eye, EyeOff, Moon, LogOut,
   Home, Settings, Menu, File, Folder, Brain,
 } from "lucide-react";
 

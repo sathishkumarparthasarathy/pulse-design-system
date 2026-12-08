@@ -67,6 +67,10 @@ import {
   Trash,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
+  Settings,
+  Moon,
+  LogOut,
   Grid,
   Menu,
   BarChart,
@@ -4266,15 +4270,26 @@ function PgRadio({ checked }: { checked: boolean }) {
 
 /* -- Pattern 1 · Combobox -- */
 const COMBOBOX_CONTACTS = [
-  { initials: "PN", name: "Phoenix Nguyen",   email: "phoenix@scienaptic.com" },
-  { initials: "AS", name: "Ava Sharma",       email: "ava@scienaptic.com" },
-  { initials: "MI", name: "Marcus Iyer",      email: "marcus@scienaptic.com" },
-  { initials: "VM", name: "Vera Morales",     email: "vera@scienaptic.com" },
+  { initials: "PN", name: "Priya Nair",    email: "priya@scienaptic.ai" },
+  { initials: "AS", name: "Arjun Shah",    email: "arjun@scienaptic.ai" },
+  { initials: "MI", name: "Meera Iyer",    email: "meera@scienaptic.ai" },
+  { initials: "VM", name: "Vikram Menon",  email: "vikram@scienaptic.ai" },
 ];
+
+/** Soft-gray initials chip — matches the Figma popover avatar treatment. */
+function InitialsChip({ letters }: { letters: string }) {
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-[11px] font-semibold text-gray-700">
+      {letters}
+    </span>
+  );
+}
 
 function ComboboxPopover() {
   const [q, setQ] = React.useState("");
-  const rows = COMBOBOX_CONTACTS.filter((c) => c.name.toLowerCase().includes(q.toLowerCase()));
+  const rows = COMBOBOX_CONTACTS.filter(
+    (c) => c.name.toLowerCase().includes(q.toLowerCase()) || c.email.toLowerCase().includes(q.toLowerCase())
+  );
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -4283,22 +4298,22 @@ function ComboboxPopover() {
         </Button>
       </PopoverTrigger>
       <PopoverContent size="md" className="!p-2">
-        <div className="relative mb-1">
-          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+        <div className="relative mb-1 px-1 pt-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search people"
-            className="w-full h-9 pl-8 pr-2 text-sm bg-transparent border-0 border-b border-gray-200 rounded-none focus:outline-none focus:border-brand-500"
+            placeholder="Search by name or email"
+            className="w-full h-9 pl-8 pr-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 placeholder:text-gray-400"
           />
         </div>
-        <div className="max-h-56 overflow-y-auto">
+        <div className="mt-2 max-h-72 overflow-y-auto">
           {rows.map((c) => (
-            <button key={c.initials} className={cn(listItemTone({ tone: "default" }), "py-1.5")}>
-              <Avatar name={c.name} size="xs" />
+            <button key={c.initials} className={cn(listItemTone({ tone: "default" }), "py-2")}>
+              <InitialsChip letters={c.initials} />
               <span className="flex-1 min-w-0 text-left">
-                <span className="block truncate text-sm text-gray-900">{c.name}</span>
+                <span className="block truncate text-sm font-semibold text-gray-900">{c.name}</span>
                 <span className="block truncate text-xs text-gray-500">{c.email}</span>
               </span>
             </button>
@@ -4313,8 +4328,15 @@ function ComboboxPopover() {
 }
 
 /* -- Pattern 2 · Multi-select -- */
+const STATUS_OPTIONS = [
+  { key: "active",  label: "Active" },
+  { key: "pending", label: "Pending review" },
+  { key: "archived", label: "Archived" },
+  { key: "rejected", label: "Rejected" },
+] as const;
+
 function MultiSelectPopover() {
-  const [state, setState] = React.useState({ active: true, draft: true, review: false, archived: false });
+  const [state, setState] = React.useState<Record<string, boolean>>({ active: true, pending: true, archived: false, rejected: false });
   const count = Object.values(state).filter(Boolean).length;
   return (
     <Popover>
@@ -4327,17 +4349,17 @@ function MultiSelectPopover() {
         </Button>
       </PopoverTrigger>
       <PopoverContent size="md" align="start">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-2">Status</div>
-        <div className="flex flex-col gap-1">
-          {(["active", "draft", "review", "archived"] as const).map((k) => (
+        <div className="text-sm font-semibold text-gray-900 mb-2 px-1">Status</div>
+        <div className="flex flex-col gap-0.5">
+          {STATUS_OPTIONS.map((o) => (
             <button
-              key={k}
+              key={o.key}
               type="button"
-              onClick={() => setState((s) => ({ ...s, [k]: !s[k] }))}
-              className={cn(listItemTone({ tone: "default" }), "py-1.5")}
+              onClick={() => setState((s) => ({ ...s, [o.key]: !s[o.key] }))}
+              className={cn(listItemTone({ tone: "default" }), "py-2")}
             >
-              <PgCheckbox state={state[k]} />
-              <span className="flex-1 text-left capitalize text-sm text-gray-900">{k}</span>
+              <PgCheckbox state={state[o.key]} />
+              <span className="flex-1 text-left text-sm text-gray-900">{o.label}</span>
             </button>
           ))}
         </div>
@@ -4348,27 +4370,26 @@ function MultiSelectPopover() {
 
 /* -- Pattern 3 · Toggles -- */
 const TOGGLE_ROWS = [
-  { key: "email",  label: "Email digest",     desc: "Weekly summary of decisions" },
-  { key: "flow",   label: "Flow failures",    desc: "Alert when a flow throws" },
-  { key: "audit",  label: "Audit exports",    desc: "Notify when exports are ready" },
+  { key: "autosave",  label: "Auto-save",          desc: "Save every 30 seconds" },
+  { key: "shortcuts", label: "Keyboard shortcuts", desc: "Show hints in menus" },
+  { key: "beta",      label: "Beta features",      desc: "Opt in to experiments" },
 ] as const;
 
 function TogglesPopover() {
-  const [vals, setVals] = React.useState<Record<string, boolean>>({ email: true, flow: true, audit: false });
+  const [vals, setVals] = React.useState<Record<string, boolean>>({ autosave: true, shortcuts: true, beta: false });
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button hierarchy="secondary-gray" leadingIcon={<Bell />}>
-          Notifications
+        <Button hierarchy="secondary-gray" leadingIcon={<Settings />}>
+          Editor preferences
         </Button>
       </PopoverTrigger>
       <PopoverContent size="md">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-2">Notifications</div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col divide-y divide-gray-100">
           {TOGGLE_ROWS.map((r) => (
-            <div key={r.key} className="flex items-start gap-3 px-1 py-2">
+            <div key={r.key} className="flex items-start gap-3 py-3 first:pt-1 last:pb-1">
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-gray-900">{r.label}</div>
+                <div className="text-sm font-semibold text-gray-900">{r.label}</div>
                 <div className="text-xs text-gray-500 mt-0.5">{r.desc}</div>
               </div>
               <PgSwitch checked={vals[r.key]} onChange={(v) => setVals((s) => ({ ...s, [r.key]: v }))} />
@@ -4383,75 +4404,91 @@ function TogglesPopover() {
 /* -- Pattern 4 · Account -- */
 function AccountPopover() {
   const [dark, setDark] = React.useState(false);
-  const [account, setAccount] = React.useState<"sk" | "scn">("sk");
+  const [account, setAccount] = React.useState<"sk" | "priya">("sk");
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button hierarchy="secondary-gray">
-          <Avatar name="Sathish Kumar" size="xs" />
-          <span>Sathish Kumar</span>
+          <InitialsChip letters="SK" />
+          <span>PRO account</span>
           <ChevronDown />
         </Button>
       </PopoverTrigger>
       <PopoverContent size="md" align="end" className="!p-2">
-        <div className="flex items-center gap-2 p-2 border-b border-gray-100">
-          <Avatar name="Sathish Kumar" size="sm" />
+        {/* Header */}
+        <div className="flex items-center gap-3 p-2 pb-3 border-b border-gray-100">
+          <InitialsChip letters="SK" />
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold text-gray-900 truncate">Sathish Kumar</div>
-            <div className="text-xs text-gray-500 truncate">sathishkumar@scienaptic.com</div>
+            <div className="text-sm font-semibold text-gray-900 truncate">PRO account</div>
+            <div className="text-xs text-gray-500 truncate">Renews 10 August 2028</div>
           </div>
         </div>
-        <div className="pt-1">
-          <button className={cn(listItemTone({ tone: "default" }), "py-1.5")}>
-            <User className="h-4 w-4" /> <span className="flex-1 text-left">Profile</span>
+        {/* Action rows */}
+        <div className="pt-2">
+          <button className={cn(listItemTone({ tone: "default" }), "py-2")}>
+            <User className="h-4 w-4 text-gray-500" />
+            <span className="flex-1 text-left">View profile</span>
           </button>
-          <button className={cn(listItemTone({ tone: "default" }), "py-1.5")}>
-            <Edit className="h-4 w-4" /> <span className="flex-1 text-left">Preferences</span>
+          <button className={cn(listItemTone({ tone: "default" }), "py-2")}>
+            <Settings className="h-4 w-4 text-gray-500" />
+            <span className="flex-1 text-left">Settings</span>
           </button>
-          <div className={cn(listItemTone({ tone: "default" }), "py-1.5 cursor-default hover:!bg-transparent")}>
-            <Eye className="h-4 w-4" />
+          <button
+            onClick={() => setDark((v) => !v)}
+            className={cn(listItemTone({ tone: "default" }), "py-2")}
+          >
+            <Moon className="h-4 w-4 text-gray-500" />
             <span className="flex-1 text-left">Dark mode</span>
             <PgSwitch checked={dark} onChange={setDark} />
-          </div>
+          </button>
         </div>
-        <div className="my-1 border-t border-gray-100" />
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 px-2.5 pt-1 pb-1">Switch account</div>
-        <button onClick={() => setAccount("sk")} className={cn(listItemTone({ tone: "default" }), "py-1.5")}>
+        <div className="my-2 border-t border-gray-100" />
+        {/* Switch account */}
+        <div className="text-xs font-semibold text-gray-500 px-2.5 pb-1">Switch account</div>
+        <button onClick={() => setAccount("sk")} className={cn(listItemTone({ tone: "default" }), "py-2")}>
+          <InitialsChip letters="SK" />
+          <span className="flex-1 min-w-0 text-left">
+            <span className="block truncate text-sm font-semibold text-gray-900">Sathish Kumar</span>
+            <span className="block truncate text-xs text-gray-500">sathish@scienaptic.ai</span>
+          </span>
           <PgRadio checked={account === "sk"} />
-          <span className="flex-1 text-left">Sathish Kumar · Personal</span>
         </button>
-        <button onClick={() => setAccount("scn")} className={cn(listItemTone({ tone: "default" }), "py-1.5")}>
-          <PgRadio checked={account === "scn"} />
-          <span className="flex-1 text-left">Scienaptic · Workspace</span>
+        <button onClick={() => setAccount("priya")} className={cn(listItemTone({ tone: "default" }), "py-2")}>
+          <InitialsChip letters="PN" />
+          <span className="flex-1 min-w-0 text-left">
+            <span className="block truncate text-sm font-semibold text-gray-900">Priya Nair</span>
+            <span className="block truncate text-xs text-gray-500">priya@scienaptic.ai</span>
+          </span>
+          <PgRadio checked={account === "priya"} />
         </button>
-        <div className="my-1 border-t border-gray-100" />
-        <Button hierarchy="secondary-gray" size="sm" fullWidth>Sign out</Button>
+        <button className={cn(listItemTone({ tone: "default" }), "py-2 mt-1")}>
+          <Plus className="h-4 w-4 text-gray-500" />
+          <span className="flex-1 text-left">Add account</span>
+        </button>
+        <div className="mt-2 pt-2 border-t border-gray-100">
+          <Button hierarchy="secondary-gray" size="sm" fullWidth leadingIcon={<LogOut />}>
+            Sign out
+          </Button>
+        </div>
       </PopoverContent>
     </Popover>
   );
 }
 
 /* -- Pattern 5 · Workspace -- */
-const WORKSPACE_TEAMS = [
-  { name: "Decisioning",   members: 12 },
-  { name: "Credit risk",   members: 8 },
-  { name: "Collections",   members: 5 },
-  { name: "Fraud ops",     members: 7 },
-] as const;
+type TeamState = boolean | "indeterminate";
+const WORKSPACE_TEAMS: readonly { name: string; state: TeamState; hasSubNav: boolean }[] = [
+  { name: "Scienaptic Research", state: "indeterminate", hasSubNav: true },
+  { name: "Shared team",         state: true,            hasSubNav: false },
+  { name: "Personal workspace",  state: false,           hasSubNav: false },
+];
 
 function WorkspacePopover() {
-  const [all, setAll] = React.useState<boolean | "indeterminate">("indeterminate");
-  const [picked, setPicked] = React.useState<Record<string, boolean>>({ "Decisioning": true, "Credit risk": true, "Collections": false, "Fraud ops": false });
-  React.useEffect(() => {
-    const vals = Object.values(picked);
-    if (vals.every(Boolean)) setAll(true);
-    else if (vals.every((v) => !v)) setAll(false);
-    else setAll("indeterminate");
-  }, [picked]);
-  const toggleAll = () => {
-    const next = all === true ? false : true;
-    setPicked(Object.fromEntries(WORKSPACE_TEAMS.map((t) => [t.name, next])));
-  };
+  const [teams, setTeams] = React.useState(WORKSPACE_TEAMS.map((t) => ({ ...t })));
+  const toggleAt = (i: number) =>
+    setTeams((ts) =>
+      ts.map((t, idx) => (idx === i ? { ...t, state: t.state === true ? false : true as TeamState } : t))
+    );
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -4460,27 +4497,23 @@ function WorkspacePopover() {
         </Button>
       </PopoverTrigger>
       <PopoverContent size="md" className="!p-2">
-        <button onClick={toggleAll} className={cn(listItemTone({ tone: "default" }), "py-1.5")}>
-          <PgCheckbox state={all} />
-          <span className="flex-1 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500">All teams</span>
-        </button>
-        <div className="my-1 border-t border-gray-100" />
-        <div className="max-h-56 overflow-y-auto">
-          {WORKSPACE_TEAMS.map((t) => (
+        <div className="text-sm font-semibold text-gray-900 px-2.5 py-1.5">Teams</div>
+        <div className="flex flex-col">
+          {teams.map((t, i) => (
             <button
               key={t.name}
-              onClick={() => setPicked((p) => ({ ...p, [t.name]: !p[t.name] }))}
-              className={cn(listItemTone({ tone: "default" }), "py-1.5")}
+              onClick={() => toggleAt(i)}
+              className={cn(listItemTone({ tone: "default" }), "py-2")}
             >
-              <PgCheckbox state={picked[t.name]} />
-              <span className="flex-1 text-left truncate">{t.name}</span>
-              <span className="text-[11px] font-mono text-gray-500">{t.members}</span>
+              <PgCheckbox state={t.state} />
+              <span className="flex-1 text-left truncate text-sm text-gray-900">{t.name}</span>
+              {t.hasSubNav && <ChevronRight className="h-4 w-4 text-gray-400" />}
             </button>
           ))}
         </div>
-        <div className="my-1 border-t border-gray-100" />
-        <button className={cn(listItemTone({ tone: "default" }), "py-1.5 text-brand-700 hover:!text-brand-800")}>
-          <Plus className="h-4 w-4" />
+        <div className="my-2 border-t border-gray-100" />
+        <button className={cn(listItemTone({ tone: "default" }), "py-2")}>
+          <Plus className="h-4 w-4 text-gray-500" />
           <span className="flex-1 text-left">Create team</span>
         </button>
       </PopoverContent>
