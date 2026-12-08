@@ -39,6 +39,15 @@ import {
   DialogFooter,
   DialogClose,
   type DialogSize,
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverDescription,
+  PopoverFooter,
+  PopoverClose,
+  type PopoverSize,
   FeaturedIcon,
   type FeaturedIconIntent,
   type FeaturedIconTheme,
@@ -109,19 +118,17 @@ const NAV: NavItem[] = [
   { kind: "link", id: "gradients",      label: "Gradients",       icon: Stars01 },
   { kind: "link", id: "spacing-grids",  label: "Spacing & grids", icon: Grid },
   { kind: "link", id: "shadows-blurs",  label: "Shadows & blurs", icon: Eye },
-  { kind: "group", label: "P0 · Delivered Dec 8" },
+  { kind: "group", label: "Components" },
   { kind: "link", id: "buttons",        label: "Button",          icon: Plus },
   { kind: "link", id: "tooltips",       label: "Tooltip",         icon: InfoCircle },
   { kind: "link", id: "cards",          label: "Card",            icon: Folder },
   { kind: "link", id: "popovers",       label: "Popover",         icon: InfoCircle },
   { kind: "link", id: "dialogs",        label: "Dialog",          icon: Folder },
   { kind: "link", id: "toasts",         label: "Toast",           icon: Bell },
-  { kind: "group", label: "P1 · ETA Jan 15 2027" },
-  { kind: "link", id: "alert-dialogs",  label: "Alert Dialog",    icon: InfoCircle },
-  { kind: "link", id: "avatars",        label: "Avatar",          icon: User },
-  { kind: "link", id: "badges",         label: "Badge",           icon: CheckCircle },
-  { kind: "link", id: "dropdowns",      label: "Dropdown Menu",   icon: Menu },
-  { kind: "link", id: "forms",          label: "Forms & inputs",  icon: Edit },
+  // P1 — picked up from Jan 2027. Pages/routes kept so deep links work;
+  // nav entries intentionally omitted until the group lands.
+  //   Alert Dialog, Avatar, Badge, Dropdown Menu, Forms & inputs,
+  //   plus Radio / Checkbox / Select / Table / Tabs / Text Area / Text Field
   { kind: "group", label: "Other" },
   { kind: "link", id: "illustrations",  label: "Illustrations",   icon: Stars01 },
   { kind: "link", id: "button-group",   label: "Button group",    icon: Menu },
@@ -4191,6 +4198,171 @@ function DialogPlayground() {
   );
 }
 
+/* ---------------- Popovers page ---------------- */
+
+const POPOVER_SIZES: readonly { v: PopoverSize; label: string; width: string }[] = [
+  { v: "sm", label: "sm · 224", width: "w-56" },
+  { v: "md", label: "md · 288", width: "w-72" },
+  { v: "lg", label: "lg · 320", width: "w-80" },
+];
+
+function PopoversPage() {
+  const [filterOpen, setFilterOpen] = React.useState(false);
+  const [filters, setFilters] = React.useState({ active: true, draft: false, archived: false });
+  return (
+    <section data-page="popovers">
+      <PageHeader
+        title="Popovers"
+        subtitle="Anchored floating surface · 3 sizes · arrow off by default · for forms, filters, and inline detail — not for action menus (use Dropdown)"
+      />
+
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs p-6 mb-6">
+        <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">When to use</div>
+        <p className="text-base text-gray-700 max-w-3xl">
+          Reach for a popover when a <strong>short form, filter, or inline detail</strong> should sit next to the control that
+          opens it — a column filter on a table, a quick-edit on a cell, a &quot;share&quot; panel on a button. Use a{" "}
+          <strong>Dialog</strong> for anything modal; use a <strong>Dropdown</strong> for a menu of actions.
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        {/* 01 · Sizes */}
+        <NumberedSection
+          num={1}
+          title="Sizes"
+          description="Three widths · pick by content density"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            {POPOVER_SIZES.map((s) => (
+              <Popover key={s.v}>
+                <PopoverTrigger asChild>
+                  <Button hierarchy="secondary-gray">{s.label}</Button>
+                </PopoverTrigger>
+                <PopoverContent size={s.v}>
+                  <PopoverHeader>
+                    <PopoverTitle>Popover title</PopoverTitle>
+                    <PopoverDescription>
+                      Short descriptive text that fits the {s.v} width.
+                    </PopoverDescription>
+                  </PopoverHeader>
+                  <PopoverFooter>
+                    <PopoverClose asChild>
+                      <Button hierarchy="secondary-gray" size="sm">Close</Button>
+                    </PopoverClose>
+                  </PopoverFooter>
+                </PopoverContent>
+              </Popover>
+            ))}
+          </div>
+        </NumberedSection>
+
+        {/* 02 · Form in popover */}
+        <NumberedSection
+          num={2}
+          title="Form in a popover"
+          description="Inline edit · one commit action · closes on save"
+        >
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button hierarchy="secondary-gray" leadingIcon={<Edit />}>
+                Edit label
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent size="md">
+              <PopoverHeader>
+                <PopoverTitle>Edit label</PopoverTitle>
+                <PopoverDescription>Shown in the decisioning log and every referencing flow.</PopoverDescription>
+              </PopoverHeader>
+              <Field label="Label" htmlFor="popover-label-input">
+                <Input id="popover-label-input" defaultValue="Prime borrower · auto-approve" />
+              </Field>
+              <PopoverFooter>
+                <PopoverClose asChild>
+                  <Button hierarchy="secondary-gray" size="sm">Cancel</Button>
+                </PopoverClose>
+                <PopoverClose asChild>
+                  <Button hierarchy="primary" size="sm">Save</Button>
+                </PopoverClose>
+              </PopoverFooter>
+            </PopoverContent>
+          </Popover>
+        </NumberedSection>
+
+        {/* 03 · Filter popover (controlled) */}
+        <NumberedSection
+          num={3}
+          title="Filter popover"
+          description="Controlled · multi-select · apply on close"
+        >
+          <Popover open={filterOpen} onOpenChange={setFilterOpen}>
+            <PopoverTrigger asChild>
+              <Button hierarchy="secondary-gray" leadingIcon={<Menu />} trailingIcon={<ChevronDown />}>
+                Status {Object.values(filters).filter(Boolean).length > 0 &&
+                  <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-[11px] font-mono text-gray-700">
+                    {Object.values(filters).filter(Boolean).length}
+                  </span>}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent size="sm" align="start">
+              <PopoverHeader>
+                <PopoverTitle>Filter by status</PopoverTitle>
+              </PopoverHeader>
+              <div className="flex flex-col gap-2">
+                {(["active", "draft", "archived"] as const).map((k) => (
+                  <label key={k} className="flex items-center gap-2 text-sm text-gray-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                      checked={filters[k]}
+                      onChange={(e) => setFilters((f) => ({ ...f, [k]: e.target.checked }))}
+                    />
+                    <span className="capitalize">{k}</span>
+                  </label>
+                ))}
+              </div>
+              <PopoverFooter>
+                <Button hierarchy="link-gray" size="sm" onClick={() => setFilters({ active: false, draft: false, archived: false })}>
+                  Clear
+                </Button>
+                <Button hierarchy="primary" size="sm" onClick={() => setFilterOpen(false)}>Apply</Button>
+              </PopoverFooter>
+            </PopoverContent>
+          </Popover>
+        </NumberedSection>
+
+        {/* 04 · Detail popover */}
+        <NumberedSection
+          num={4}
+          title="Detail popover"
+          description="Read-first · meta + one follow-up action"
+        >
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button hierarchy="link-color" trailingIcon={<InfoCircle />}>
+                View decision meta
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent size="md" withArrow>
+              <PopoverHeader>
+                <PopoverTitle>Decision #DR-24102</PopoverTitle>
+                <PopoverDescription>Auto-approved by rule set &quot;Prime borrower&quot; · 2 min ago</PopoverDescription>
+              </PopoverHeader>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs">
+                <dt className="text-gray-500">Applicant</dt><dd className="text-gray-800 font-medium">APP-88341</dd>
+                <dt className="text-gray-500">Score</dt><dd className="text-gray-800 font-medium">812</dd>
+                <dt className="text-gray-500">Flow version</dt><dd className="text-gray-800 font-medium">v4.2.1</dd>
+              </dl>
+              <PopoverFooter>
+                <Button hierarchy="secondary-gray" size="sm" trailingIcon={<ExternalLink />}>Open in audit log</Button>
+              </PopoverFooter>
+            </PopoverContent>
+          </Popover>
+        </NumberedSection>
+      </div>
+    </section>
+  );
+}
+
 function DialogsPage() {
   const [sizeOpen, setSizeOpen] = React.useState<DialogSize | null>(null);
   return (
@@ -5364,6 +5536,7 @@ export function Showcase() {
             {page === "tooltips" && <TooltipsPage />}
             {page === "toasts" && <ToastsPage />}
             {page === "gradients" && <GradientsPage />}
+            {page === "popovers" && <PopoversPage />}
             {page === "dialogs" && <DialogsPage />}
             {/* alert-dialogs has no nav entry by design — AlertDialog is reached
                 from the Dialog docs. The route stays so deep links keep working. */}
