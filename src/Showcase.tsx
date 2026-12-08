@@ -94,6 +94,10 @@ import {
   icons as iconRegistry,
   type IconName,
 } from "@/components";
+import {
+  GoogleColor, AppleColor, GitHubColor, XColor,
+  FacebookColor, MicrosoftColor, LinkedInColor,
+} from "@/icons";
 import { colors, gradients } from "@/tokens";
 import { cn } from "@/lib/cn";
 import { listItemTone } from "@/components/listItemStyles";
@@ -1346,28 +1350,93 @@ function GradientsPage() {
 }
 
 function IconsPage() {
+  const [query, setQuery] = React.useState("");
+  const q = query.trim().toLowerCase();
+  const names = (Object.keys(iconRegistry) as IconName[]).filter((n) =>
+    q === "" ? true : n.toLowerCase().includes(q)
+  );
+  const brandMarks: readonly { name: string; Cmp: React.ComponentType<React.SVGProps<SVGSVGElement>> }[] = [
+    { name: "GoogleColor",    Cmp: GoogleColor },
+    { name: "AppleColor",     Cmp: AppleColor },
+    { name: "GitHubColor",    Cmp: GitHubColor },
+    { name: "XColor",         Cmp: XColor },
+    { name: "FacebookColor",  Cmp: FacebookColor },
+    { name: "MicrosoftColor", Cmp: MicrosoftColor },
+    { name: "LinkedInColor",  Cmp: LinkedInColor },
+  ];
+  const filteredBrand = brandMarks.filter((b) => (q === "" ? true : b.name.toLowerCase().includes(q)));
   return (
     <section data-page="icons">
-      <PageHeader title="Icons" subtitle={`Lucide (MIT) · ${Object.keys(iconRegistry).length} curated below + all 1,500 available via @/icons or lucide-react · 2px stroke · 24×24`} />
-      <Card>
+      <PageHeader
+        title="Icons"
+        subtitle={`Lucide (MIT) · ${Object.keys(iconRegistry).length} curated + ${brandMarks.length} brand marks · all 1,500 Lucide icons available via @/icons · 2px stroke · 24×24`}
+      />
+
+      {/* Search */}
+      <div className="relative mb-6 max-w-md">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+        <input
+          type="search"
+          placeholder={`Search ${Object.keys(iconRegistry).length} icons`}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="w-full h-9 pl-9 pr-3 text-sm bg-white border border-gray-200 rounded-lg text-gray-900 placeholder:text-gray-400 outline-none focus:border-brand-200 focus:shadow-[0_0_0_3px_rgba(255,121,24,0.18)] transition-shadow"
+        />
+      </div>
+
+      {/* Curated set */}
+      <Card className="mb-6">
         <CardContent>
-          <div className="grid grid-cols-6 md:grid-cols-10 gap-3">
-            {(Object.keys(iconRegistry) as IconName[]).map((name) => {
+          <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">Curated set · {names.length} icons</div>
+          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-10 gap-3">
+            {names.map((name) => {
               const Cmp = iconRegistry[name];
               return (
-                <div
+                <button
                   key={name}
-                  className="group flex flex-col items-center gap-2 p-3 rounded-md border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors"
-                  title={name}
+                  type="button"
+                  onClick={() => navigator.clipboard?.writeText(name)}
+                  title={`Click to copy: ${name}`}
+                  className="group flex flex-col items-center gap-2 p-3 rounded-md border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors outline-none focus-visible:border-brand-300"
                 >
                   <Cmp className="h-5 w-5 text-gray-700 group-hover:text-gray-900" />
-                  <span className="text-2xs text-gray-500 font-mono truncate w-full text-center">{name}</span>
-                </div>
+                  <span className="text-[10px] text-gray-500 font-mono truncate w-full text-center">{name}</span>
+                </button>
               );
             })}
           </div>
+          {names.length === 0 && (
+            <div className="py-10 text-center text-sm text-gray-500">No icons match &quot;{query}&quot;.</div>
+          )}
         </CardContent>
       </Card>
+
+      {/* Brand / OAuth marks */}
+      {filteredBrand.length > 0 && (
+        <Card className="mb-6">
+          <CardContent>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">Brand marks · full color</div>
+            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-10 gap-3">
+              {filteredBrand.map(({ name, Cmp }) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => navigator.clipboard?.writeText(name)}
+                  title={`Click to copy: ${name}`}
+                  className="group flex flex-col items-center gap-2 p-3 rounded-md border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors outline-none focus-visible:border-brand-300"
+                >
+                  <Cmp className="h-5 w-5" />
+                  <span className="text-[10px] text-gray-500 font-mono truncate w-full text-center">{name}</span>
+                </button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <p className="text-xs text-gray-500 max-w-prose">
+        Need something not listed? All 1,500+ Lucide icons are tree-shakeable via <code className="font-mono text-[11px] bg-gray-100 px-1.5 py-0.5 rounded">@/icons</code>. Prefer the curated set — adding an alias keeps the system consistent and gives engineers one place to look.
+      </p>
     </section>
   );
 }

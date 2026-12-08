@@ -54,32 +54,65 @@ export {
 /* Useful when the icon to render is data-driven (CMS, config, etc.).  */
 
 import {
+  // Arrows + navigation
   ArrowRight, ArrowLeft, ArrowUp, ArrowDown, ArrowUpRight, ArrowDownRight,
-  ChevronRight, ChevronLeft, ChevronDown, ChevronUp,
+  ChevronRight, ChevronLeft, ChevronDown, ChevronUp, ChevronsUpDown, ChevronsLeft, ChevronsRight,
+  ArrowBigRight, Move, CornerUpLeft, CornerUpRight, Undo2, Redo2,
+  // Actions
   Plus, Minus, Check, Search, Download, Upload, Copy, ExternalLink,
-  Clock, Calendar, Mail, Phone, Bell,
-  User, Users, Eye, EyeOff,
-  Home, Settings, Menu, File, Folder, Brain,
-  X, ListFilter, Trash2, Pencil, RefreshCw,
-  CircleAlert, TriangleAlert, CircleCheck, CircleX, Info, CircleHelp,
-  Loader2, ChevronsUpDown, Grid3x3, Sparkles, Wand2, Zap,
-  BarChart3, TrendingUp, TrendingDown, MoreHorizontal, MoreVertical,
+  X, ListFilter, Trash2, Pencil, RefreshCw, Save, Share2, Send,
+  Link, Link2, Paperclip, Scissors, Clipboard, ClipboardCheck,
+  // Feedback
+  CircleAlert, TriangleAlert, CircleCheck, CircleX, Info, CircleHelp, Loader2,
+  Ban, ShieldAlert,
+  // Time
+  Clock, Calendar, CalendarCheck, CalendarDays, Hourglass, Timer,
+  // Communication
+  Mail, Phone, Bell, BellOff, MessageCircle, MessageSquare, AtSign,
+  // Users
+  User, Users, UserPlus, UserMinus, UserCheck, UserX, Contact, Eye, EyeOff,
+  // Security
+  Lock, Unlock, Key, Shield, ShieldCheck, Fingerprint,
+  // Layout
+  Home, Settings, Menu, Grid3x3, Columns3, Rows3, Rows, LayoutDashboard, LayoutGrid, LayoutList, PanelLeft, PanelRight,
+  // Files
+  File, FileText, FilePlus, FileCheck, FileX, Folder, FolderOpen, FolderPlus,
+  // AI + decisioning
+  Sparkles, Wand2, Zap, Brain, Bot, Cpu, CircuitBoard, Workflow,
+  // Data + charts
+  BarChart3, LineChart, PieChart, Activity, TrendingUp, TrendingDown, Gauge, MoreHorizontal, MoreVertical,
+  // Fintech-specific
+  DollarSign, CreditCard, Wallet, Banknote, Coins, PiggyBank, Landmark, Receipt, Percent, Calculator,
+  // Status flags
+  Flag, Pin, Star, Heart, Bookmark, Award, Tag, Hash,
+  // Devices
+  Smartphone, Tablet, Monitor, Laptop, Database, Server, Cloud, Globe, Wifi,
+  // Media
+  Image, Camera, Play, Pause, Volume2, VolumeX, Mic, MicOff,
+  // Utility
+  Printer, Archive, History, PlayCircle, PauseCircle, ToggleLeft, ToggleRight,
+  Power, LogOut, LogIn, Moon, Sun, Languages, MapPin, Map, Navigation,
 } from "lucide-react";
 
 export const icons = {
-  // Arrows
-  ArrowRight, ArrowLeft, ArrowUp, ArrowDown, ArrowUpRight, ArrowDownRight,
-  // Chevrons
-  ChevronRight, ChevronLeft, ChevronDown, ChevronUp,
+  // ─── Arrows + navigation ──────────────────────────────────────
+  ArrowRight, ArrowLeft, ArrowUp, ArrowDown, ArrowUpRight, ArrowDownRight, ArrowBigRight,
+  ChevronRight, ChevronLeft, ChevronDown, ChevronUp, ChevronsLeft, ChevronsRight,
   ChevronSelector: ChevronsUpDown,
-  // Actions
+  CornerUpLeft, CornerUpRight,
+  Undo: Undo2, Redo: Redo2, Move,
+
+  // ─── Actions ──────────────────────────────────────────────────
   Plus, Minus, Check, Search, Download, Upload, Copy, ExternalLink,
+  Save, Send, Link, Link2, Paperclip, Scissors, Clipboard, ClipboardCheck,
+  Share: Share2,
   XClose: X,
   FilterLines: ListFilter,
   Trash: Trash2,
   Edit: Pencil,
   Refresh: RefreshCw,
-  // Feedback
+
+  // ─── Feedback ─────────────────────────────────────────────────
   AlertCircle: CircleAlert,
   AlertTriangle: TriangleAlert,
   CheckCircle: CircleCheck,
@@ -87,29 +120,68 @@ export const icons = {
   InfoCircle: Info,
   HelpCircle: CircleHelp,
   Loading: Loader2,
-  // Time
-  Clock, Calendar,
-  // Communication
-  Mail, Phone, Bell,
-  // Users
-  User, Users, Eye, EyeOff,
-  // Layout
+  Ban, ShieldAlert,
+
+  // ─── Time ─────────────────────────────────────────────────────
+  Clock, Calendar, CalendarCheck, CalendarDays, Hourglass, Timer,
+
+  // ─── Communication ────────────────────────────────────────────
+  Mail, Phone, Bell, BellOff, MessageCircle, MessageSquare, AtSign,
+
+  // ─── Users ────────────────────────────────────────────────────
+  User, Users, UserPlus, UserMinus, UserCheck, UserX, Contact,
+  Eye, EyeOff,
+
+  // ─── Security ─────────────────────────────────────────────────
+  Lock, Unlock, Key, Shield, ShieldCheck, Fingerprint,
+
+  // ─── Layout ───────────────────────────────────────────────────
   Home, Settings, Menu,
   Grid: Grid3x3,
-  // Files
-  File, Folder,
-  // AI / Decisioning
+  Columns: Columns3,
+  RowsIcon: Rows3,
+  LayoutDashboard, LayoutGrid, LayoutList,
+  PanelLeft, PanelRight,
+
+  // ─── Files ────────────────────────────────────────────────────
+  File, FileText, FilePlus, FileCheck, FileX,
+  Folder, FolderOpen, FolderPlus,
+
+  // ─── AI + decisioning ─────────────────────────────────────────
   Stars01: Sparkles,
   MagicWand: Wand2,
-  Brain,
   Lightning: Zap,
-  // Data
+  Brain, Bot, Cpu, CircuitBoard, Workflow,
+
+  // ─── Data + charts ────────────────────────────────────────────
   BarChart: BarChart3,
+  LineChart, PieChart, Activity,
   TrendUp: TrendingUp,
   TrendDown: TrendingDown,
-  // Misc
+  Gauge,
   DotsHorizontal: MoreHorizontal,
   DotsVertical: MoreVertical,
+
+  // ─── Fintech ──────────────────────────────────────────────────
+  DollarSign, CreditCard, Wallet, Banknote, Coins, PiggyBank,
+  Landmark, Receipt, Percent, Calculator,
+
+  // ─── Status + flags ───────────────────────────────────────────
+  Flag, Pin, Star, Heart, Bookmark, Award, Tag, Hash,
+
+  // ─── Devices + infra ──────────────────────────────────────────
+  Smartphone, Tablet, Monitor, Laptop,
+  Database, Server, Cloud, Globe, Wifi,
+
+  // ─── Media ────────────────────────────────────────────────────
+  Image, Camera, Play, Pause, Volume2, VolumeX, Mic, MicOff,
+
+  // ─── Utility ──────────────────────────────────────────────────
+  Printer, Archive, History,
+  PlayCircle, PauseCircle,
+  ToggleLeft, ToggleRight,
+  Power, LogOut, LogIn, Moon, Sun,
+  Languages, MapPin, Map, Navigation,
 } as const;
 
 export type IconName = keyof typeof icons;
