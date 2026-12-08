@@ -273,7 +273,7 @@ function Sidebar({ active, onChange }: { active: PageId; onChange: (p: PageId) =
             >
               <span className="truncate">{item.label}</span>
               {item.isNew && (
-                <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-brand-700 bg-brand-50 border border-brand-100 rounded px-1.5 py-0.5 leading-none">
+                <span className="pulse-new-tag shrink-0 text-[10px] font-semibold uppercase tracking-wider text-gray-600 bg-gray-100 border border-gray-200 rounded px-1.5 py-0.5 leading-none">
                   New
                 </span>
               )}

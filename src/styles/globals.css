@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Sidebar "New" pill — soft breathing opacity + subtle scale, 2.4s.
+   Gray treatment so the tag doesn't claim brand attention; the motion
+   is what signals "fresh" without needing color. */
+@keyframes pulse-new-tag {
+  0%, 100% { opacity: 0.70; transform: scale(1);    }
+  50%      { opacity: 1.00; transform: scale(1.04); }
+}
+.pulse-new-tag {
+  animation: pulse-new-tag 2.4s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-new-tag { animation: none; opacity: 1; transform: none; }
+}
+
 /* Dialog shake — fires when a close attempt is blocked (preventClose).
    Uses the standalone `translate` property (separate from `transform`), so
    the dialog's own `transform: translate(-50%, -50%)` centering stays intact
