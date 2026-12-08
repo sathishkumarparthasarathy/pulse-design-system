@@ -3936,6 +3936,7 @@ function DialogPlayground() {
   const [iconTheme, setIconTheme] = React.useState<PgIconTheme>("outline");
   const [withDescription, setWithDescription] = React.useState(true);
   const [withBody, setWithBody] = React.useState(true);
+  const [showClose, setShowClose] = React.useState(true);
   const [open, setOpen] = React.useState(false);
   const Icon = PG_ICON_MAP[icon];
 
@@ -4008,9 +4009,18 @@ function DialogPlayground() {
             ]}
             onChange={setIconTheme}
           />
+          <PgSegment
+            label="Close X"
+            value={showClose ? "on" : "off"}
+            options={[{ v: "on", label: "On" }, { v: "off", label: "Off" }]}
+            onChange={(v) => setShowClose(v === "on")}
+          />
           <Button hierarchy="primary" onClick={() => setOpen(true)} leadingIcon={<Stars01 />} className="mt-2">
             Open real modal
           </Button>
+          <p className="text-[11px] leading-relaxed text-gray-500 mt-1">
+            Demo only: changing <code className="font-mono text-[10px] bg-gray-100 px-1 rounded">iconIntent</code> also swaps the title, description, and CTA copy so each tone shows a plausible scenario. In production you set title and description yourself.
+          </p>
         </div>
 
         {/* Live preview */}
@@ -4028,7 +4038,7 @@ function DialogPlayground() {
 
       {/* The real modal */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent size={size} intent={iconIntent === "destructive" ? "destructive" : "default"}>
+        <DialogContent size={size} intent={iconIntent === "destructive" ? "destructive" : "default"} hideClose={!showClose}>
           <DialogHeader
             {...(Icon ? { icon: Icon, iconIntent: iconIntent as FeaturedIconIntent, iconTheme: iconTheme as FeaturedIconTheme } : {})}
           >
@@ -5249,6 +5259,8 @@ export function Showcase() {
             {page === "tooltips" && <TooltipsPage />}
             {page === "toasts" && <ToastsPage />}
             {page === "dialogs" && <DialogsPage />}
+            {/* alert-dialogs has no nav entry by design — AlertDialog is reached
+                from the Dialog docs. The route stays so deep links keep working. */}
             {page === "alert-dialogs" && <AlertDialogsPage />}
             {page === "illustrations" && <IllustrationsPage />}
             {page === "brand-ab" && <BrandABPage />}

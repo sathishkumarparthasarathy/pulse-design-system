@@ -58,22 +58,25 @@ const featuredIconStyles = cva(
       { theme: "light", intent: "destructive", className: "ring-8 ring-error-50" },
       { theme: "light", intent: "success",     className: "ring-8 ring-success-50" },
 
-      // Dark — solid intent fill, white icon, soft glow
-      { theme: "dark", intent: "gray",        className: "!bg-gray-800 !text-white ring-[6px] ring-gray-100" },
-      { theme: "dark", intent: "brand",       className: "!bg-brand-600 !text-white ring-[6px] ring-brand-100" },
-      { theme: "dark", intent: "info",        className: "!bg-brand-600 !text-white ring-[6px] ring-brand-100" },
-      { theme: "dark", intent: "warning",     className: "!bg-warning-600 !text-white ring-[6px] ring-warning-100" },
-      { theme: "dark", intent: "destructive", className: "!bg-error-600 !text-white ring-[6px] ring-error-100" },
-      { theme: "dark", intent: "success",     className: "!bg-success-600 !text-white ring-[6px] ring-success-100" },
+      // Dark — solid intent fill, white icon, soft glow.
+      // The theme classes come after `intent` in the generated string, so
+      // tailwind-merge resolves bg-/text- collisions without `!important`.
+      { theme: "dark", intent: "gray",        className: "bg-gray-800 text-white ring-[6px] ring-gray-100" },
+      { theme: "dark", intent: "brand",       className: "bg-brand-600 text-white ring-[6px] ring-brand-100" },
+      { theme: "dark", intent: "info",        className: "bg-brand-600 text-white ring-[6px] ring-brand-100" },
+      { theme: "dark", intent: "warning",     className: "bg-warning-600 text-white ring-[6px] ring-warning-100" },
+      { theme: "dark", intent: "destructive", className: "bg-error-600 text-white ring-[6px] ring-error-100" },
+      { theme: "dark", intent: "success",     className: "bg-success-600 text-white ring-[6px] ring-success-100" },
 
       // Outline — thin tonal border, no fill, intent-colored icon.
       // Rounded-xl square (not circle) and a subtle shadow for lift.
-      { theme: "outline", intent: "gray",        className: "!bg-white !rounded-xl border border-gray-200 shadow-xs" },
-      { theme: "outline", intent: "brand",       className: "!bg-white !rounded-xl border border-brand-200 shadow-xs" },
-      { theme: "outline", intent: "info",        className: "!bg-white !rounded-xl border border-brand-200 shadow-xs" },
-      { theme: "outline", intent: "warning",     className: "!bg-white !rounded-xl border border-warning-200 shadow-xs" },
-      { theme: "outline", intent: "destructive", className: "!bg-white !rounded-xl border border-error-200 shadow-xs" },
-      { theme: "outline", intent: "success",     className: "!bg-white !rounded-xl border border-success-200 shadow-xs" },
+      // tailwind-merge resolves bg-/rounded- collisions with the base `intent`.
+      { theme: "outline", intent: "gray",        className: "bg-white rounded-xl border border-gray-200 shadow-xs" },
+      { theme: "outline", intent: "brand",       className: "bg-white rounded-xl border border-brand-200 shadow-xs" },
+      { theme: "outline", intent: "info",        className: "bg-white rounded-xl border border-brand-200 shadow-xs" },
+      { theme: "outline", intent: "warning",     className: "bg-white rounded-xl border border-warning-200 shadow-xs" },
+      { theme: "outline", intent: "destructive", className: "bg-white rounded-xl border border-error-200 shadow-xs" },
+      { theme: "outline", intent: "success",     className: "bg-white rounded-xl border border-success-200 shadow-xs" },
 
       // Modern — nested rings handled via ::before + ::after and the center fill
       // (the component wraps with the rings in JSX below)
