@@ -243,15 +243,16 @@ function Sidebar({ active, onChange }: { active: PageId; onChange: (p: PageId) =
         </div>
       </div>
 
-      {/* Nav */}
-      <nav className="flex-1 overflow-y-auto px-2 pb-4">
+      {/* Nav — tight row heights + hairline scrollbar so the whole thing
+          reads at a glance without feeling like a long list */}
+      <nav className="pulse-sidebar-scroll flex-1 overflow-y-auto px-2 pb-4">
         {filtered.map((item, i) => {
           if (item.kind === "group") {
             const GroupIcon = item.icon;
             return (
               <div
                 key={`g-${i}`}
-                className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 px-2.5 pt-4 pb-1.5"
+                className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-500 px-2.5 pt-3 pb-1"
               >
                 {GroupIcon && <GroupIcon className="h-3 w-3 shrink-0 text-gray-400" />}
                 {item.label}
@@ -265,7 +266,7 @@ function Sidebar({ active, onChange }: { active: PageId; onChange: (p: PageId) =
               type="button"
               onClick={() => onChange(item.id)}
               className={
-                "w-full flex items-center justify-between gap-2 h-9 px-2.5 rounded-lg text-sm text-left transition-colors " +
+                "w-full flex items-center justify-between gap-2 h-8 px-2.5 rounded-md text-[13px] text-left transition-colors " +
                 (isActive
                   ? "bg-gray-100 text-gray-900 font-semibold"
                   : "font-medium text-gray-700 hover:bg-gray-50")

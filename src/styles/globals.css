@@ -2,6 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Sidebar scroll — hairline track, visible only on hover, so the nav
+   reads as a quiet surface instead of a scroll column. */
+.pulse-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  transition: scrollbar-color 0.2s;
+}
+.pulse-sidebar-scroll:hover {
+  scrollbar-color: rgba(16, 24, 40, 0.18) transparent;
+}
+.pulse-sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.pulse-sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.pulse-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+.pulse-sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(16, 24, 40, 0.18);
+}
+
 
 /* Dialog shake — fires when a close attempt is blocked (preventClose).
    Uses the standalone `translate` property (separate from `transform`), so
