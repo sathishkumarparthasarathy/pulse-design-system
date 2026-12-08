@@ -91,13 +91,8 @@ import {
   Folder,
   AlertTriangle,
   AlertCircle,
-  icons as iconRegistry,
-  type IconName,
 } from "@/components";
-import {
-  GoogleColor, AppleColor, GitHubColor, XColor,
-  FacebookColor, MicrosoftColor, LinkedInColor,
-} from "@/icons";
+import * as LucideIcons from "lucide-react";
 import { colors, gradients } from "@/tokens";
 import { cn } from "@/lib/cn";
 import { listItemTone } from "@/components/listItemStyles";
@@ -1386,6 +1381,29 @@ function recommendedStroke(size: number): number {
   return 1.5;
 }
 
+/** Every Lucide icon component, keyed by its clean name.
+ *  Filters out utility exports (createLucideIcon, icons, LucideIcon …)
+ *  and the legacy "FooIcon" duplicates — one entry per unique icon. */
+const LUCIDE_ICON_NAMES: readonly string[] = (() => {
+  const SKIP = new Set([
+    "createLucideIcon", "icons", "IconNode", "LucideIcon", "LucideProps",
+    "Icon", "default",
+  ]);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const name of Object.keys(LucideIcons)) {
+    if (SKIP.has(name)) continue;
+    if (!/^[A-Z]/.test(name)) continue;
+    if (name.endsWith("Icon") && name !== "Icon") continue; // drop the "FooIcon" duplicates
+    const Cmp = (LucideIcons as Record<string, unknown>)[name];
+    if (typeof Cmp !== "object" && typeof Cmp !== "function") continue;
+    if (seen.has(name)) continue;
+    seen.add(name);
+    out.push(name);
+  }
+  return out.sort();
+})();
+
 function IconsPage() {
   const [query, setQuery] = React.useState("");
   const [size, setSize] = React.useState(24);
@@ -1396,19 +1414,13 @@ function IconsPage() {
   const [color, setColor] = React.useState<IconColor>(ICON_COLORS[1]); // gray-700 default
 
   const q = query.trim().toLowerCase();
-  const names = (Object.keys(iconRegistry) as IconName[]).filter((n) =>
-    q === "" ? true : n.toLowerCase().includes(q)
+  const names = React.useMemo(
+    () =>
+      q === ""
+        ? LUCIDE_ICON_NAMES
+        : LUCIDE_ICON_NAMES.filter((n) => n.toLowerCase().includes(q)),
+    [q]
   );
-  const brandMarks: readonly { name: string; Cmp: React.ComponentType<React.SVGProps<SVGSVGElement>> }[] = [
-    { name: "GoogleColor",    Cmp: GoogleColor },
-    { name: "AppleColor",     Cmp: AppleColor },
-    { name: "GitHubColor",    Cmp: GitHubColor },
-    { name: "XColor",         Cmp: XColor },
-    { name: "FacebookColor",  Cmp: FacebookColor },
-    { name: "MicrosoftColor", Cmp: MicrosoftColor },
-    { name: "LinkedInColor",  Cmp: LinkedInColor },
-  ];
-  const filteredBrand = brandMarks.filter((b) => (q === "" ? true : b.name.toLowerCase().includes(q)));
 
   const previewStyle: React.CSSProperties = { width: size, height: size, color: color.value };
   const previewSvgProps = { strokeWidth: stroke };
@@ -1417,7 +1429,7 @@ function IconsPage() {
     <section data-page="icons">
       <PageHeader
         title="Icons"
-        subtitle={`Lucide (MIT) · ${Object.keys(iconRegistry).length} curated + ${brandMarks.length} brand marks · all 1,500 Lucide icons available via @/icons`}
+        subtitle={`Lucide (MIT) · ${LUCIDE_ICON_NAMES.length.toLocaleString()} icons, all shown · 2 px default stroke · 24 × 24 anchor · click any icon to copy its name`}
       />
 
       {/* Defaults — the rule stated before the playground invites deviation */}
@@ -1645,20 +1657,23 @@ function IconsPage() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
         <input
           type="search"
-          placeholder={`Search ${Object.keys(iconRegistry).length} icons`}
+          placeholder={`Search ${LUCIDE_ICON_NAMES.length.toLocaleString()} icons`}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="w-full h-9 pl-9 pr-3 text-sm bg-white border border-gray-200 rounded-lg text-gray-900 placeholder:text-gray-400 outline-none focus:border-brand-200 focus:shadow-[0_0_0_3px_rgba(255,121,24,0.18)] transition-shadow"
         />
       </div>
 
-      {/* Curated set */}
+      {/* All Lucide icons */}
       <Card className="mb-6">
         <CardContent>
-          <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">Curated set · {names.length} icons</div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">
+            {q ? `${names.length.toLocaleString()} matching` : `All icons · ${names.length.toLocaleString()}`}
+          </div>
           <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-10 gap-3">
             {names.map((name) => {
-              const Cmp = iconRegistry[name];
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              const Cmp = (LucideIcons as unknown as Record<string, React.ComponentType<any>>)[name];
               return (
                 <button
                   key={name}
@@ -1679,31 +1694,8 @@ function IconsPage() {
         </CardContent>
       </Card>
 
-      {/* Brand / OAuth marks — color is inherent, size applies */}
-      {filteredBrand.length > 0 && (
-        <Card className="mb-6">
-          <CardContent>
-            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">Brand marks · full color · size follows the playground</div>
-            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-10 gap-3">
-              {filteredBrand.map(({ name, Cmp }) => (
-                <button
-                  key={name}
-                  type="button"
-                  onClick={() => navigator.clipboard?.writeText(name)}
-                  title={`Click to copy: ${name}`}
-                  className="group flex flex-col items-center gap-2 p-3 rounded-md border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors outline-none focus-visible:border-brand-300"
-                >
-                  <Cmp style={{ width: size, height: size }} />
-                  <span className="text-[10px] text-gray-500 font-mono truncate w-full text-center">{name}</span>
-                </button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
       <p className="text-xs text-gray-500 max-w-prose">
-        Need something not listed? All 1,500+ Lucide icons are tree-shakeable via <code className="font-mono text-[11px] bg-gray-100 px-1.5 py-0.5 rounded">@/icons</code>. Prefer the curated set — adding an alias keeps the system consistent and gives engineers one place to look.
+        Import any icon by its name from <code className="font-mono text-[11px] bg-gray-100 px-1.5 py-0.5 rounded">@/icons</code> or <code className="font-mono text-[11px] bg-gray-100 px-1.5 py-0.5 rounded">lucide-react</code>. Tree-shaking means only the icons you reference ship in the final bundle.
       </p>
     </section>
   );
