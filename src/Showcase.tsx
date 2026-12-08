@@ -112,19 +112,19 @@ type PageId =
 
 type IconCmp = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 type NavItem =
-  | { kind: "group"; label: string }
+  | { kind: "group"; label: string; icon?: IconCmp }
   | { kind: "link"; id: PageId; label: string; icon: IconCmp };
 
 const NAV: NavItem[] = [
   { kind: "link", id: "overview",       label: "Overview",        icon: Home },
-  { kind: "group", label: "Foundation" },
+  { kind: "group", label: "Foundation", icon: Stars01 },
   { kind: "link", id: "colors",         label: "Colors",          icon: Stars01 },
   { kind: "link", id: "typography",     label: "Typography",      icon: File },
   { kind: "link", id: "icons",          label: "Icons",           icon: HelpCircle },
   { kind: "link", id: "gradients",      label: "Gradients",       icon: Stars01 },
   { kind: "link", id: "spacing-grids",  label: "Spacing & grids", icon: Grid },
   { kind: "link", id: "shadows-blurs",  label: "Shadows & blurs", icon: Eye },
-  { kind: "group", label: "Components" },
+  { kind: "group", label: "Components", icon: Grid },
   { kind: "link", id: "buttons",        label: "Button",          icon: Plus },
   { kind: "link", id: "tooltips",       label: "Tooltip",         icon: InfoCircle },
   { kind: "link", id: "cards",          label: "Card",            icon: Folder },
@@ -135,7 +135,7 @@ const NAV: NavItem[] = [
   // nav entries intentionally omitted until the group lands.
   //   Alert Dialog, Avatar, Badge, Dropdown Menu, Forms & inputs,
   //   plus Radio / Checkbox / Select / Table / Tabs / Text Area / Text Field
-  { kind: "group", label: "Other" },
+  { kind: "group", label: "Other", icon: Folder },
   { kind: "link", id: "illustrations",  label: "Illustrations",   icon: Stars01 },
   { kind: "link", id: "button-group",   label: "Button group",    icon: Menu },
   { kind: "link", id: "social-buttons", label: "Social buttons",  icon: Users },
@@ -146,11 +146,6 @@ const NAV: NavItem[] = [
 ];
 
 // Adapt the `usePageRoute` validator below to read from the new shape
-const SAMPLE_USER = {
-  name: "Sathish Kumar",
-  avatar: "https://i.pravatar.cc/120?img=14",
-};
-
 function usePageRoute(): [PageId, (p: PageId) => void] {
   const valid = React.useMemo(
     () =>
@@ -252,11 +247,13 @@ function Sidebar({ active, onChange }: { active: PageId; onChange: (p: PageId) =
       <nav className="flex-1 overflow-y-auto px-2 pb-4">
         {filtered.map((item, i) => {
           if (item.kind === "group") {
+            const GroupIcon = item.icon;
             return (
               <div
                 key={`g-${i}`}
-                className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 px-2.5 pt-4 pb-1.5"
+                className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 px-2.5 pt-4 pb-1.5"
               >
+                {GroupIcon && <GroupIcon className="h-3 w-3 shrink-0 text-gray-400" />}
                 {item.label}
               </div>
             );
@@ -279,27 +276,6 @@ function Sidebar({ active, onChange }: { active: PageId; onChange: (p: PageId) =
           );
         })}
       </nav>
-
-      {/* User profile pinned at bottom */}
-      <div className="border-t border-gray-200 p-3 shrink-0">
-        <button
-          type="button"
-          className="w-full flex items-center gap-2.5 p-2.5 rounded-lg hover:bg-gray-50 transition-colors text-left"
-        >
-          <img
-            src={SAMPLE_USER.avatar}
-            alt=""
-            className="h-8 w-8 rounded-full shrink-0 object-cover"
-          />
-          <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium text-gray-900 truncate">{SAMPLE_USER.name}</div>
-          </div>
-          <span className="shrink-0 inline-flex flex-col items-center text-gray-400" aria-hidden>
-            <ChevronUp className="h-3 w-3" />
-            <ChevronDown className="h-3 w-3 -mt-1" />
-          </span>
-        </button>
-      </div>
     </aside>
   );
 }
