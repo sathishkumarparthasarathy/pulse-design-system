@@ -1552,14 +1552,9 @@ function ButtonsPage() {
         subtitle="13 patterns · 10 hierarchies × 5 sizes · leading/trailing icons · loading + disabled · destructive trio"
       />
       <div className="space-y-4">
-          {/* 01 · Primary buttons — gray-900 (system default) + brand gradient (marketing opt-in) */}
-          <NumberedSection num={1} title="Primary buttons" description="Gray-900 for every system surface · brand gradient for marketing only" usage={BTN_USAGE[1]}>
-            <SubGroup label="Default · gray-900 · forms, dialogs, toolbars, tables · hierarchy=&quot;primary&quot;">
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="primary" size={s}>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </SubGroup>
-            <SubGroup label="Marketing opt-in · brand gradient · #FF8C45 → #E5610A · hierarchy=&quot;primary-brand&quot;">
+          {/* 01 · Primary buttons — brand gradient CTA (the Pulse signature) */}
+          <NumberedSection num={1} title="Primary buttons" description="Brand gradient · #FF8C45 → #E5610A · the Pulse signature CTA" usage={BTN_USAGE[1]}>
+            <SubGroup label="All sizes · hierarchy=&quot;primary-brand&quot;">
               {BTN_SIZES.map((s) => (
                 <Button key={s} hierarchy="primary-brand" size={s}>{BTN_SIZE_LABEL[s]}</Button>
               ))}
