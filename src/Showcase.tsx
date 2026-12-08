@@ -1436,127 +1436,10 @@ function IconsPage() {
         subtitle={`${LUCIDE_ICON_NAMES.length.toLocaleString()} Lucide icons · 2 px default stroke at 24 · click any to copy its name`}
       />
 
-      {/* Single quiet toolbar — search · size · stroke · color
-          Default state hides the surface chrome; interact to reveal detail. */}
-      <div className="mb-10 border-b border-gray-100 pb-5">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          {/* Search */}
-          <div className="relative flex-1 min-w-[220px] max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
-            <input
-              type="search"
-              placeholder={`Search ${LUCIDE_ICON_NAMES.length.toLocaleString()} icons`}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="w-full h-9 pl-9 pr-3 text-sm bg-transparent border-b border-gray-200 text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-900 transition-colors"
-            />
-          </div>
-
-          {/* Size segmented */}
-          <div className="inline-flex items-center gap-0.5 rounded-md bg-gray-50 p-0.5">
-            {ICON_SIZE_PRESETS.map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setSize(p)}
-                className={cn(
-                  "h-7 px-2 rounded text-[11px] font-mono transition-colors",
-                  size === p ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-900"
-                )}
-              >
-                {p}
-              </button>
-            ))}
-          </div>
-
-          {/* Stroke — Auto pill shows value */}
-          <button
-            type="button"
-            onClick={() => setAutoStroke((v) => !v)}
-            aria-pressed={autoStroke}
-            className={cn(
-              "inline-flex items-center gap-1.5 h-7 px-2 rounded-md text-[11px] font-mono transition-colors",
-              autoStroke
-                ? "bg-gray-900 text-white"
-                : "bg-white border border-gray-200 text-gray-700 hover:border-gray-300"
-            )}
-            title={autoStroke ? "Stroke follows size · click to lock" : "Stroke is manual · click to auto-size"}
-          >
-            <span className={cn("text-[9px] font-semibold uppercase tracking-wider", autoStroke ? "opacity-80" : "opacity-60")}>
-              {autoStroke ? "Auto" : "Lock"}
-            </span>
-            {stroke}
-          </button>
-
-          {/* Color dots */}
-          <div className="inline-flex items-center gap-1">
-            {ICON_COLORS.map((c) => (
-              <button
-                key={c.key}
-                type="button"
-                onClick={() => setColor(c)}
-                aria-label={c.label}
-                title={c.label}
-                className={cn(
-                  "h-5 w-5 rounded-full transition-all",
-                  c.swatch,
-                  color.key === c.key
-                    ? "ring-2 ring-offset-2 ring-gray-900"
-                    : "hover:scale-110"
-                )}
-              />
-            ))}
-          </div>
-
-          {/* Spacer */}
-          <div className="flex-1 min-w-0" />
-
-          {/* Scale reference (hidden detail) */}
-          <button
-            type="button"
-            onClick={() => setScaleOpen((v) => !v)}
-            className="text-[11px] font-medium text-gray-500 hover:text-gray-900 transition-colors"
-          >
-            {scaleOpen ? "Hide scale" : "Scale"}
-          </button>
-
-          {/* Reset — only shows when non-default */}
-          {!atDefaults && (
-            <button
-              type="button"
-              onClick={resetAll}
-              className="text-[11px] font-medium text-gray-500 hover:text-gray-900 transition-colors"
-            >
-              Reset
-            </button>
-          )}
-        </div>
-
-        {/* Collapsible scale reference */}
-        {scaleOpen && (
-          <div className="mt-5 grid grid-cols-5 sm:grid-cols-9 gap-2">
-            {[12, 14, 16, 18, 20, 24, 32, 40, 48].map((s) => {
-              const rs = recommendedStroke(s);
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => { setSize(s); setAutoStroke(true); }}
-                  className="group flex flex-col items-center gap-1 py-2 rounded-md hover:bg-gray-50 transition-colors"
-                >
-                  <span className="flex items-center justify-center h-10 w-10 text-gray-700">
-                    <Stars01 style={{ width: s, height: s }} strokeWidth={rs} />
-                  </span>
-                  <span className="text-[10px] font-mono text-gray-500">{s} · {rs}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Grid — no card chrome, just whitespace and icons */}
-      <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-12 gap-4">
+      {/* Grid — no toolbar above it, so the eye lands on the icons. The
+          toolbar lives pinned at the bottom of the viewport. Extra bottom
+          padding keeps the last rows reachable above the sticky bar. */}
+      <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-12 gap-4 pb-40">
         {names.map((name) => {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const Cmp = (LucideIcons as unknown as Record<string, React.ComponentType<any>>)[name];
@@ -1578,7 +1461,134 @@ function IconsPage() {
         <div className="py-20 text-center text-sm text-gray-500">No icons match &quot;{query}&quot;.</div>
       )}
 
-      <p className="mt-10 text-xs text-gray-400">
+      {/* Sticky bottom toolbar — floats above the grid, respects reduced
+          motion, no scroll-triggered reveals. Collapsible scale strip
+          lifts off the top of the bar on demand. */}
+      <div className="fixed bottom-4 left-4 right-4 md:left-[280px] md:right-6 lg:right-8 z-30 pointer-events-none">
+        <div className="pointer-events-auto mx-auto max-w-[920px]">
+          {/* Collapsible scale reference — sits ABOVE the bar, same width */}
+          {scaleOpen && (
+            <div className="mb-2 rounded-xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-lg px-4 py-3">
+              <div className="grid grid-cols-5 sm:grid-cols-9 gap-2">
+                {[12, 14, 16, 18, 20, 24, 32, 40, 48].map((s) => {
+                  const rs = recommendedStroke(s);
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => { setSize(s); setAutoStroke(true); }}
+                      className="group flex flex-col items-center gap-1 py-1.5 rounded-md hover:bg-gray-50 transition-colors"
+                    >
+                      <span className="flex items-center justify-center h-9 w-9 text-gray-700">
+                        <Stars01 style={{ width: s, height: s }} strokeWidth={rs} />
+                      </span>
+                      <span className="text-[10px] font-mono text-gray-500">{s} · {rs}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* The bar itself */}
+          <div className="rounded-xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-lg px-3 py-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              {/* Search */}
+              <div className="relative flex-1 min-w-[180px] max-w-md">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                <input
+                  type="search"
+                  placeholder={`Search ${LUCIDE_ICON_NAMES.length.toLocaleString()} icons`}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="w-full h-8 pl-8 pr-2.5 text-sm bg-gray-50 border border-gray-200 rounded-md text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-400 focus:bg-white transition-colors"
+                />
+              </div>
+
+              {/* Size segmented */}
+              <div className="inline-flex items-center gap-0.5 rounded-md bg-gray-100 p-0.5">
+                {ICON_SIZE_PRESETS.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setSize(p)}
+                    className={cn(
+                      "h-6 px-1.5 rounded text-[11px] font-mono transition-colors",
+                      size === p ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-900"
+                    )}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+
+              {/* Stroke — Auto pill shows value */}
+              <button
+                type="button"
+                onClick={() => setAutoStroke((v) => !v)}
+                aria-pressed={autoStroke}
+                className={cn(
+                  "inline-flex items-center gap-1.5 h-6 px-2 rounded-md text-[11px] font-mono transition-colors",
+                  autoStroke
+                    ? "bg-gray-900 text-white"
+                    : "bg-white border border-gray-200 text-gray-700 hover:border-gray-300"
+                )}
+                title={autoStroke ? "Stroke follows size · click to lock" : "Stroke is manual · click to auto-size"}
+              >
+                <span className={cn("text-[9px] font-semibold uppercase tracking-wider", autoStroke ? "opacity-80" : "opacity-60")}>
+                  {autoStroke ? "Auto" : "Lock"}
+                </span>
+                {stroke}
+              </button>
+
+              {/* Color dots */}
+              <div className="inline-flex items-center gap-1">
+                {ICON_COLORS.map((c) => (
+                  <button
+                    key={c.key}
+                    type="button"
+                    onClick={() => setColor(c)}
+                    aria-label={c.label}
+                    title={c.label}
+                    className={cn(
+                      "h-4 w-4 rounded-full transition-all",
+                      c.swatch,
+                      color.key === c.key
+                        ? "ring-2 ring-offset-2 ring-gray-900"
+                        : "hover:scale-110"
+                    )}
+                  />
+                ))}
+              </div>
+
+              {/* Spacer */}
+              <div className="flex-1 min-w-0" />
+
+              {/* Scale toggle */}
+              <button
+                type="button"
+                onClick={() => setScaleOpen((v) => !v)}
+                className="text-[11px] font-medium text-gray-500 hover:text-gray-900 transition-colors px-1.5"
+              >
+                {scaleOpen ? "Hide scale" : "Scale"}
+              </button>
+
+              {/* Reset — only shows when non-default */}
+              {!atDefaults && (
+                <button
+                  type="button"
+                  onClick={resetAll}
+                  className="text-[11px] font-medium text-gray-500 hover:text-gray-900 transition-colors px-1.5"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p className="text-xs text-gray-400">
         Import by name from <code className="font-mono text-[11px] text-gray-600">@/icons</code>. Tree-shaken.
       </p>
     </section>
