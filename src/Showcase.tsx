@@ -1425,211 +1425,71 @@ function IconsPage() {
   const previewStyle: React.CSSProperties = { width: size, height: size, color: color.value };
   const previewSvgProps = { strokeWidth: stroke };
 
+  const resetAll = () => { setSize(24); setAutoStroke(true); setManualStroke(2); setColor(ICON_COLORS[1]); };
+  const atDefaults = size === 24 && autoStroke && color.key === ICON_COLORS[1].key;
+  const [scaleOpen, setScaleOpen] = React.useState(false);
+
   return (
     <section data-page="icons">
       <PageHeader
         title="Icons"
-        subtitle={`Lucide (MIT) · ${LUCIDE_ICON_NAMES.length.toLocaleString()} icons, all shown · 2 px default stroke · 24 × 24 anchor · click any icon to copy its name`}
+        subtitle={`${LUCIDE_ICON_NAMES.length.toLocaleString()} Lucide icons · 2 px default stroke at 24 · click any to copy its name`}
       />
 
-      {/* Defaults — the rule stated before the playground invites deviation */}
-      <div className="bg-white border border-gray-200 rounded-xl shadow-xs p-5 mb-6">
-        <div className="flex items-baseline justify-between gap-4 mb-4">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Defaults</div>
-            <div className="text-sm text-gray-700 mt-1 max-w-prose">
-              Every Pulse icon ships at these values unless a surface explicitly needs otherwise. Prefer the default over a one-off size or color — the system holds together when icons read as one family.
-            </div>
+      {/* Single quiet toolbar — search · size · stroke · color
+          Default state hides the surface chrome; interact to reveal detail. */}
+      <div className="mb-10 border-b border-gray-100 pb-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          {/* Search */}
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+            <input
+              type="search"
+              placeholder={`Search ${LUCIDE_ICON_NAMES.length.toLocaleString()} icons`}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="w-full h-9 pl-9 pr-3 text-sm bg-transparent border-b border-gray-200 text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-900 transition-colors"
+            />
           </div>
+
+          {/* Size segmented */}
+          <div className="inline-flex items-center gap-0.5 rounded-md bg-gray-50 p-0.5">
+            {ICON_SIZE_PRESETS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setSize(p)}
+                className={cn(
+                  "h-7 px-2 rounded text-[11px] font-mono transition-colors",
+                  size === p ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-900"
+                )}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+
+          {/* Stroke — Auto pill shows value */}
           <button
             type="button"
-            onClick={() => { setSize(24); setAutoStroke(true); setManualStroke(2); setColor(ICON_COLORS[1]); }}
-            className="shrink-0 h-8 px-3 text-xs font-medium text-gray-700 bg-white border border-gray-200 rounded-md hover:bg-gray-50 hover:border-gray-300 transition-colors"
+            onClick={() => setAutoStroke((v) => !v)}
+            aria-pressed={autoStroke}
+            className={cn(
+              "inline-flex items-center gap-1.5 h-7 px-2 rounded-md text-[11px] font-mono transition-colors",
+              autoStroke
+                ? "bg-gray-900 text-white"
+                : "bg-white border border-gray-200 text-gray-700 hover:border-gray-300"
+            )}
+            title={autoStroke ? "Stroke follows size · click to lock" : "Stroke is manual · click to auto-size"}
           >
-            Reset playground
+            <span className={cn("text-[9px] font-semibold uppercase tracking-wider", autoStroke ? "opacity-80" : "opacity-60")}>
+              {autoStroke ? "Auto" : "Lock"}
+            </span>
+            {stroke}
           </button>
-        </div>
-        <div className="grid grid-cols-3 gap-3">
-          {/* Size */}
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-100">
-            <span className="flex items-center justify-center h-10 w-10 rounded-md bg-white border border-gray-200 text-gray-700">
-              <Stars01 className="h-6 w-6" strokeWidth={2} />
-            </span>
-            <div className="min-w-0">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Size</div>
-              <div className="text-sm font-semibold text-gray-900 mt-0.5">24 × 24 px</div>
-              <div className="text-[11px] text-gray-500 mt-0.5">Optical match to 16px body</div>
-            </div>
-          </div>
-          {/* Stroke */}
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-100">
-            <span className="flex items-center justify-center h-10 w-10 rounded-md bg-white border border-gray-200 text-gray-700">
-              <Stars01 className="h-6 w-6" strokeWidth={2} />
-            </span>
-            <div className="min-w-0">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Stroke</div>
-              <div className="text-sm font-semibold text-gray-900 mt-0.5">2 px at 24</div>
-              <div className="text-[11px] text-gray-500 mt-0.5">Scales with size · see table below</div>
-            </div>
-          </div>
-          {/* Color */}
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-100">
-            <span className="flex items-center justify-center h-10 w-10 rounded-md bg-white border border-gray-200" style={{ color: "#364152" }}>
-              <Stars01 className="h-6 w-6" strokeWidth={2} />
-            </span>
-            <div className="min-w-0">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Color</div>
-              <div className="text-sm font-semibold text-gray-900 mt-0.5">gray-700 <span className="font-mono text-gray-500 font-normal">#364152</span></div>
-              <div className="text-[11px] text-gray-500 mt-0.5">WCAG 2.2 AAA on white · inherits currentColor</div>
-            </div>
-          </div>
-        </div>
 
-        {/* Size → stroke recommendation curve */}
-        <div className="mt-5 pt-5 border-t border-gray-100">
-          <div className="flex items-baseline justify-between mb-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Recommended stroke by size</div>
-            <div className="text-[11px] text-gray-500">Playground uses this when <span className="font-mono text-gray-700">Auto</span> is on</div>
-          </div>
-          <div className="grid grid-cols-5 sm:grid-cols-9 gap-2">
-            {[12, 14, 16, 18, 20, 24, 32, 40, 48].map((s) => {
-              const rs = recommendedStroke(s);
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => { setSize(s); setAutoStroke(true); }}
-                  className="group flex flex-col items-center gap-1.5 p-2.5 rounded-lg border border-gray-100 bg-white hover:border-gray-300 hover:shadow-xs transition"
-                >
-                  <span className="flex items-center justify-center h-10 w-10 text-gray-700">
-                    <Stars01 style={{ width: s, height: s }} strokeWidth={rs} />
-                  </span>
-                  <span className="text-[11px] font-mono text-gray-900">{s}</span>
-                  <span className="text-[10px] font-mono text-brand-700">stroke {rs}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Playground — size, stroke, color drive every icon in the grid */}
-      <div className="bg-white border border-gray-200 rounded-xl shadow-xs p-5 mb-6">
-        <div className="flex items-baseline justify-between gap-4 mb-4">
-          <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Playground</div>
-          <code className="font-mono text-[11px] text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded">
-            {`<Icon size={${size}} strokeWidth={${stroke}} color="${color.key}" />`}
-          </code>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_auto] gap-5 items-start">
-          {/* Size */}
-          <div>
-            <div className="flex items-baseline justify-between mb-2">
-              <label htmlFor="icon-size" className="text-xs font-semibold text-gray-700">Size</label>
-              <code className="font-mono text-[11px] text-gray-500">{size}px</code>
-            </div>
-            <input
-              id="icon-size"
-              type="range"
-              min={12}
-              max={64}
-              step={2}
-              value={size}
-              onChange={(e) => setSize(Number(e.target.value))}
-              className="w-full accent-gray-900"
-            />
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {ICON_SIZE_PRESETS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setSize(p)}
-                  className={cn(
-                    "h-6 px-2 rounded text-[11px] font-mono border transition-colors",
-                    size === p
-                      ? "bg-gray-900 text-white border-gray-900"
-                      : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
-                  )}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Stroke — Auto by default, follows the size → stroke curve */}
-          <div>
-            <div className="flex items-baseline justify-between mb-2">
-              <label htmlFor="icon-stroke" className="text-xs font-semibold text-gray-700">Stroke</label>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAutoStroke((v) => !v)}
-                  aria-pressed={autoStroke}
-                  className={cn(
-                    "h-5 px-1.5 rounded text-[10px] font-semibold uppercase tracking-wider transition-colors",
-                    autoStroke
-                      ? "bg-gray-900 text-white"
-                      : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                  )}
-                  title="Auto-pick stroke based on size"
-                >
-                  Auto
-                </button>
-                <code className="font-mono text-[11px] text-gray-500">{stroke}</code>
-              </div>
-            </div>
-            <input
-              id="icon-stroke"
-              type="range"
-              min={1}
-              max={3}
-              step={0.25}
-              value={stroke}
-              onChange={(e) => setStroke(Number(e.target.value))}
-              disabled={autoStroke}
-              className={cn("w-full accent-gray-900", autoStroke && "opacity-50 cursor-not-allowed")}
-            />
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {[1, 1.5, 2, 2.5, 3].map((p) => {
-                const isRecommended = Math.abs(p - recommendedStroke(size)) < 0.01;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setStroke(p)}
-                    className={cn(
-                      "h-6 px-2 rounded text-[11px] font-mono border transition-colors relative",
-                      Math.abs(stroke - p) < 0.01
-                        ? "bg-gray-900 text-white border-gray-900"
-                        : "bg-white text-gray-700 border-gray-200 hover:border-gray-300",
-                      isRecommended && Math.abs(stroke - p) > 0.01 && "ring-1 ring-brand-300"
-                    )}
-                    title={isRecommended ? `Recommended for ${size}px` : undefined}
-                  >
-                    {p}
-                  </button>
-                );
-              })}
-              {!autoStroke && (
-                <span className="text-[10px] text-gray-500 self-center ml-1">
-                  Recommended for {size}px: <span className="font-mono text-brand-700">{recommendedStroke(size)}</span>
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Preview */}
-          <div className="justify-self-start lg:justify-self-end flex items-center justify-center min-w-[120px] h-[120px] rounded-lg border border-gray-200 bg-gray-50">
-            <Stars01 style={previewStyle} {...previewSvgProps} />
-          </div>
-        </div>
-
-        {/* Color swatches */}
-        <div className="mt-5 pt-5 border-t border-gray-100">
-          <div className="text-xs font-semibold text-gray-700 mb-2">Color</div>
-          <div className="flex flex-wrap gap-2">
+          {/* Color dots */}
+          <div className="inline-flex items-center gap-1">
             {ICON_COLORS.map((c) => (
               <button
                 key={c.key}
@@ -1638,64 +1498,88 @@ function IconsPage() {
                 aria-label={c.label}
                 title={c.label}
                 className={cn(
-                  "flex items-center gap-1.5 h-7 pl-1.5 pr-2.5 rounded-md border text-[11px] font-mono transition-colors",
+                  "h-5 w-5 rounded-full transition-all",
+                  c.swatch,
                   color.key === c.key
-                    ? "border-gray-900 bg-gray-50 text-gray-900"
-                    : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+                    ? "ring-2 ring-offset-2 ring-gray-900"
+                    : "hover:scale-110"
                 )}
-              >
-                <span className={cn("h-4 w-4 rounded-full shrink-0", c.swatch)} />
-                {c.key}
-              </button>
+              />
             ))}
           </div>
+
+          {/* Spacer */}
+          <div className="flex-1 min-w-0" />
+
+          {/* Scale reference (hidden detail) */}
+          <button
+            type="button"
+            onClick={() => setScaleOpen((v) => !v)}
+            className="text-[11px] font-medium text-gray-500 hover:text-gray-900 transition-colors"
+          >
+            {scaleOpen ? "Hide scale" : "Scale"}
+          </button>
+
+          {/* Reset — only shows when non-default */}
+          {!atDefaults && (
+            <button
+              type="button"
+              onClick={resetAll}
+              className="text-[11px] font-medium text-gray-500 hover:text-gray-900 transition-colors"
+            >
+              Reset
+            </button>
+          )}
         </div>
-      </div>
 
-      {/* Search */}
-      <div className="relative mb-6 max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
-        <input
-          type="search"
-          placeholder={`Search ${LUCIDE_ICON_NAMES.length.toLocaleString()} icons`}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="w-full h-9 pl-9 pr-3 text-sm bg-white border border-gray-200 rounded-lg text-gray-900 placeholder:text-gray-400 outline-none focus:border-brand-200 focus:shadow-[0_0_0_3px_rgba(255,121,24,0.18)] transition-shadow"
-        />
-      </div>
-
-      {/* All Lucide icons */}
-      <Card className="mb-6">
-        <CardContent>
-          <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">
-            {q ? `${names.length.toLocaleString()} matching` : `All icons · ${names.length.toLocaleString()}`}
-          </div>
-          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-10 gap-3">
-            {names.map((name) => {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              const Cmp = (LucideIcons as unknown as Record<string, React.ComponentType<any>>)[name];
+        {/* Collapsible scale reference */}
+        {scaleOpen && (
+          <div className="mt-5 grid grid-cols-5 sm:grid-cols-9 gap-2">
+            {[12, 14, 16, 18, 20, 24, 32, 40, 48].map((s) => {
+              const rs = recommendedStroke(s);
               return (
                 <button
-                  key={name}
+                  key={s}
                   type="button"
-                  onClick={() => navigator.clipboard?.writeText(name)}
-                  title={`Click to copy: ${name}`}
-                  className="group flex flex-col items-center gap-2 p-3 rounded-md border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors outline-none focus-visible:border-brand-300"
+                  onClick={() => { setSize(s); setAutoStroke(true); }}
+                  className="group flex flex-col items-center gap-1 py-2 rounded-md hover:bg-gray-50 transition-colors"
                 >
-                  <Cmp style={previewStyle} {...previewSvgProps} />
-                  <span className="text-[10px] text-gray-500 font-mono truncate w-full text-center">{name}</span>
+                  <span className="flex items-center justify-center h-10 w-10 text-gray-700">
+                    <Stars01 style={{ width: s, height: s }} strokeWidth={rs} />
+                  </span>
+                  <span className="text-[10px] font-mono text-gray-500">{s} · {rs}</span>
                 </button>
               );
             })}
           </div>
-          {names.length === 0 && (
-            <div className="py-10 text-center text-sm text-gray-500">No icons match &quot;{query}&quot;.</div>
-          )}
-        </CardContent>
-      </Card>
+        )}
+      </div>
 
-      <p className="text-xs text-gray-500 max-w-prose">
-        Import any icon by its name from <code className="font-mono text-[11px] bg-gray-100 px-1.5 py-0.5 rounded">@/icons</code> or <code className="font-mono text-[11px] bg-gray-100 px-1.5 py-0.5 rounded">lucide-react</code>. Tree-shaking means only the icons you reference ship in the final bundle.
+      {/* Grid — no card chrome, just whitespace and icons */}
+      <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-12 gap-4">
+        {names.map((name) => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const Cmp = (LucideIcons as unknown as Record<string, React.ComponentType<any>>)[name];
+          return (
+            <button
+              key={name}
+              type="button"
+              onClick={() => navigator.clipboard?.writeText(name)}
+              title={`${name} — click to copy`}
+              className="group flex items-center justify-center aspect-square rounded-md hover:bg-gray-50 transition-colors outline-none focus-visible:bg-gray-50 focus-visible:ring-1 focus-visible:ring-gray-900"
+            >
+              <Cmp style={previewStyle} {...previewSvgProps} />
+            </button>
+          );
+        })}
+      </div>
+
+      {names.length === 0 && (
+        <div className="py-20 text-center text-sm text-gray-500">No icons match &quot;{query}&quot;.</div>
+      )}
+
+      <p className="mt-10 text-xs text-gray-400">
+        Import by name from <code className="font-mono text-[11px] text-gray-600">@/icons</code>. Tree-shaken.
       </p>
     </section>
   );
