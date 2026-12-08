@@ -1468,7 +1468,8 @@ function IconsPage() {
         <div className="pointer-events-auto mx-auto max-w-[1200px]">
           {/* Collapsible scale reference — sits ABOVE the bar, same width */}
           {scaleOpen && (
-            <div className="mb-2 rounded-xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-lg px-4 py-3">
+            <div className="mb-2 rounded-xl border border-gray-100 bg-white/95 backdrop-blur-md px-4 py-3
+                            shadow-[0_32px_80px_-24px_rgba(16,24,40,0.22),0_12px_32px_-8px_rgba(16,24,40,0.10)]">
               <div className="grid grid-cols-5 sm:grid-cols-9 gap-2">
                 {[12, 14, 16, 18, 20, 24, 32, 40, 48].map((s) => {
                   const rs = recommendedStroke(s);
@@ -1490,8 +1491,10 @@ function IconsPage() {
             </div>
           )}
 
-          {/* The bar itself */}
-          <div className="rounded-2xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-lg px-5 py-3.5">
+          {/* The bar itself — two-layer soft drop: a close shadow grounds
+              the surface, a wide low-opacity ambient gives it lift */}
+          <div className="rounded-2xl border border-gray-100 bg-white/95 backdrop-blur-md px-5 py-3.5
+                          shadow-[0_32px_80px_-24px_rgba(16,24,40,0.22),0_12px_32px_-8px_rgba(16,24,40,0.10)]">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               {/* Search */}
               <div className="relative flex-1 min-w-[220px] max-w-md">
