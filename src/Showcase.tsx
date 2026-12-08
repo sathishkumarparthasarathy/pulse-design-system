@@ -1349,8 +1349,35 @@ function GradientsPage() {
   );
 }
 
+/* ---------------- Icons page ---------------- */
+
+type IconColor = {
+  key: string;
+  label: string;
+  value: string; // CSS color
+  swatch: string; // Tailwind bg class for the swatch chip
+};
+
+const ICON_COLORS: readonly IconColor[] = [
+  { key: "gray-900",    label: "Gray 900",    value: "#121926",            swatch: "bg-gray-900" },
+  { key: "gray-700",    label: "Gray 700",    value: "#364152",            swatch: "bg-gray-700" },
+  { key: "gray-500",    label: "Gray 500",    value: "#697586",            swatch: "bg-gray-500" },
+  { key: "gray-400",    label: "Gray 400",    value: "#9AA4B2",            swatch: "bg-gray-400" },
+  { key: "brand-500",   label: "Brand",       value: "#FF7918",            swatch: "bg-brand-500" },
+  { key: "success-600", label: "Success",     value: "#079455",            swatch: "bg-success-600" },
+  { key: "warning-600", label: "Warning",     value: "#DC6803",            swatch: "bg-warning-600" },
+  { key: "error-600",   label: "Error",       value: "#D92D20",            swatch: "bg-error-600" },
+  { key: "white",       label: "White",       value: "#FFFFFF",            swatch: "bg-white border border-gray-200" },
+];
+
+const ICON_SIZE_PRESETS = [16, 20, 24, 28, 32, 40, 48];
+
 function IconsPage() {
   const [query, setQuery] = React.useState("");
+  const [size, setSize] = React.useState(24);
+  const [stroke, setStroke] = React.useState(2);
+  const [color, setColor] = React.useState<IconColor>(ICON_COLORS[1]); // gray-700 default
+
   const q = query.trim().toLowerCase();
   const names = (Object.keys(iconRegistry) as IconName[]).filter((n) =>
     q === "" ? true : n.toLowerCase().includes(q)
@@ -1365,12 +1392,128 @@ function IconsPage() {
     { name: "LinkedInColor",  Cmp: LinkedInColor },
   ];
   const filteredBrand = brandMarks.filter((b) => (q === "" ? true : b.name.toLowerCase().includes(q)));
+
+  const previewStyle: React.CSSProperties = { width: size, height: size, color: color.value };
+  const previewSvgProps = { strokeWidth: stroke };
+
   return (
     <section data-page="icons">
       <PageHeader
         title="Icons"
-        subtitle={`Lucide (MIT) · ${Object.keys(iconRegistry).length} curated + ${brandMarks.length} brand marks · all 1,500 Lucide icons available via @/icons · 2px stroke · 24×24`}
+        subtitle={`Lucide (MIT) · ${Object.keys(iconRegistry).length} curated + ${brandMarks.length} brand marks · all 1,500 Lucide icons available via @/icons`}
       />
+
+      {/* Playground — size, stroke, color drive every icon in the grid */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs p-5 mb-6">
+        <div className="flex items-baseline justify-between gap-4 mb-4">
+          <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Playground</div>
+          <code className="font-mono text-[11px] text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded">
+            {`<Icon size={${size}} strokeWidth={${stroke}} color="${color.key}" />`}
+          </code>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_auto] gap-5 items-start">
+          {/* Size */}
+          <div>
+            <div className="flex items-baseline justify-between mb-2">
+              <label htmlFor="icon-size" className="text-xs font-semibold text-gray-700">Size</label>
+              <code className="font-mono text-[11px] text-gray-500">{size}px</code>
+            </div>
+            <input
+              id="icon-size"
+              type="range"
+              min={12}
+              max={64}
+              step={2}
+              value={size}
+              onChange={(e) => setSize(Number(e.target.value))}
+              className="w-full accent-gray-900"
+            />
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {ICON_SIZE_PRESETS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setSize(p)}
+                  className={cn(
+                    "h-6 px-2 rounded text-[11px] font-mono border transition-colors",
+                    size === p
+                      ? "bg-gray-900 text-white border-gray-900"
+                      : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
+                  )}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Stroke */}
+          <div>
+            <div className="flex items-baseline justify-between mb-2">
+              <label htmlFor="icon-stroke" className="text-xs font-semibold text-gray-700">Stroke</label>
+              <code className="font-mono text-[11px] text-gray-500">{stroke}</code>
+            </div>
+            <input
+              id="icon-stroke"
+              type="range"
+              min={1}
+              max={3}
+              step={0.25}
+              value={stroke}
+              onChange={(e) => setStroke(Number(e.target.value))}
+              className="w-full accent-gray-900"
+            />
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[1, 1.5, 2, 2.5, 3].map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setStroke(p)}
+                  className={cn(
+                    "h-6 px-2 rounded text-[11px] font-mono border transition-colors",
+                    stroke === p
+                      ? "bg-gray-900 text-white border-gray-900"
+                      : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
+                  )}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Preview */}
+          <div className="justify-self-start lg:justify-self-end flex items-center justify-center min-w-[120px] h-[120px] rounded-lg border border-gray-200 bg-gray-50">
+            <Stars01 style={previewStyle} {...previewSvgProps} />
+          </div>
+        </div>
+
+        {/* Color swatches */}
+        <div className="mt-5 pt-5 border-t border-gray-100">
+          <div className="text-xs font-semibold text-gray-700 mb-2">Color</div>
+          <div className="flex flex-wrap gap-2">
+            {ICON_COLORS.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                onClick={() => setColor(c)}
+                aria-label={c.label}
+                title={c.label}
+                className={cn(
+                  "flex items-center gap-1.5 h-7 pl-1.5 pr-2.5 rounded-md border text-[11px] font-mono transition-colors",
+                  color.key === c.key
+                    ? "border-gray-900 bg-gray-50 text-gray-900"
+                    : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+                )}
+              >
+                <span className={cn("h-4 w-4 rounded-full shrink-0", c.swatch)} />
+                {c.key}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {/* Search */}
       <div className="relative mb-6 max-w-md">
@@ -1399,7 +1542,7 @@ function IconsPage() {
                   title={`Click to copy: ${name}`}
                   className="group flex flex-col items-center gap-2 p-3 rounded-md border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors outline-none focus-visible:border-brand-300"
                 >
-                  <Cmp className="h-5 w-5 text-gray-700 group-hover:text-gray-900" />
+                  <Cmp style={previewStyle} {...previewSvgProps} />
                   <span className="text-[10px] text-gray-500 font-mono truncate w-full text-center">{name}</span>
                 </button>
               );
@@ -1411,11 +1554,11 @@ function IconsPage() {
         </CardContent>
       </Card>
 
-      {/* Brand / OAuth marks */}
+      {/* Brand / OAuth marks — color is inherent, size applies */}
       {filteredBrand.length > 0 && (
         <Card className="mb-6">
           <CardContent>
-            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">Brand marks · full color</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">Brand marks · full color · size follows the playground</div>
             <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-10 gap-3">
               {filteredBrand.map(({ name, Cmp }) => (
                 <button
@@ -1425,7 +1568,7 @@ function IconsPage() {
                   title={`Click to copy: ${name}`}
                   className="group flex flex-col items-center gap-2 p-3 rounded-md border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors outline-none focus-visible:border-brand-300"
                 >
-                  <Cmp className="h-5 w-5" />
+                  <Cmp style={{ width: size, height: size }} />
                   <span className="text-[10px] text-gray-500 font-mono truncate w-full text-center">{name}</span>
                 </button>
               ))}
