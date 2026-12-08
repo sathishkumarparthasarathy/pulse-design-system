@@ -28,10 +28,15 @@ const REPO = path.resolve(HERE, "..");
 const DIST = path.join(HERE, "dist");
 const OUT = path.join(DIST, "project");
 
+// Catalogue order on the artifact page. Mirrors the PULSE site's nav:
+// the supported Components first, then the Other shelf, then the parked
+// P1 batch. Keep in step with design-system/previews/ @dsCard groups.
 const COMPONENTS = [
-  "Button", "ButtonGroup", "SocialButton", "CloseButton",
-  "Badge", "BadgeGroup", "StatusPill", "Input", "Card",
-  "Avatar", "Tooltip",
+  // Components — the supported set, as the PULSE site groups them
+  "Button", "Tooltip", "Card", "Popover", "Dialog", "Toast",
+  // Parked for the P1 batch — kept only because Popover and Dialog
+  // build their form examples from Input and Field.
+  "Input",
 ];
 
 const git = (...args) =>
@@ -105,7 +110,15 @@ const built = await esbuild.build({
   globalName: "__PULSE__",
   target: ["es2019"],
   jsx: "automatic",
-  define: { "process.env.NODE_ENV": '"production"' },
+  // The bundle is a classic script, so `import.meta` does not exist at
+  // runtime. Vite's `import.meta.env` flags are folded in here instead —
+  // PROD true switches off the sources' dev-only warnings.
+  define: {
+    "process.env.NODE_ENV": '"production"',
+    "import.meta.env.PROD": "true",
+    "import.meta.env.DEV": "false",
+    "import.meta.env.MODE": '"production"',
+  },
   plugins: [pageGlobals],
   alias: { "@": path.join(REPO, "src") },
   loader: { ".js": "jsx" },
@@ -141,6 +154,78 @@ for (const dir of fs.readdirSync(path.join(HERE, "previews"))) {
   fs.copyFileSync(src, path.join(OUT, "components", dir, "preview.html"));
 }
 log("previews copied");
+
+/* ── 3b · the Gradients card, generated from gradients.ts ──────── */
+
+{
+  const { renderGradientsCard } = await import("./src/gradients-card.mjs");
+  const tmp = path.join(HERE, "src/.gradients.mjs");
+  await esbuild.build({
+    entryPoints: [path.join(REPO, "src/tokens/primitives/gradients.ts")],
+    bundle: true, format: "esm", outfile: tmp, platform: "neutral",
+  });
+  const { gradients } = await import(tmp + "?t=" + Date.now());
+  fs.rmSync(tmp, { force: true });
+  fs.mkdirSync(path.join(OUT, "components/Gradients"), { recursive: true });
+  fs.writeFileSync(
+    path.join(OUT, "components/Gradients/preview.html"),
+    renderGradientsCard(gradients)
+  );
+  log("Gradients card generated —", Object.keys(gradients).length, "compositions");
+}
+
+/* ── 3c · Icons card — stamp the real registry count into its marker ── */
+
+{
+  const tmp = path.join(HERE, "src/.icons.mjs");
+  const stub = {
+    name: "react-stub",
+    setup(b) {
+      const f = /^(react|react\/jsx-runtime|react\/jsx-dev-runtime)$/;
+      b.onResolve({ filter: f }, (a) => ({ path: a.path, namespace: "rs" }));
+      b.onLoad({ filter: /.*/, namespace: "rs" }, (a) => ({
+        contents: a.path === "react"
+          ? "module.exports={createElement:()=>null,forwardRef:(f)=>f};"
+          : "module.exports={jsx:()=>null,jsxs:()=>null,Fragment:null};",
+        loader: "js",
+      }));
+    },
+  };
+  await esbuild.build({
+    entryPoints: [path.join(REPO, "src/icons/index.tsx")],
+    bundle: true, format: "esm", outfile: tmp, jsx: "automatic",
+    plugins: [stub], alias: { "@": path.join(REPO, "src") },
+    define: { "process.env.NODE_ENV": '"production"' },
+  });
+  const { icons } = await import(tmp + "?t=" + Date.now());
+  fs.rmSync(tmp, { force: true });
+  // The site's Icons page browses the whole Lucide library with a
+  // playground; the bundle carries only the curated registry, so the card
+  // shows an even sample of 50 and states the real totals.
+  const lucide = await import("lucide-react");
+  const SKIP = new Set(["createLucideIcon", "icons", "IconNode", "LucideIcon", "LucideProps", "Icon", "default"]);
+  const lucideNames = Object.keys(lucide).filter((n) => {
+    if (SKIP.has(n) || !/^[A-Z]/.test(n)) return false;
+    if (n.endsWith("Icon") && n !== "Icon") return false;
+    const C = lucide[n];
+    return typeof C === "object" || typeof C === "function";
+  });
+
+  const registry = Object.keys(icons);
+  const want = Math.min(50, registry.length);
+  const step = registry.length / want;
+  const sample = Array.from({ length: want }, (_, i) => registry[Math.floor(i * step)]);
+
+  const card = path.join(OUT, "components/Icons/preview.html");
+  let text = fs.readFileSync(card, "utf8");
+  text = text.replace('["__ICON_SAMPLE__"]', JSON.stringify(sample));
+  text = text.replace('{"__ICON_TOTALS__": 0}',
+    JSON.stringify({ curated: registry.length, lucide: lucideNames.length }));
+  const lines = text.split("\n");
+  lines[0] = `<!-- @dsCard group="Foundations" height=360 subtitle="Lucide (MIT) \u00b7 ${lucideNames.length.toLocaleString()} icons \u00b7 ${registry.length} curated \u00b7 stroke follows size, 2px at 24" -->`;
+  fs.writeFileSync(card, lines.join("\n"));
+  log("Icons card —", want, "sampled from", registry.length, "curated of", lucideNames.length, "Lucide");
+}
 
 /* ── 4 · components/bundle.css ─────────────────────────────────── */
 

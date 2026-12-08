@@ -11,8 +11,14 @@ import * as React from "react";
 /* ─── Button ──────────────────────────────────────────────────────── */
 
 export type ButtonHierarchy =
+  /** gray-900 solid — the default commit action in product UI. */
   | "primary"
-  | "primary-gradient"
+  /** Brand gradient. Marketing surfaces only. */
+  | "primary-brand"
+  /** Flat brand-600. Marketing surfaces only. */
+  | "primary-brand-solid"
+  /** Glossy three-stop brand gradient, 26px pill. Marketing hero, one per screen. */
+  | "primary-hero"
   | "secondary-navy"
   | "secondary-gray"
   | "secondary-color"
@@ -53,142 +59,6 @@ export declare const buttonVariants: (opts?: {
   fullWidth?: boolean;
   className?: string;
 }) => string;
-
-/* ─── ButtonGroup ─────────────────────────────────────────────────── */
-
-export interface ButtonGroupProps extends React.HTMLAttributes<HTMLDivElement> {
-  size?: ButtonSize;
-  /** "single" behaves as a radiogroup, "multiple" as checkboxes. Default: "single". */
-  mode?: "single" | "multiple";
-  /** Uncontrolled initial value. An array when mode is "multiple". */
-  defaultValue?: string | string[];
-  /** Controlled value. */
-  value?: string | string[];
-  onValueChange?: (value: string | string[]) => void;
-  disabled?: boolean;
-}
-export declare const ButtonGroup: React.ForwardRefExoticComponent<
-  ButtonGroupProps & React.RefAttributes<HTMLDivElement>
->;
-
-export interface ButtonGroupItemProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value"> {
-  /** Stable identity within the group. Required. */
-  value: string;
-  iconOnly?: boolean;
-  leadingIcon?: React.ReactNode;
-  trailingIcon?: React.ReactNode;
-}
-/** Throws outside a ButtonGroup — size, mode and selection come from context. */
-export declare const ButtonGroupItem: React.ForwardRefExoticComponent<
-  ButtonGroupItemProps & React.RefAttributes<HTMLButtonElement>
->;
-
-/* ─── SocialButton ────────────────────────────────────────────────── */
-
-export type SocialProvider =
-  | "google" | "apple" | "github" | "x" | "facebook" | "microsoft" | "linkedin";
-
-export interface SocialButtonProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
-  provider: SocialProvider;
-  /** "default" = white surface; "brand" = the provider's own ground. Default: "default". */
-  mode?: "default" | "brand";
-  size?: "sm" | "md" | "lg" | "xl";
-  /** Renders an <a> instead of a <button>, for an OAuth redirect. */
-  href?: string;
-  /** Overrides the default "Sign in with <Provider>" label. */
-  children?: React.ReactNode;
-  fullWidth?: boolean;
-}
-export declare const SocialButton: React.ForwardRefExoticComponent<
-  SocialButtonProps & React.RefAttributes<HTMLButtonElement>
->;
-
-/* ─── CloseButton ─────────────────────────────────────────────────── */
-
-export interface CloseButtonProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
-  /** Heights 32 / 36 / 40 / 44px. Default: "md". */
-  size?: "sm" | "md" | "lg" | "xl";
-  /** Default: "gray". "brand" for brand-tinted grounds, "ghost" drops the hover fill. */
-  theme?: "gray" | "brand" | "ghost";
-  /** Default: "Close". */
-  "aria-label"?: string;
-}
-export declare const CloseButton: React.ForwardRefExoticComponent<
-  CloseButtonProps & React.RefAttributes<HTMLButtonElement>
->;
-
-/* ─── Badge ───────────────────────────────────────────────────────── */
-
-export type BadgeTone =
-  | "gray" | "brand" | "error" | "warning" | "success"
-  | "blue" | "indigo" | "purple" | "pink" | "ai";
-
-export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  /** Default: "pill-color". */
-  variant?: "pill-color" | "pill-outline" | "badge-color" | "badge-modern";
-  /** Default: "gray". */
-  tone?: BadgeTone;
-  /** Heights 22 / 24 / 28px. Default: "md". */
-  size?: "sm" | "md" | "lg";
-  /** Leading dot in the tone's 500 step. */
-  dot?: boolean;
-  /** Icon element; sized to 12px by the badge. */
-  leadingIcon?: React.ReactNode;
-  trailingIcon?: React.ReactNode;
-}
-export declare const Badge: React.ForwardRefExoticComponent<
-  BadgeProps & React.RefAttributes<HTMLSpanElement>
->;
-
-/* ─── BadgeGroup ──────────────────────────────────────────────────── */
-
-export type BadgeGroupTheme = BadgeTone;
-export type BadgeGroupSize = "md" | "lg";
-export type BadgeGroupVariant = "pill-color" | "pill-outline" | "badge-color" | "modern";
-
-export interface BadgeGroupProps extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
-  /** Default: "pill-color". */
-  variant?: BadgeGroupVariant;
-  /** Default: "brand". */
-  theme?: BadgeGroupTheme;
-  /** Heights 28 / 36px. Default: "md". */
-  size?: BadgeGroupSize;
-  /** Text inside the addon pill. Required. */
-  addonText: React.ReactNode;
-  /** The message beside the addon. Required. */
-  children: React.ReactNode;
-  /** Which side the addon sits on. Default: "leading". */
-  align?: "leading" | "trailing";
-  trailingIcon?: React.ReactNode;
-  /** Dot inside the addon — only rendered by the "modern" variant. */
-  dot?: boolean;
-  /** Renders the whole group as an anchor. */
-  href?: string;
-  as?: "div" | "a" | "button";
-}
-export declare const BadgeGroup: React.ForwardRefExoticComponent<
-  BadgeGroupProps & React.RefAttributes<HTMLElement>
->;
-
-/* ─── StatusPill ──────────────────────────────────────────────────── */
-
-export type StatusKind = "approved" | "declined" | "review" | "ai" | "neutral";
-
-export interface StatusPillProps extends React.HTMLAttributes<HTMLSpanElement> {
-  status: StatusKind;
-  /** Overrides the status's own label. Add detail; never rename the state. */
-  label?: string;
-  /** Default: "modern" (white surface). "soft" uses the tinted ground. */
-  variant?: "modern" | "soft";
-  /** Default: "md". */
-  size?: "sm" | "md" | "lg";
-}
-export declare const StatusPill: React.ForwardRefExoticComponent<
-  StatusPillProps & React.RefAttributes<HTMLSpanElement>
->;
 
 /* ─── Input, Label, HelperText, Field ─────────────────────────────── */
 
@@ -248,8 +118,12 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   elevation?: "flat" | "xs" | "sm" | "md" | "lg";
   /** Default: "xl" (12px). */
   radius?: "md" | "lg" | "xl" | "2xl";
-  /** Adds a hover lift and a pointer cursor. */
+  /** Adds a pointer cursor and a motion-safe hover lift. */
   interactive?: boolean;
+  /** Where the hover lift lands. Ignored unless `interactive`. Default: "md". */
+  hoverElevation?: "sm" | "md" | "lg" | "xl" | "glow-brand";
+  /** Sunken state — inner shadow and a gray-50 ground. For toggles and drag wells. */
+  pressed?: boolean;
 }
 export declare const Card: React.ForwardRefExoticComponent<
   CardProps & React.RefAttributes<HTMLDivElement>
@@ -272,58 +146,6 @@ export declare const CardContent: React.ForwardRefExoticComponent<
 /** px-6 py-4, top hairline, gray-50 ground. */
 export declare const CardFooter: React.ForwardRefExoticComponent<
   React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement>
->;
-
-/* ─── Avatar ──────────────────────────────────────────────────────── */
-
-export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type AvatarShape = "circle" | "square";
-export type AvatarStatus = "online" | "busy" | "away" | "offline";
-
-export interface AvatarProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> {
-  /** 24 / 32 / 40 / 48 / 56 / 64 / 96px. Default: "md". */
-  size?: AvatarSize;
-  /** Default: "circle". */
-  shape?: AvatarShape;
-  /** Draws a 2px white ring. AvatarGroup sets this on its children. */
-  bordered?: boolean;
-  src?: string;
-  alt?: string;
-  /** Drives the initials, the hashed background colour and the aria-label. */
-  name?: string;
-  /** Status dot at the bottom-right. */
-  status?: AvatarStatus;
-}
-export declare const Avatar: React.ForwardRefExoticComponent<
-  AvatarProps & React.RefAttributes<HTMLSpanElement>
->;
-
-export interface AvatarGroupProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Applied to every child. Default: "md". */
-  size?: AvatarSize;
-  /** Avatars rendered before the overflow pill. Default: 4. */
-  max?: number;
-  /** Real total, when it exceeds the children rendered. Drives the "+N" pill. */
-  total?: number;
-}
-export declare const AvatarGroup: React.ForwardRefExoticComponent<
-  AvatarGroupProps & React.RefAttributes<HTMLDivElement>
->;
-
-export interface AvatarProfileProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
-  avatarProps?: AvatarProps;
-  /** The name line. Required. */
-  title: React.ReactNode;
-  /** Role, email or other supporting line. */
-  subtitle?: React.ReactNode;
-  /** Trailing slot — a menu button, a badge. */
-  trailing?: React.ReactNode;
-  size?: AvatarSize;
-}
-export declare const AvatarProfile: React.ForwardRefExoticComponent<
-  AvatarProfileProps & React.RefAttributes<HTMLDivElement>
 >;
 
 /* ─── Tooltip ─────────────────────────────────────────────────────── */
@@ -401,3 +223,135 @@ export declare const XColor: React.FC<React.SVGProps<SVGSVGElement>>;
 export declare const FacebookColor: React.FC<React.SVGProps<SVGSVGElement>>;
 export declare const MicrosoftColor: React.FC<React.SVGProps<SVGSVGElement>>;
 export declare const LinkedInColor: React.FC<React.SVGProps<SVGSVGElement>>;
+
+/* ─── Popover ─────────────────────────────────────────────────────── */
+
+export type PopoverSize = "sm" | "md" | "lg";
+
+export interface PopoverContentProps {
+  /** Widths 224 / 288 / 320px. Default: "md". */
+  size?: PopoverSize;
+  /** Show the arrow pointer. Default: false. */
+  withArrow?: boolean;
+  /** Default: 8. */
+  sideOffset?: number;
+  side?: "top" | "right" | "bottom" | "left";
+  /** Default: "center". */
+  align?: "start" | "center" | "end";
+  className?: string;
+  children?: React.ReactNode;
+}
+
+export declare const Popover: React.FC<any>;
+export declare const PopoverTrigger: React.FC<any>;
+export declare const PopoverAnchor: React.FC<any>;
+export declare const PopoverClose: React.FC<any>;
+export declare const PopoverContent: React.ForwardRefExoticComponent<any>;
+export declare const PopoverHeader: React.ForwardRefExoticComponent<any>;
+export declare const PopoverTitle: React.ForwardRefExoticComponent<any>;
+export declare const PopoverDescription: React.ForwardRefExoticComponent<any>;
+export declare const PopoverFooter: React.ForwardRefExoticComponent<any>;
+
+/* ─── Dialog ──────────────────────────────────────────────────────── */
+
+export type DialogSize = "sm" | "md" | "lg" | "xl";
+export type DialogIntent = "default" | "destructive";
+
+/**
+ * Where focus lands when the dialog opens.
+ *  - "primary" — last footer button; Enter commits. Default for intent "default".
+ *  - "cancel"  — first footer button; Enter backs out. Default for "destructive".
+ *  - "close"   — the top-right X.
+ *  - a ref     — focus a body field instead.
+ *  - false     — let Radix choose.
+ */
+export type DialogInitialFocus =
+  | "primary" | "cancel" | "close"
+  | React.RefObject<HTMLElement>
+  | false;
+
+export interface DialogContentProps {
+  /** Max widths 400 / 480 / 600 / 720px. Default: "md". */
+  size?: DialogSize;
+  /**
+   * "destructive" turns the title red, defaults the header icon to the error
+   * intent, and moves initial focus to Cancel. Pair with destructive-primary.
+   */
+  intent?: DialogIntent;
+  /** Hide the top-right close button. Default: false. */
+  hideClose?: boolean;
+  initialFocus?: DialogInitialFocus;
+  /** Block Esc and overlay dismissal. The X still closes. Set once the form is dirty. */
+  preventClose?: boolean;
+  /** Fired when a dismissal was blocked by `preventClose`. */
+  onClosePrevented?: () => void;
+  /** Async commit in flight — blocks dismissal, sets aria-busy, runs a top progress bar. */
+  isSubmitting?: boolean;
+  className?: string;
+  children?: React.ReactNode;
+}
+
+export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Optional glyph above the title, for status moments. Omit on plain forms. */
+  icon?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  /** Intent colouring for the icon. Default: "gray". */
+  iconIntent?: string;
+  /** Icon treatment. Default: "outline". Also "light" and "modern". */
+  iconTheme?: string;
+}
+
+export interface DialogTitleProps {
+  /** Default inherits the Dialog's intent. */
+  tone?: "default" | "destructive";
+  className?: string;
+  children?: React.ReactNode;
+}
+
+export declare const Dialog: React.FC<any>;
+export declare const DialogTrigger: React.FC<any>;
+export declare const DialogClose: React.FC<any>;
+export declare const DialogPortal: React.FC<any>;
+export declare const DialogOverlay: React.ForwardRefExoticComponent<any>;
+export declare const DialogContent: React.ForwardRefExoticComponent<any>;
+export declare const DialogHeader: React.ForwardRefExoticComponent<any>;
+export declare const DialogTitle: React.ForwardRefExoticComponent<any>;
+export declare const DialogDescription: React.ForwardRefExoticComponent<any>;
+/** The only part that scrolls. Header and footer stay put. */
+export declare const DialogBody: React.ForwardRefExoticComponent<any>;
+export declare const DialogFooter: React.ForwardRefExoticComponent<any>;
+
+/* ─── Toast ───────────────────────────────────────────────────────── */
+
+export type ToastIntent = "info" | "success" | "warning" | "error" | "neutral";
+export type ToastLayout = "compact" | "full";
+
+export interface ToastProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Drives the leading icon and its colour. "neutral" hides the icon. Default: "info". */
+  intent?: ToastIntent;
+  /** Bold leading phrase — "Approved." */
+  subject?: React.ReactNode;
+  /** The rest of the message, in gray-600. */
+  message?: React.ReactNode;
+  /** "compact" hugs content up to 560px (default); "full" fills its container. */
+  layout?: ToastLayout;
+  /** "loading" shows a spinner and hides close; "busy" disables the action. */
+  state?: "default" | "loading" | "busy";
+  /** Allow two lines and top-align the icon. */
+  wrap?: boolean;
+  /** `×N` pill for deduped toasts. */
+  count?: number;
+  /** Divider-separated action on the right. */
+  action?: React.ReactNode;
+  /** "text" (default) or "primary", which inlines a real Button. */
+  actionVariant?: "text" | "primary";
+  onAction?: () => void;
+  /** Passing this makes the close button appear. */
+  onClose?: () => void;
+}
+/** Visual only — timers, stacking and dismissal live in your own manager. */
+export declare const Toast: React.ForwardRefExoticComponent<
+  ToastProps & React.RefAttributes<HTMLDivElement>
+>;
+
+/** In the bundle because Dialog's header uses it; no card of its own. */
+export declare const FeaturedIcon: React.ForwardRefExoticComponent<any>;

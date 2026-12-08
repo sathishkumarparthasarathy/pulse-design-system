@@ -1,0 +1,75 @@
+<!-- @dsCard group="Components" height=460 subtitle="Radix modal · 4 sizes · destructive intent · focus and dismiss control" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Dialog</title></head>
+<body>
+<div id="root"></div>
+<script>
+(function () {
+  var e = React.createElement;
+  var P = window.PULSE;
+  var Dialog = P.Dialog, Trigger = P.DialogTrigger, Content = P.DialogContent,
+      Header = P.DialogHeader, Title = P.DialogTitle, Desc = P.DialogDescription,
+      Body = P.DialogBody, Footer = P.DialogFooter, Close = P.DialogClose;
+  var Button = P.Button, Field = P.Field, Input = P.Input, Trash = P.Trash;
+
+  function Label(props) {
+    return e('div', { className: 'text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2.5' }, props.children);
+  }
+
+  function Demo() {
+    return e('div', { className: 'p-6' },
+      e(Label, null, 'Triggers — the sm form dialog is shown open'),
+      e('div', { className: 'flex flex-wrap gap-3' },
+        e(Dialog, null,
+          e(Trigger, { asChild: true }, e(Button, { hierarchy: 'secondary-gray' }, 'Medium')),
+          e(Content, { size: 'md' },
+            e(Header, null,
+              e(Title, null, 'Assign this application'),
+              e(Desc, null, 'The assignee is notified straight away.')),
+            e(Body, null, e(Field, { label: 'Analyst', htmlFor: 'd-a' }, e(Input, { id: 'd-a', placeholder: 'Search by name' }))),
+            e(Footer, null,
+              e(Close, { asChild: true }, e(Button, { hierarchy: 'secondary-gray' }, 'Cancel')),
+              e(Button, null, 'Assign')))
+        ),
+        e(Dialog, null,
+          e(Trigger, { asChild: true }, e(Button, { hierarchy: 'destructive-secondary' }, 'Destructive')),
+          e(Content, { size: 'sm', intent: 'destructive' },
+            e(Header, { icon: Trash, iconIntent: 'error' },
+              e(Title, null, 'Delete this decision?'),
+              e(Desc, null, 'The reason codes and the audit trail go with it. This cannot be undone.')),
+            e(Footer, null,
+              e(Close, { asChild: true }, e(Button, { hierarchy: 'secondary-gray' }, 'Keep')),
+              e(Button, { hierarchy: 'destructive-primary' }, 'Delete')))
+        ),
+        e(Dialog, null,
+          e(Trigger, { asChild: true }, e(Button, { hierarchy: 'secondary-gray' }, 'Large')),
+          e(Content, { size: 'lg' },
+            e(Header, null, e(Title, null, 'Adverse action letter')),
+            e(Body, null, e('p', { className: 'text-sm text-gray-600' }, 'Body scrolls; the header and footer stay put.')),
+            e(Footer, null, e(Button, null, 'Send')))
+        )
+      ),
+
+      e(Dialog, { open: true, modal: false },
+        e(Content, { size: 'sm', onInteractOutside: function (ev) { ev.preventDefault(); } },
+          e(Header, null,
+            e(Title, null, 'Change the cutoff score'),
+            e(Desc, null, 'Applies to applications received from tomorrow.')),
+          e(Body, null,
+            e(Field, { label: 'Minimum score', htmlFor: 'd-score', helper: 'Between 500 and 850.' },
+              e(Input, { id: 'd-score', defaultValue: '640' }))),
+          e(Footer, null,
+            e(Button, { hierarchy: 'secondary-gray' }, 'Cancel'),
+            e(Button, null, 'Save')))
+      )
+    );
+  }
+
+  var root = document.getElementById('root');
+  if (ReactDOM.createRoot) ReactDOM.createRoot(root).render(e(Demo));
+  else ReactDOM.render(e(Demo), root);
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Actions" height=470 subtitle="12 hierarchies · 5 sizes · loading, icons, icon-only" -->
+<!-- @dsCard group="Components" height=520 subtitle="14 hierarchies · 5 sizes · gray-900 primary, brand reserved for marketing" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Button</title></head>
@@ -10,27 +10,31 @@
   var P = window.PULSE;
   var Button = P.Button, ArrowRight = P.ArrowRight, Plus = P.Plus, Trash = P.Trash;
 
-  function Row(props) {
-    return e('div', { className: 'flex flex-wrap items-center gap-3' }, props.children);
-  }
   function Label(props) {
     return e('div', { className: 'text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2.5' }, props.children);
   }
   function Block(props) {
-    return e('div', null, e(Label, null, props.title), e(Row, null, props.children));
+    return e('div', null,
+      e(Label, null, props.title),
+      e('div', { className: 'flex flex-wrap items-center gap-3' }, props.children));
   }
 
   function Demo() {
     return e('div', { className: 'flex flex-col gap-6 p-6' },
-      e(Block, { title: 'Hierarchy' },
+      e(Block, { title: 'Product — gray-900 commits, brand stays out of the way' },
         e(Button, { hierarchy: 'primary' }, 'Primary'),
-        e(Button, { hierarchy: 'primary-gradient' }, 'Gradient'),
         e(Button, { hierarchy: 'secondary-navy' }, 'Navy'),
         e(Button, { hierarchy: 'secondary-gray' }, 'Secondary gray'),
         e(Button, { hierarchy: 'secondary-color' }, 'Secondary color'),
         e(Button, { hierarchy: 'tertiary-gray' }, 'Tertiary gray'),
         e(Button, { hierarchy: 'tertiary-color' }, 'Tertiary color'),
+        e(Button, { hierarchy: 'link-gray' }, 'Link gray'),
         e(Button, { hierarchy: 'link-color' }, 'Link color')
+      ),
+      e(Block, { title: 'Marketing only — never inside product UI' },
+        e(Button, { hierarchy: 'primary-brand' }, 'Primary brand'),
+        e(Button, { hierarchy: 'primary-brand-solid' }, 'Brand solid'),
+        e(Button, { hierarchy: 'primary-hero', size: 'xl' }, 'Get started')
       ),
       e(Block, { title: 'Destructive' },
         e(Button, { hierarchy: 'destructive-primary', leadingIcon: e(Trash, null) }, 'Delete'),

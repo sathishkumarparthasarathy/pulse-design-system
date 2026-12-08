@@ -1,0 +1,74 @@
+<!-- @dsCard group="Components" height=420 subtitle="Radix-backed floating surface · 3 sizes · header/footer slots" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Popover</title></head>
+<body>
+<div id="root"></div>
+<script>
+(function () {
+  var e = React.createElement;
+  var P = window.PULSE;
+  var Popover = P.Popover, Trigger = P.PopoverTrigger, Content = P.PopoverContent,
+      Header = P.PopoverHeader, Title = P.PopoverTitle, Desc = P.PopoverDescription,
+      Footer = P.PopoverFooter, Close = P.PopoverClose;
+  var Button = P.Button, Input = P.Input, Field = P.Field, Search = P.Search;
+
+  function Label(props) {
+    return e('div', { className: 'text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2.5' }, props.children);
+  }
+
+  function Demo() {
+    return e('div', { className: 'flex flex-col gap-6 p-6' },
+      e('div', null,
+        e(Label, null, 'Open any trigger'),
+        e('div', { className: 'flex flex-wrap items-start gap-3' },
+          e(Popover, { open: true, modal: false },
+            e(Trigger, { asChild: true }, e(Button, { hierarchy: 'secondary-gray' }, 'Form in a popover')),
+            e(Content, { align: 'start', onInteractOutside: function (ev) { ev.preventDefault(); }, onOpenAutoFocus: function (ev) { ev.preventDefault(); } },
+              e(Header, null,
+                e(Title, null, 'Adjust the cutoff'),
+                e(Desc, null, 'Applies to new applications only.')),
+              e(Field, { label: 'Minimum score', htmlFor: 'pop-score' },
+                e(Input, { id: 'pop-score', size: 'sm', defaultValue: '640' })),
+              e(Footer, null,
+                e(Close, { asChild: true }, e(Button, { size: 'sm', hierarchy: 'secondary-gray' }, 'Cancel')),
+                e(Button, { size: 'sm' }, 'Apply')))
+          ),
+          e(Popover, null,
+            e(Trigger, { asChild: true }, e(Button, { hierarchy: 'secondary-gray' }, 'Small')),
+            e(Content, { size: 'sm' },
+              e(Title, null, 'Small'),
+              e(Desc, { className: 'mt-1' }, 'w-56 · 12px padding. Enough for one short message.'))
+          ),
+          e(Popover, null,
+            e(Trigger, { asChild: true }, e(Button, { hierarchy: 'secondary-gray' }, 'Large, with arrow')),
+            e(Content, { size: 'lg', withArrow: true },
+              e(Title, null, 'Large'),
+              e(Desc, { className: 'mt-1' }, 'w-80 · the arrow is opt-in, off by default.'))
+          )
+        )
+      ),
+      e('div', { className: 'pt-48' },
+        e(Label, null, 'Combobox rows — plain buttons, never DropdownItem'),
+        e('div', { className: 'w-72 rounded-lg border border-gray-200 bg-white p-4 shadow-lg' },
+          e(Input, { size: 'sm', placeholder: 'Search members', leadingIcon: e(Search, null) }),
+          e('div', { className: 'mt-2 flex flex-col' },
+            ['Priya Raman', 'Dana Okoro', 'Marcus Lee'].map(function (n) {
+              return e('button', {
+                key: n, type: 'button',
+                className: 'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50 text-left'
+              }, n);
+            })
+          )
+        )
+      )
+    );
+  }
+
+  var root = document.getElementById('root');
+  if (ReactDOM.createRoot) ReactDOM.createRoot(root).render(e(Demo));
+  else ReactDOM.render(e(Demo), root);
+})();
+</script>
+</body>
+</html>

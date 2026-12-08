@@ -1,4 +1,4 @@
-<!-- @dsCard group="Containers" height=360 subtitle="Header / Content / Footer · 5 elevations · 4 radii" -->
+<!-- @dsCard group="Components" height=360 subtitle="Header / Content / Footer · 5 elevations · 4 radii" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Card</title></head>
@@ -10,7 +10,7 @@
   var P = window.PULSE;
   var Card = P.Card, CardHeader = P.CardHeader, CardTitle = P.CardTitle,
       CardDescription = P.CardDescription, CardContent = P.CardContent, CardFooter = P.CardFooter,
-      Button = P.Button, StatusPill = P.StatusPill;
+      Button = P.Button;
 
   function Label(props) {
     return e('div', { className: 'text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2.5' }, props.children);
@@ -29,7 +29,10 @@
               e('div', { className: 'text-sm text-gray-600' }, 'Requested'),
               e('div', { className: 'text-display-xs font-semibold text-gray-900' }, '$28,400')
             ),
-            e(StatusPill, { status: 'review' })
+            e('span', {
+            className: 'inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white ' +
+                       'px-2.5 h-6 text-xs font-medium text-warning-700 shadow-xs'
+          }, e('span', { className: 'h-1.5 w-1.5 rounded-full bg-warning-500', 'aria-hidden': true }), 'Review')
           ),
           e(CardFooter, null,
             e(Button, { size: 'sm' }, 'Open decision'),

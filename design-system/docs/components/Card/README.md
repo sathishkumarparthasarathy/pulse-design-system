@@ -26,6 +26,8 @@ The parts, in order. The shell owns the border, radius and overflow; the parts o
 
 - Padding is fixed: header and content `px-6 py-5`, footer `px-6 py-4`. The footer also takes a `bg-gray-50` ground and a top hairline, which is what separates actions from content.
 - `elevation="xs"` and `radius="xl"` are the defaults and should stay the defaults. `md`/`lg` only where cards float over a busy ground; `flat` inside an already-bordered panel.
-- `interactive` adds a hover lift and a pointer — use it only when the whole card is a link or opens something. Then the card needs its own keyboard affordance; a hover-only target is not reachable.
+- `interactive` adds a pointer and a `motion-safe` hover lift — use it only when the whole card is a link or opens something. Then the card needs its own keyboard affordance; a hover-only target is not reachable.
+- `hoverElevation` sets where that lift lands (`sm` … `xl`, or `glow-brand`). It defaults to `md`, one step above the resting `xs`, and is ignored unless `interactive` is set. Keep the one-level step; `glow-brand` is for a single featured card, not a grid.
+- `pressed` sinks the card with an inner shadow and a `gray-50` ground — for an active toggle or a drag well, not for a click that navigates.
 - `CardTitle` renders an `<h3>`. Keep the document's heading order sane around it.
 - A card with only `CardContent` is fine — the header is not required.

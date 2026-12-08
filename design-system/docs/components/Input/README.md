@@ -1,5 +1,10 @@
 The text field, plus the `Label`, `HelperText` and `Field` parts that wrap it into a complete form row.
 
+> **Parked.** This component is not in the PULSE site's navigation. It is
+> queued for the P1 batch from January 2027, so treat it as unavailable for new
+> work until it lands under *Components*. Its guideline below has not been
+> re-checked against the current source.
+
 ## When to use
 
 For every single-line value the user types. `Field` is the normal entry point — it wires the label, the required mark, the hint and the helper or error text together so the three never drift apart.

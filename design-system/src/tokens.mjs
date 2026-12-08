@@ -21,7 +21,7 @@ await build({
 const T = await import(tmp + "?t=" + Date.now());
 
 const {
-  colors, typography, spacing, container, radius, shadow, blur,
+  colors, typography, spacing, container, grid, radius, shadow, blur,
   duration, easing, zIndex,
 } = T;
 
@@ -75,14 +75,42 @@ const SCALE = {
 
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 
+// The scales the PULSE site's Colors page actually shows, in its order.
+// Everything else in colors.ts is reachable from Tailwind but is not
+// promoted, and its usage note says so. Keep in step with ColorsPage in
+// src/Showcase.tsx.
+const PROMOTED = new Set([
+  "brand", "gray", "error", "warning", "success",
+  "blue", "indigo", "purple", "pink", "teal", "aiProcess",
+]);
+
+const NOT_PROMOTED =
+  " Not on the PULSE site's Colors page: available in code, but not part of the" +
+  " promoted palette — don't reach for it on new work without a reason.";
+
+// Scale-level rules that live on the site rather than in the source comments.
+const SCALE_RULE = {
+  brand:
+    " The token name is semantic, not descriptive: it anchors to orange #FF7918" +
+    " today, and should be renamed only if the brand itself changes.",
+  info: " Same values as the `blue` scale, which is the name the site shows.",
+};
+
+const CHART_NOTE =
+  " Defined in colors.ts but shown on no page of the PULSE site — this system" +
+  " is where the chart palette is documented.";
+
 const colorTokens = [];
 for (const [scaleName, scale] of Object.entries(colors)) {
   const base = kebab(scaleName);
   for (const [step, value] of Object.entries(scale)) {
+    let usage = `${SCALE[scaleName] ?? "Palette scale"} — ${STEP[step] ?? "scale step"}.`;
+    if (SCALE_RULE[scaleName] && String(step) === "500") usage += SCALE_RULE[scaleName];
+    if (!PROMOTED.has(scaleName)) usage += NOT_PROMOTED;
     colorTokens.push({
       name: `${base}-${step}`,
       value: String(value).toLowerCase(),
-      usage: `${SCALE[scaleName] ?? "Palette scale"} — ${STEP[step] ?? "scale step"}.`,
+      usage,
     });
   }
 }
@@ -92,21 +120,21 @@ for (const [k, v] of Object.entries(T.chart ?? {})) {
   colorTokens.push({
     name: `chart-${k}`,
     value: String(v).toLowerCase(),
-    usage: `Categorical chart series ${k} of 12. Ordered for maximum hue separation between adjacent indices.`,
+    usage: `Categorical chart series ${k} of 12. Ordered for maximum hue separation between adjacent indices.` + CHART_NOTE,
   });
 }
 for (const [k, v] of Object.entries(T.chartSequential ?? {})) {
   colorTokens.push({
     name: `chart-seq-${k}`,
     value: String(v).toLowerCase(),
-    usage: `Sequential chart step ${k} of 8 — single-hue brand progression for ordinal data, low to high.`,
+    usage: `Sequential chart step ${k} of 8 — single-hue brand progression for ordinal data, low to high.` + CHART_NOTE,
   });
 }
 for (const [k, v] of Object.entries(T.chartDiverging ?? {})) {
   colorTokens.push({
     name: `chart-div-${String(k).replace("-", "neg")}`,
     value: String(v).toLowerCase(),
-    usage: `Diverging chart step ${k} — negative to positive around a neutral midpoint at 0.`,
+    usage: `Diverging chart step ${k} — negative to positive around a neutral midpoint at 0.` + CHART_NOTE,
   });
 }
 
@@ -181,6 +209,13 @@ const TEXT_USAGE = {
   xs: "Captions, helper text, badge and tag labels.",
 };
 
+const WEIGHT_USAGE = {
+  regular: "Body copy and long-form prose.",
+  medium: "Field labels, table headers, nav items, badge text.",
+  semibold: "Buttons, card and dialog titles, section headings.",
+  bold: "Display headings on marketing pages. Rare inside the product.",
+};
+
 const type = {
   fonts: [],
   families: {
@@ -201,6 +236,23 @@ const type = {
       styles: Object.entries(typography.text).map(([k, v]) =>
         styleFrom(`text-${k}`, v, `${px(v[0])} / ${px(v[1].lineHeight)}. ${TEXT_USAGE[k]}`)
       ),
+    },
+    {
+      // The site's Typography page renders every size at all four weights, so
+      // weight is a dimension across the scale rather than a set of named
+      // styles. These four specimens exist so the weights are visible and
+      // named here too; the size they carry (30px) is the site's own specimen
+      // size, not a constraint.
+      name: "Weights",
+      family: "sans",
+      styles: Object.entries(typography.fontWeight).map(([name, value]) => ({
+        name: `weight-${name}`,
+        fontSize: "1.875rem",
+        lineHeight: "2.375rem",
+        fontWeight: value,
+        sample: "Aa",
+        usage: `${value} ${name}. ${WEIGHT_USAGE[name]} Any of the eleven sizes above can take any of the four weights.`,
+      })),
     },
   ],
 };
@@ -225,12 +277,16 @@ const SPACING_USAGE = {
 };
 // JS re-orders integer-like object keys, so sort back into scale order.
 const toPx = (v) => (v === "0" ? 0 : v.endsWith("rem") ? parseFloat(v) * 16 : parseFloat(v));
+// 4, 8, 16 and 24px are the anchors the site tells you to reach for first.
+const ANCHORS = new Set(["1", "2", "4", "6"]);
 const spacingTokens = Object.entries(spacing)
   .sort((a, b) => toPx(a[1]) - toPx(b[1]))
   .map(([k, v]) => ({
     name: `space-${k}`,
     value: v,
-    usage: SPACING_USAGE[k] ?? `Step ${k} of the 4px scale (${v}).`,
+    usage:
+      (SPACING_USAGE[k] ?? `Step ${k} of the 4px scale (${v}).`) +
+      (ANCHORS.has(String(k)) ? " An anchor step — reach for these before any other." : ""),
   }));
 
 const RADIUS_USAGE = {
@@ -262,12 +318,20 @@ const SHADOW_USAGE = {
   "2xl": "Large modal, slide-over, side drawer.",
   "3xl": "Full-screen overlay, marketing hero, lightbox.",
   skeu: "Inset bottom highlight on filled buttons, for tactile depth.",
+  "hero-brand":
+    "The reserved marketing-hero CTA shadow — a white top highlight and dark bottom bevel inset, " +
+    "over two brand-tinted drops. Used only by the Button `primary-hero` hierarchy. " +
+    "Never inside product UI, and not shown on the PULSE site's Shadows page.",
+  "hero-brand-hover":
+    "Hover state of `shadow-hero-brand`, paired with a 2px lift. Same rule: marketing hero only.",
 };
 const shadowTokens = Object.entries(shadow).map(([k, v]) => {
   let usage = SHADOW_USAGE[k];
   if (!usage && k.startsWith("inner-")) usage = `Inset well at the ${k.slice(6)} step — pressed states, scroll shadows.`;
   if (!usage && k.startsWith("glow-")) usage = `Coloured halo in ${k.slice(5)} — emphasis only, never at rest.`;
   if (!usage && k.startsWith("ring-")) usage = `Focus ring — 4px at 24% of the ${k.slice(5)} intent colour. Sits above the element's own shadow.`;
+  // Never ship a token with no note: say plainly that it is undocumented.
+  if (!usage) usage = `Defined in shadows.ts as \`${k}\`. No usage note yet — add one in design-system/src/tokens.mjs.`;
   return { name: `shadow-${k}`, value: v, usage };
 });
 
@@ -326,7 +390,7 @@ const CONTAINER_USAGE = {
   lg: "Tablet landscape, compact dashboard.",
   xl: "Narrow desktop, classic 12-column layout.",
   "2xl": "Standard desktop dashboard.",
-  "3xl": "Wide desktop, dense data tables.",
+  "3xl": "Wide desktop, dense data tables. PULSE itself caps at this width.",
   "4xl": "Ultra-wide displays.",
 };
 const containerTokens = Object.entries(container).map(([k, v]) => ({
@@ -409,6 +473,20 @@ const tokens = {
   zIndex: {
     note: "Intentionally sparse, so new layers slot in without renumbering. Never write a raw z-index in a component.",
     tokens: zTokens,
+  },
+  grid: {
+    note:
+      "The 12-column desktop grid. Common splits: 8 + 4 for content and a sidebar, " +
+      "3 x 4 for equal cards, 6 + 6 for two columns, 2 + 8 + 2 for a centred form. " +
+      "Collapses to 4 columns on mobile.",
+    tokens: [
+      { name: "grid-columns", value: String(grid.columns),
+        usage: "Twelve fluid columns across the desktop layout." },
+      { name: "grid-gutter", value: grid.gutter,
+        usage: `Space between columns (${grid.gutter}, space-4). Fixed — do not vary it per page.` },
+      { name: "grid-margin", value: grid.margin,
+        usage: `Outer page margin either side of the grid (${grid.margin}, space-8).` },
+    ],
   },
   container: {
     note: "Max-width tokens for centred page layouts. Pair with the 12-column grid — 16px gutters, 32px outer margin — collapsing to 4 columns on mobile.",

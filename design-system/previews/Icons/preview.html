@@ -1,28 +1,39 @@
-<!-- @dsCard group="Foundations" height=420 subtitle="The 54 semantic aliases · Lucide, 1.5px stroke, currentColor" -->
+<!-- @dsCard group="Foundations" height=360 subtitle="icons" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Icons</title></head>
 <body>
 <div id="root"></div>
 <script>
+// Replaced at build time. SAMPLE is 50 names drawn evenly across the
+// curated registry; TOTALS carries the real figures so the card never
+// hard-codes a count.
+var SAMPLE = ["__ICON_SAMPLE__"];
+var TOTALS = {"__ICON_TOTALS__": 0};
+</script>
+<script>
 (function () {
   var e = React.createElement;
   var P = window.PULSE;
-  var icons = P.icons;
+  var registry = P.icons || {};
 
   function Demo() {
-    var names = Object.keys(icons);
+    var names = SAMPLE.filter(function (n) { return registry[n]; });
     return e('div', { className: 'p-6' },
-      e('div', { className: 'text-xs font-semibold uppercase tracking-wide text-gray-500 mb-4' },
-        names.length + ' semantic aliases — import from @/icons'),
-      e('div', { className: 'grid grid-cols-9 gap-x-3 gap-y-4' },
+      e('div', { className: 'text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1' },
+        names.length + ' of ' + TOTALS.curated + ' curated icons'),
+      e('div', { className: 'text-xs text-gray-500 mb-5 max-w-3xl' },
+        'A sample. The PULSE site browses all ' + TOTALS.lucide.toLocaleString() +
+        ' Lucide icons with a size, stroke and colour playground — the bundle here carries the ' +
+        TOTALS.curated + ' curated ones only, so it stays small. Stroke follows the size: ' +
+        '1.5 at 14px and below, 1.75 at 18, 2 at 24, 1.75 at 48, 1.5 above.'),
+      e('div', { className: 'grid grid-cols-10 gap-4' },
         names.map(function (n) {
-          var Cmp = icons[n];
-          return e('div', { key: n, className: 'flex flex-col items-center gap-1.5 text-center' },
-            e('span', { className: 'inline-flex h-10 w-10 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 shadow-xs' },
-              e(Cmp, { className: 'h-5 w-5' })),
-            e('span', { className: 'text-[10px] leading-tight text-gray-500 break-all' }, n)
-          );
+          var Cmp = registry[n];
+          return e('span', {
+            key: n, title: n,
+            className: 'flex items-center justify-center aspect-square rounded-md text-gray-700 hover:bg-gray-50 transition-colors'
+          }, e(Cmp, { width: 24, height: 24, strokeWidth: 2 }));
         })
       )
     );
