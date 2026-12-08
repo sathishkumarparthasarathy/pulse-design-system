@@ -262,20 +262,18 @@ function Sidebar({ active, onChange }: { active: PageId; onChange: (p: PageId) =
             );
           }
           const isActive = item.id === active;
-          const Icon = item.icon;
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => onChange(item.id)}
               className={
-                "w-full flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-sm text-left transition-colors " +
+                "w-full flex items-center h-9 px-2.5 rounded-lg text-sm text-left transition-colors " +
                 (isActive
                   ? "bg-gray-100 text-gray-900 font-semibold"
                   : "font-medium text-gray-700 hover:bg-gray-50")
               }
             >
-              <Icon className={"h-[18px] w-[18px] shrink-0 " + (isActive ? "text-gray-700" : "text-gray-500")} />
               {item.label}
             </button>
           );
