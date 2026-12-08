@@ -1571,39 +1571,6 @@ function CodeBlock({ cmd }: { cmd: string }) {
   );
 }
 
-function InstallTabs() {
-  const [tab, setTab] = React.useState<"cli" | "manual">("cli");
-  return (
-    <div>
-      <div className="flex items-center gap-1 mb-3 border-b border-gray-200">
-        {(["cli", "manual"] as const).map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={cn(
-              "px-3 py-2 text-sm font-medium -mb-px border-b-2 transition-colors",
-              tab === t ? "border-gray-900 text-gray-900" : "border-transparent text-gray-500 hover:text-gray-700"
-            )}
-          >
-            {t === "cli" ? "CLI" : "Manual"}
-          </button>
-        ))}
-      </div>
-      {tab === "cli" ? (
-        <div className="space-y-3">
-          <p className="text-sm text-gray-600">Add the Button primitive and all 13 variants to your project.</p>
-          <CodeBlock cmd="npx pulse-ui@latest add button" />
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <p className="text-sm text-gray-600">Copy the Button source and its dependencies into <code className="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">src/components/ui/</code>.</p>
-          <CodeBlock cmd="src/components/Button.tsx · src/lib/cn.ts · class-variance-authority · @radix-ui/react-slot" />
-        </div>
-      )}
-    </div>
-  );
-}
-
 function UsageRow({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="border-b border-gray-100 py-5 last:border-b-0">
@@ -1647,10 +1614,6 @@ function ButtonsPage() {
       />
 
       <div className="space-y-12">
-        <DocSection id="installation" title="Installation">
-          <InstallTabs />
-        </DocSection>
-
         <DocSection id="usage" title="Usage">
           <div className="rounded-xl border border-gray-200 bg-white">
             <div className="px-6">
@@ -1717,6 +1680,24 @@ function ButtonsPage() {
                 <Button hierarchy="secondary-gray" disabled>Cancel</Button>
                 <Button hierarchy="destructive-primary" disabled>Delete</Button>
               </UsageRow>
+            </div>
+          </div>
+        </DocSection>
+
+        <DocSection id="code" title="Code">
+          <div className="space-y-4">
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Source</div>
+              <CodeBlock cmd="src/components/Button.tsx" />
+              <p className="text-xs text-gray-500 mt-2">Public API exported from <code className="font-mono bg-gray-100 px-1.5 py-0.5 rounded text-[11px]">@/components</code>. Variants live in a single <code className="font-mono bg-gray-100 px-1.5 py-0.5 rounded text-[11px]">cva()</code> definition at the top of the file.</p>
+            </div>
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Import</div>
+              <CodeBlock cmd={`import { Button } from "@/components";`} />
+            </div>
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Example</div>
+              <CodeBlock cmd={`<Button hierarchy="primary" size="md" leadingIcon={<Plus />}>\n  New application\n</Button>`} />
             </div>
           </div>
         </DocSection>
