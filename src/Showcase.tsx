@@ -4235,22 +4235,50 @@ function PgSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boole
   );
 }
 
-/** Visual-only checkbox indicator. Always renders as a <span> so it can
- *  safely sit inside a button-row. State changes are handled by the outer
- *  row's click handler, not by this element. */
+/** Visual-only checkbox indicator — matches the Figma checkbox spec.
+ *
+ *  16×16, border-radius 3.25, 1.5px border, filled with brand-500 (#FF7918)
+ *  when checked or indeterminate. The checkmark is a real SVG path with a
+ *  1.667px round-capped white stroke (not a text glyph), so it stays crisp
+ *  at every zoom level.
+ *
+ *  Renders as a <span> so it can safely sit inside a button-row — state
+ *  changes are handled by the outer row's click handler. */
 function PgCheckbox({ state }: { state: boolean | "indeterminate" }) {
   const isOn = state === true || state === "indeterminate";
   return (
     <span
       role="checkbox"
       aria-checked={state === "indeterminate" ? "mixed" : state}
-      className={cn(
-        "relative flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors",
-        isOn ? "bg-brand-600 border-brand-600 text-white" : "bg-white border-gray-300"
-      )}
+      className="relative flex h-4 w-4 shrink-0 items-center justify-center"
     >
-      {state === true && <span className="text-[10px] leading-none">✓</span>}
-      {state === "indeterminate" && <span className="block h-0.5 w-2 bg-white rounded-sm" />}
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path
+          d="M4 0.75H12C13.7949 0.75 15.25 2.20507 15.25 4V12C15.25 13.7949 13.7949 15.25 12 15.25H4C2.20507 15.25 0.75 13.7949 0.75 12V4C0.75 2.20507 2.20507 0.75 4 0.75Z"
+          fill={isOn ? "#FF7918" : "#FFFFFF"}
+          stroke={isOn ? "#FF7918" : "#D0D5DD"}
+          strokeWidth="1.5"
+        />
+        {state === true && (
+          <path
+            d="M11.3333 5.5L6.74999 10.0833L4.66666 8"
+            stroke="white"
+            strokeWidth="1.66667"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        )}
+        {state === "indeterminate" && (
+          <path
+            d="M4.66666 8H11.3333"
+            stroke="white"
+            strokeWidth="1.66667"
+            strokeLinecap="round"
+            fill="none"
+          />
+        )}
+      </svg>
     </span>
   );
 }
