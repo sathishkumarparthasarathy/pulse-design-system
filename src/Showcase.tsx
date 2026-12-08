@@ -351,7 +351,38 @@ function ColorRow({ name, scale, note }: { name: string; scale: Record<string, s
    Page components — one per nav entry
    ========================================================================= */
 
+/**
+ * Everything the sidebar currently tags as "New" — the single source of
+ * truth is the NAV array's `isNew` flag, so toggling that flag anywhere
+ * updates every surface that reads this list (sidebar pill, Overview
+ * release banner).
+ */
+function useNewComponents(): { id: PageId; label: string }[] {
+  return React.useMemo(
+    () =>
+      NAV.filter(
+        (n): n is Extract<NavItem, { kind: "link" }> =>
+          n.kind === "link" && n.isNew === true
+      ).map((n) => ({ id: n.id, label: n.label })),
+    []
+  );
+}
+
+/** "A", "A and B", "A, B, and C" — the standard Oxford join. */
+function joinWithAnd(items: string[]): string {
+  if (items.length === 0) return "";
+  if (items.length === 1) return items[0];
+  if (items.length === 2) return `${items[0]} and ${items[1]}`;
+  return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+}
+
 function OverviewPage({ go }: { go: (p: PageId) => void }) {
+  const newComponents = useNewComponents();
+  const bannerTarget: PageId = newComponents[0]?.id ?? "buttons";
+  const bannerLabel =
+    newComponents.length > 0
+      ? `${joinWithAnd(newComponents.map((c) => c.label))} added to the library.`
+      : "The latest release notes.";
   return (
     <section data-page="overview">
       <Badge tone="brand" dot className="mb-5">v0.2.0</Badge>
@@ -361,15 +392,17 @@ function OverviewPage({ go }: { go: (p: PageId) => void }) {
       <p className="text-text-xl text-gray-600 max-w-2xl mb-6">
         Components, tokens, and patterns used across Iris. 16 React components, documented in Figma, published here.
       </p>
-      <a
-        href="#dropdowns"
-        onClick={(e) => { e.preventDefault(); go("dropdowns"); }}
-        className="group flex items-center gap-3 max-w-2xl mb-10 pl-3 pr-3.5 py-3 bg-white border border-brand-100 rounded-[10px] shadow-xs hover:bg-brand-25 hover:border-brand-200 hover:-translate-y-0.5 hover:shadow-sm transition-all"
-      >
-        <span className="inline-flex items-center h-5 px-[7px] text-[11px] font-semibold tracking-wide bg-brand-50 text-brand-700 rounded-[5px]">New</span>
-        <span className="flex-1 min-w-0 text-sm font-medium text-gray-900">Dialog, Popover, and Dropdown added to the library.</span>
-        <svg className="w-4 h-4 text-brand-700 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-      </a>
+      {newComponents.length > 0 && (
+        <a
+          href={`#${bannerTarget}`}
+          onClick={(e) => { e.preventDefault(); go(bannerTarget); }}
+          className="group flex items-center gap-3 max-w-2xl mb-10 pl-3 pr-3.5 py-3 bg-white border border-brand-100 rounded-[10px] shadow-xs hover:bg-brand-25 hover:border-brand-200 hover:-translate-y-0.5 hover:shadow-sm transition-all"
+        >
+          <span className="inline-flex items-center h-5 px-[7px] text-[11px] font-semibold tracking-wide bg-brand-50 text-brand-700 rounded-[5px]">New</span>
+          <span className="flex-1 min-w-0 text-sm font-medium text-gray-900">{bannerLabel}</span>
+          <svg className="w-4 h-4 text-brand-700 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+      )}
 
       {/* 02 · Design principle — the three-color rule everything in Pulse follows.
           Sits second (right after the hero + release banner) so the rule is the
