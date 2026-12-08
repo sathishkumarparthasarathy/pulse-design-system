@@ -1465,7 +1465,7 @@ function IconsPage() {
           motion, no scroll-triggered reveals. Collapsible scale strip
           lifts off the top of the bar on demand. */}
       <div className="fixed bottom-4 left-4 right-4 md:left-[280px] md:right-6 lg:right-8 z-30 pointer-events-none">
-        <div className="pointer-events-auto mx-auto max-w-[920px]">
+        <div className="pointer-events-auto mx-auto max-w-[1200px]">
           {/* Collapsible scale reference — sits ABOVE the bar, same width */}
           {scaleOpen && (
             <div className="mb-2 rounded-xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-lg px-4 py-3">
@@ -1541,8 +1541,8 @@ function IconsPage() {
                 {stroke}
               </button>
 
-              {/* Color dots */}
-              <div className="inline-flex items-center gap-1">
+              {/* Color dots — generous spacing so each shade reads on its own */}
+              <div className="inline-flex items-center gap-2.5 px-1.5">
                 {ICON_COLORS.map((c) => (
                   <button
                     key={c.key}
@@ -1551,7 +1551,7 @@ function IconsPage() {
                     aria-label={c.label}
                     title={c.label}
                     className={cn(
-                      "h-4 w-4 rounded-full transition-all",
+                      "h-5 w-5 rounded-full transition-transform",
                       c.swatch,
                       color.key === c.key
                         ? "ring-2 ring-offset-2 ring-gray-900"
