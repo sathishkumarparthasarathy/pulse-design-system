@@ -4308,7 +4308,7 @@ const COMBOBOX_CONTACTS = [
 function InitialsChip({ letters, size = 32 }: { letters: string; size?: 28 | 32 | 40 }) {
   const dim = size === 28 ? "h-7 w-7" : size === 40 ? "h-10 w-10" : "h-8 w-8";
   return (
-    <span className={cn("flex shrink-0 items-center justify-center rounded-full bg-gray-100 text-[11px] font-semibold text-[#364152] tracking-[0.22px]", dim)}>
+    <span className={cn("flex shrink-0 items-center justify-center rounded-full bg-gray-100 text-[11px] font-semibold text-gray-700 tracking-[0.22px]", dim)}>
       {letters}
     </span>
   );
@@ -4348,7 +4348,7 @@ function ComboboxPopover() {
             >
               <InitialsChip letters={c.initials} />
               <span className="flex-1 min-w-0 flex flex-col gap-px">
-                <span className="truncate text-[14px] leading-[18.2px] font-semibold text-[#121926]">{c.name}</span>
+                <span className="truncate text-[14px] leading-[18.2px] font-semibold text-gray-900">{c.name}</span>
                 <span className="truncate text-[13px] leading-[16.9px] text-gray-500">{c.email}</span>
               </span>
             </button>
@@ -4397,7 +4397,7 @@ function MultiSelectPopover() {
             className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px] text-left hover:bg-gray-50 focus:bg-gray-50 outline-none"
           >
             <PgCheckbox state={state[o.key]} />
-            <span className="flex-1 text-[14px] leading-[21px] text-[#364152]">{o.label}</span>
+            <span className="flex-1 text-[14px] leading-[21px] text-gray-700">{o.label}</span>
           </button>
         ))}
       </PopoverContent>
@@ -4429,7 +4429,7 @@ function TogglesPopover() {
             className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px]"
           >
             <div className="flex-1 min-w-0 flex flex-col gap-px">
-              <div className="text-[14px] leading-[21px] text-[#364152]">{r.label}</div>
+              <div className="text-[14px] leading-[21px] text-gray-700">{r.label}</div>
               <div className="text-[12px] leading-[18px] text-gray-500">{r.desc}</div>
             </div>
             <PgSwitch checked={vals[r.key]} onChange={(v) => setVals((s) => ({ ...s, [r.key]: v }))} />
@@ -4445,7 +4445,7 @@ function AccountRow({ icon: Icon, label }: { icon: React.ComponentType<React.SVG
   return (
     <button className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px] hover:bg-gray-50 focus:bg-gray-50 outline-none">
       <Icon className="h-4 w-4 text-gray-500 shrink-0" />
-      <span className="flex-1 text-left text-[14px] leading-[21px] text-[#364152]">{label}</span>
+      <span className="flex-1 text-left text-[14px] leading-[21px] text-gray-700">{label}</span>
     </button>
   );
 }
@@ -4478,7 +4478,7 @@ function AccountPopover() {
         <div className="flex items-center gap-[12px] pt-[14px] pb-[12px] px-[14px] border-b border-gray-200">
           <InitialsChip letters="SK" size={40} />
           <div className="flex-1 min-w-0">
-            <div className="text-[14px] leading-[21px] font-semibold text-[#121926] truncate">PRO account</div>
+            <div className="text-[14px] leading-[21px] font-semibold text-gray-900 truncate">PRO account</div>
             <div className="text-[12px] leading-[18px] text-gray-500 truncate">Renews 10 August 2028</div>
           </div>
         </div>
@@ -4490,7 +4490,7 @@ function AccountPopover() {
               switch-button isn't nested in another button. */}
           <div className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px]">
             <Moon className="h-4 w-4 text-gray-500 shrink-0" />
-            <span className="flex-1 text-[14px] leading-[21px] text-[#364152]">Dark mode</span>
+            <span className="flex-1 text-[14px] leading-[21px] text-gray-700">Dark mode</span>
             <PgSwitch checked={dark} onChange={setDark} />
           </div>
 
@@ -4508,7 +4508,7 @@ function AccountPopover() {
           >
             <InitialsChip letters="SK" size={28} />
             <span className="flex-1 min-w-0 text-left">
-              <span className="block truncate text-[14px] leading-[21px] font-medium text-[#121926]">Sathish Kumar</span>
+              <span className="block truncate text-[14px] leading-[21px] font-medium text-gray-900">Sathish Kumar</span>
               <span className="block truncate text-[11px] leading-[16.5px] text-gray-500">sathish@scienaptic.ai</span>
             </span>
             <PgRadio checked={account === "sk"} />
@@ -4519,7 +4519,7 @@ function AccountPopover() {
           >
             <InitialsChip letters="PN" size={28} />
             <span className="flex-1 min-w-0 text-left">
-              <span className="block truncate text-[14px] leading-[21px] font-medium text-[#121926]">Priya Nair</span>
+              <span className="block truncate text-[14px] leading-[21px] font-medium text-gray-900">Priya Nair</span>
               <span className="block truncate text-[11px] leading-[16.5px] text-gray-500">priya@scienaptic.ai</span>
             </span>
             <PgRadio checked={account === "priya"} />
@@ -4530,8 +4530,8 @@ function AccountPopover() {
 
           {/* footer-button — Figma: h-36 border gray-300 shadow-xs, 13px semibold */}
           <button className="flex items-center justify-center gap-[8px] h-[36px] w-full px-[12px] rounded-[8px] border border-gray-300 bg-white shadow-xs hover:bg-gray-50 focus:bg-gray-50 outline-none">
-            <LogOut className="h-4 w-4 text-[#364152] shrink-0" />
-            <span className="text-[13px] leading-[19.5px] font-semibold text-[#364152]">Sign out</span>
+            <LogOut className="h-4 w-4 text-gray-700 shrink-0" />
+            <span className="text-[13px] leading-[19.5px] font-semibold text-gray-700">Sign out</span>
           </button>
         </div>
       </PopoverContent>
@@ -4573,14 +4573,14 @@ function WorkspacePopover() {
             className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px] text-left hover:bg-gray-50 focus:bg-gray-50 outline-none"
           >
             <PgCheckbox state={t.state} />
-            <span className="flex-1 truncate text-[14px] leading-[21px] text-[#364152]">{t.name}</span>
+            <span className="flex-1 truncate text-[14px] leading-[21px] text-gray-700">{t.name}</span>
             {t.hasSubNav && <ChevronRight className="h-[14px] w-[14px] text-gray-500" />}
           </button>
         ))}
         <AccountDivider />
         <button className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px] hover:bg-gray-50 focus:bg-gray-50 outline-none">
           <Plus className="h-4 w-4 text-gray-500 shrink-0" />
-          <span className="flex-1 text-left text-[14px] leading-[21px] text-[#364152]">Create team</span>
+          <span className="flex-1 text-left text-[14px] leading-[21px] text-gray-700">Create team</span>
         </button>
       </PopoverContent>
     </Popover>
