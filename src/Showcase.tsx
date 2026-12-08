@@ -113,7 +113,7 @@ type PageId =
 type IconCmp = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 type NavItem =
   | { kind: "group"; label: string; icon?: IconCmp }
-  | { kind: "link"; id: PageId; label: string; icon: IconCmp };
+  | { kind: "link"; id: PageId; label: string; icon: IconCmp; isNew?: boolean };
 
 const NAV: NavItem[] = [
   { kind: "link", id: "overview",       label: "Overview",        icon: Home },
@@ -125,12 +125,12 @@ const NAV: NavItem[] = [
   { kind: "link", id: "spacing-grids",  label: "Spacing & grids", icon: Grid },
   { kind: "link", id: "shadows-blurs",  label: "Shadows & blurs", icon: Eye },
   { kind: "group", label: "Components", icon: Grid },
-  { kind: "link", id: "buttons",        label: "Button",          icon: Plus },
-  { kind: "link", id: "tooltips",       label: "Tooltip",         icon: InfoCircle },
-  { kind: "link", id: "cards",          label: "Card",            icon: Folder },
-  { kind: "link", id: "popovers",       label: "Popover",         icon: InfoCircle },
-  { kind: "link", id: "dialogs",        label: "Dialog",          icon: Folder },
-  { kind: "link", id: "toasts",         label: "Toast",           icon: Bell },
+  { kind: "link", id: "buttons",        label: "Button",          icon: Plus,        isNew: true },
+  { kind: "link", id: "tooltips",       label: "Tooltip",         icon: InfoCircle,  isNew: true },
+  { kind: "link", id: "cards",          label: "Card",            icon: Folder,      isNew: true },
+  { kind: "link", id: "popovers",       label: "Popover",         icon: InfoCircle,  isNew: true },
+  { kind: "link", id: "dialogs",        label: "Dialog",          icon: Folder,      isNew: true },
+  { kind: "link", id: "toasts",         label: "Toast",           icon: Bell,        isNew: true },
   // P1 — picked up from Jan 2027. Pages/routes kept so deep links work;
   // nav entries intentionally omitted until the group lands.
   //   Alert Dialog, Avatar, Badge, Dropdown Menu, Forms & inputs,
@@ -265,13 +265,18 @@ function Sidebar({ active, onChange }: { active: PageId; onChange: (p: PageId) =
               type="button"
               onClick={() => onChange(item.id)}
               className={
-                "w-full flex items-center h-9 px-2.5 rounded-lg text-sm text-left transition-colors " +
+                "w-full flex items-center justify-between gap-2 h-9 px-2.5 rounded-lg text-sm text-left transition-colors " +
                 (isActive
                   ? "bg-gray-100 text-gray-900 font-semibold"
                   : "font-medium text-gray-700 hover:bg-gray-50")
               }
             >
-              {item.label}
+              <span className="truncate">{item.label}</span>
+              {item.isNew && (
+                <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-brand-700 bg-brand-50 border border-brand-100 rounded px-1.5 py-0.5 leading-none">
+                  New
+                </span>
+              )}
             </button>
           );
         })}
