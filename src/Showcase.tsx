@@ -4213,7 +4213,9 @@ function DialogPlayground() {
  * popover rows and dropdown rows share one visual language.
  */
 
-/** Figma popover switch — 32×18, 14px knob, brand-500 when on, gray-300 when off. */
+/** Figma popover switch — 32×18, 14px knob. gray-900 when on, gray-300 when off.
+ *  Three-color rule: gray-900 owns commitment (checkboxes, radios, switches,
+ *  CTAs). Brand orange stays reserved for identity, data, and direction. */
 function PgSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
@@ -4223,7 +4225,7 @@ function PgSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boole
       onClick={() => onChange(!checked)}
       className={cn(
         "relative inline-flex h-[18px] w-[32px] shrink-0 items-center rounded-full px-[2px] transition-colors",
-        checked ? "bg-brand-500 justify-end" : "bg-gray-300 justify-start"
+        checked ? "bg-gray-900 justify-end" : "bg-gray-300 justify-start"
       )}
     >
       <span className="inline-block h-[14px] w-[14px] rounded-full bg-white shadow-xs" />
@@ -4233,7 +4235,7 @@ function PgSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boole
 
 /** Visual-only checkbox indicator — matches the Figma checkbox spec.
  *
- *  16×16, border-radius 3.25, 1.5px border, filled with brand-500 (#FF7918)
+ *  16×16, border-radius 3.25, 1.5px border, filled with gray-900 (#121926)
  *  when checked or indeterminate. The checkmark is a real SVG path with a
  *  1.667px round-capped white stroke (not a text glyph), so it stays crisp
  *  at every zoom level.
@@ -4251,8 +4253,8 @@ function PgCheckbox({ state }: { state: boolean | "indeterminate" }) {
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path
           d="M4 0.75H12C13.7949 0.75 15.25 2.20507 15.25 4V12C15.25 13.7949 13.7949 15.25 12 15.25H4C2.20507 15.25 0.75 13.7949 0.75 12V4C0.75 2.20507 2.20507 0.75 4 0.75Z"
-          fill={isOn ? colors.brand[500] : "#FFFFFF"}
-          stroke={isOn ? colors.brand[500] : colors.gray[300]}
+          fill={isOn ? colors.gray[900] : "#FFFFFF"}
+          stroke={isOn ? colors.gray[900] : colors.gray[300]}
           strokeWidth="1.5"
         />
         {state === true && (
@@ -4279,16 +4281,16 @@ function PgCheckbox({ state }: { state: boolean | "indeterminate" }) {
   );
 }
 
-/** Figma popover radio — 16px, 1.5px border, brand-500 ring + 8px dot when on. */
+/** Figma popover radio — 16px, 1.5px border, gray-900 ring + 8px dot when on. */
 function PgRadio({ checked }: { checked: boolean }) {
   return (
     <span
       className={cn(
         "relative flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-[1.5px]",
-        checked ? "border-brand-500" : "border-gray-300"
+        checked ? "border-gray-900" : "border-gray-300"
       )}
     >
-      {checked && <span className="h-2 w-2 rounded-full bg-brand-500" />}
+      {checked && <span className="h-2 w-2 rounded-full bg-gray-900" />}
     </span>
   );
 }
