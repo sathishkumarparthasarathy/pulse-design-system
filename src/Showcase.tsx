@@ -91,6 +91,8 @@ import {
   type IconName,
 } from "@/components";
 import { colors, gradients } from "@/tokens";
+import { cn } from "@/lib/cn";
+import { listItemTone } from "@/components/listItemStyles";
 
 /* =========================================================================
    Sidebar layout
@@ -4198,166 +4200,332 @@ function DialogPlayground() {
   );
 }
 
-/* ---------------- Popovers page ---------------- */
+/* ---------------- Popovers page ----------------
+ *
+ * Five Pattern variants that match the Figma library:
+ *   combobox · multi-select · toggles · account · workspace
+ *
+ * All 288px wide (size="md"). Row styles come from listItemTone so the
+ * popover rows and dropdown rows share one visual language.
+ */
 
-const POPOVER_SIZES: readonly { v: PopoverSize; label: string; width: string }[] = [
-  { v: "sm", label: "sm · 224", width: "w-56" },
-  { v: "md", label: "md · 288", width: "w-72" },
-  { v: "lg", label: "lg · 320", width: "w-80" },
+function PgSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={checked}
+      type="button"
+      onClick={() => onChange(!checked)}
+      className={cn(
+        "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors",
+        checked ? "bg-brand-600" : "bg-gray-200"
+      )}
+    >
+      <span
+        className={cn(
+          "inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform",
+          checked ? "translate-x-[18px]" : "translate-x-0.5"
+        )}
+      />
+    </button>
+  );
+}
+
+/** Visual-only checkbox indicator. Always renders as a <span> so it can
+ *  safely sit inside a button-row. State changes are handled by the outer
+ *  row's click handler, not by this element. */
+function PgCheckbox({ state }: { state: boolean | "indeterminate" }) {
+  const isOn = state === true || state === "indeterminate";
+  return (
+    <span
+      role="checkbox"
+      aria-checked={state === "indeterminate" ? "mixed" : state}
+      className={cn(
+        "relative flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors",
+        isOn ? "bg-brand-600 border-brand-600 text-white" : "bg-white border-gray-300"
+      )}
+    >
+      {state === true && <span className="text-[10px] leading-none">✓</span>}
+      {state === "indeterminate" && <span className="block h-0.5 w-2 bg-white rounded-sm" />}
+    </span>
+  );
+}
+
+function PgRadio({ checked }: { checked: boolean }) {
+  return (
+    <span
+      className={cn(
+        "relative flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
+        checked ? "border-brand-600" : "border-gray-300"
+      )}
+    >
+      {checked && <span className="h-2 w-2 rounded-full bg-brand-600" />}
+    </span>
+  );
+}
+
+/* -- Pattern 1 · Combobox -- */
+const COMBOBOX_CONTACTS = [
+  { initials: "PN", name: "Phoenix Nguyen",   email: "phoenix@scienaptic.com" },
+  { initials: "AS", name: "Ava Sharma",       email: "ava@scienaptic.com" },
+  { initials: "MI", name: "Marcus Iyer",      email: "marcus@scienaptic.com" },
+  { initials: "VM", name: "Vera Morales",     email: "vera@scienaptic.com" },
+];
+
+function ComboboxPopover() {
+  const [q, setQ] = React.useState("");
+  const rows = COMBOBOX_CONTACTS.filter((c) => c.name.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button hierarchy="secondary-gray" leadingIcon={<Search />} trailingIcon={<ChevronDown />}>
+          Assign reviewer
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent size="md" className="!p-2">
+        <div className="relative mb-1">
+          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+          <input
+            autoFocus
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search people"
+            className="w-full h-9 pl-8 pr-2 text-sm bg-transparent border-0 border-b border-gray-200 rounded-none focus:outline-none focus:border-brand-500"
+          />
+        </div>
+        <div className="max-h-56 overflow-y-auto">
+          {rows.map((c) => (
+            <button key={c.initials} className={cn(listItemTone({ tone: "default" }), "py-1.5")}>
+              <Avatar name={c.name} size="xs" />
+              <span className="flex-1 min-w-0 text-left">
+                <span className="block truncate text-sm text-gray-900">{c.name}</span>
+                <span className="block truncate text-xs text-gray-500">{c.email}</span>
+              </span>
+            </button>
+          ))}
+          {rows.length === 0 && (
+            <div className="px-2.5 py-6 text-center text-xs text-gray-500">No matches</div>
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/* -- Pattern 2 · Multi-select -- */
+function MultiSelectPopover() {
+  const [state, setState] = React.useState({ active: true, draft: true, review: false, archived: false });
+  const count = Object.values(state).filter(Boolean).length;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button hierarchy="secondary-gray" trailingIcon={<ChevronDown />}>
+          Status
+          {count > 0 && (
+            <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-[11px] font-mono text-gray-700">{count}</span>
+          )}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent size="md" align="start">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-2">Status</div>
+        <div className="flex flex-col gap-1">
+          {(["active", "draft", "review", "archived"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setState((s) => ({ ...s, [k]: !s[k] }))}
+              className={cn(listItemTone({ tone: "default" }), "py-1.5")}
+            >
+              <PgCheckbox state={state[k]} />
+              <span className="flex-1 text-left capitalize text-sm text-gray-900">{k}</span>
+            </button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/* -- Pattern 3 · Toggles -- */
+const TOGGLE_ROWS = [
+  { key: "email",  label: "Email digest",     desc: "Weekly summary of decisions" },
+  { key: "flow",   label: "Flow failures",    desc: "Alert when a flow throws" },
+  { key: "audit",  label: "Audit exports",    desc: "Notify when exports are ready" },
+] as const;
+
+function TogglesPopover() {
+  const [vals, setVals] = React.useState<Record<string, boolean>>({ email: true, flow: true, audit: false });
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button hierarchy="secondary-gray" leadingIcon={<Bell />}>
+          Notifications
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent size="md">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-2">Notifications</div>
+        <div className="flex flex-col gap-1">
+          {TOGGLE_ROWS.map((r) => (
+            <div key={r.key} className="flex items-start gap-3 px-1 py-2">
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-medium text-gray-900">{r.label}</div>
+                <div className="text-xs text-gray-500 mt-0.5">{r.desc}</div>
+              </div>
+              <PgSwitch checked={vals[r.key]} onChange={(v) => setVals((s) => ({ ...s, [r.key]: v }))} />
+            </div>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/* -- Pattern 4 · Account -- */
+function AccountPopover() {
+  const [dark, setDark] = React.useState(false);
+  const [account, setAccount] = React.useState<"sk" | "scn">("sk");
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button hierarchy="secondary-gray">
+          <Avatar name="Sathish Kumar" size="xs" />
+          <span>Sathish Kumar</span>
+          <ChevronDown />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent size="md" align="end" className="!p-2">
+        <div className="flex items-center gap-2 p-2 border-b border-gray-100">
+          <Avatar name="Sathish Kumar" size="sm" />
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-semibold text-gray-900 truncate">Sathish Kumar</div>
+            <div className="text-xs text-gray-500 truncate">sathishkumar@scienaptic.com</div>
+          </div>
+        </div>
+        <div className="pt-1">
+          <button className={cn(listItemTone({ tone: "default" }), "py-1.5")}>
+            <User className="h-4 w-4" /> <span className="flex-1 text-left">Profile</span>
+          </button>
+          <button className={cn(listItemTone({ tone: "default" }), "py-1.5")}>
+            <Edit className="h-4 w-4" /> <span className="flex-1 text-left">Preferences</span>
+          </button>
+          <div className={cn(listItemTone({ tone: "default" }), "py-1.5 cursor-default hover:!bg-transparent")}>
+            <Eye className="h-4 w-4" />
+            <span className="flex-1 text-left">Dark mode</span>
+            <PgSwitch checked={dark} onChange={setDark} />
+          </div>
+        </div>
+        <div className="my-1 border-t border-gray-100" />
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 px-2.5 pt-1 pb-1">Switch account</div>
+        <button onClick={() => setAccount("sk")} className={cn(listItemTone({ tone: "default" }), "py-1.5")}>
+          <PgRadio checked={account === "sk"} />
+          <span className="flex-1 text-left">Sathish Kumar · Personal</span>
+        </button>
+        <button onClick={() => setAccount("scn")} className={cn(listItemTone({ tone: "default" }), "py-1.5")}>
+          <PgRadio checked={account === "scn"} />
+          <span className="flex-1 text-left">Scienaptic · Workspace</span>
+        </button>
+        <div className="my-1 border-t border-gray-100" />
+        <Button hierarchy="secondary-gray" size="sm" fullWidth>Sign out</Button>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/* -- Pattern 5 · Workspace -- */
+const WORKSPACE_TEAMS = [
+  { name: "Decisioning",   members: 12 },
+  { name: "Credit risk",   members: 8 },
+  { name: "Collections",   members: 5 },
+  { name: "Fraud ops",     members: 7 },
+] as const;
+
+function WorkspacePopover() {
+  const [all, setAll] = React.useState<boolean | "indeterminate">("indeterminate");
+  const [picked, setPicked] = React.useState<Record<string, boolean>>({ "Decisioning": true, "Credit risk": true, "Collections": false, "Fraud ops": false });
+  React.useEffect(() => {
+    const vals = Object.values(picked);
+    if (vals.every(Boolean)) setAll(true);
+    else if (vals.every((v) => !v)) setAll(false);
+    else setAll("indeterminate");
+  }, [picked]);
+  const toggleAll = () => {
+    const next = all === true ? false : true;
+    setPicked(Object.fromEntries(WORKSPACE_TEAMS.map((t) => [t.name, next])));
+  };
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button hierarchy="secondary-gray" leadingIcon={<Folder />} trailingIcon={<ChevronDown />}>
+          Teams
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent size="md" className="!p-2">
+        <button onClick={toggleAll} className={cn(listItemTone({ tone: "default" }), "py-1.5")}>
+          <PgCheckbox state={all} />
+          <span className="flex-1 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500">All teams</span>
+        </button>
+        <div className="my-1 border-t border-gray-100" />
+        <div className="max-h-56 overflow-y-auto">
+          {WORKSPACE_TEAMS.map((t) => (
+            <button
+              key={t.name}
+              onClick={() => setPicked((p) => ({ ...p, [t.name]: !p[t.name] }))}
+              className={cn(listItemTone({ tone: "default" }), "py-1.5")}
+            >
+              <PgCheckbox state={picked[t.name]} />
+              <span className="flex-1 text-left truncate">{t.name}</span>
+              <span className="text-[11px] font-mono text-gray-500">{t.members}</span>
+            </button>
+          ))}
+        </div>
+        <div className="my-1 border-t border-gray-100" />
+        <button className={cn(listItemTone({ tone: "default" }), "py-1.5 text-brand-700 hover:!text-brand-800")}>
+          <Plus className="h-4 w-4" />
+          <span className="flex-1 text-left">Create team</span>
+        </button>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+const POPOVER_PATTERNS: readonly {
+  key: string; title: string; desc: string; render: () => React.ReactElement;
+}[] = [
+  { key: "combobox",     title: "Combobox",     desc: "Search input + row results · typeahead · the pattern for picker-style selection", render: () => <ComboboxPopover /> },
+  { key: "multi-select", title: "Multi-select", desc: "Label + checkbox rows · the pattern for column/table filters",                       render: () => <MultiSelectPopover /> },
+  { key: "toggles",      title: "Toggles",      desc: "Label + description + switch · the pattern for inline settings panels",             render: () => <TogglesPopover /> },
+  { key: "account",      title: "Account",      desc: "Header · action rows · dark-mode toggle · switch-account radios · Sign out",        render: () => <AccountPopover /> },
+  { key: "workspace",    title: "Workspace",    desc: "Section label with indeterminate parent · sub-nav rows · Create action footer",     render: () => <WorkspacePopover /> },
 ];
 
 function PopoversPage() {
-  const [filterOpen, setFilterOpen] = React.useState(false);
-  const [filters, setFilters] = React.useState({ active: true, draft: false, archived: false });
   return (
     <section data-page="popovers">
       <PageHeader
         title="Popovers"
-        subtitle="Anchored floating surface · 3 sizes · arrow off by default · for forms, filters, and inline detail — not for action menus (use Dropdown)"
+        subtitle="5 patterns · all 288px · anchored floating surface · for forms, filters, and inline detail — not action menus (use Dropdown)"
       />
 
       <div className="bg-white border border-gray-200 rounded-xl shadow-xs p-6 mb-6">
-        <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">When to use</div>
+        <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">The five patterns</div>
         <p className="text-base text-gray-700 max-w-3xl">
-          Reach for a popover when a <strong>short form, filter, or inline detail</strong> should sit next to the control that
-          opens it — a column filter on a table, a quick-edit on a cell, a &quot;share&quot; panel on a button. Use a{" "}
-          <strong>Dialog</strong> for anything modal; use a <strong>Dropdown</strong> for a menu of actions.
+          Pulse popovers ship as a <strong>Pattern dimension</strong>, not a generic shell. Designers drag a real pattern
+          into a design, not a blank 288px rectangle to fill in. Each pattern below is live — open it and interact to feel the
+          anchor, flip, focus, and keyboard behavior.
         </p>
       </div>
 
       <div className="space-y-4">
-        {/* 01 · Sizes */}
-        <NumberedSection
-          num={1}
-          title="Sizes"
-          description="Three widths · pick by content density"
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            {POPOVER_SIZES.map((s) => (
-              <Popover key={s.v}>
-                <PopoverTrigger asChild>
-                  <Button hierarchy="secondary-gray">{s.label}</Button>
-                </PopoverTrigger>
-                <PopoverContent size={s.v}>
-                  <PopoverHeader>
-                    <PopoverTitle>Popover title</PopoverTitle>
-                    <PopoverDescription>
-                      Short descriptive text that fits the {s.v} width.
-                    </PopoverDescription>
-                  </PopoverHeader>
-                  <PopoverFooter>
-                    <PopoverClose asChild>
-                      <Button hierarchy="secondary-gray" size="sm">Close</Button>
-                    </PopoverClose>
-                  </PopoverFooter>
-                </PopoverContent>
-              </Popover>
-            ))}
-          </div>
-        </NumberedSection>
-
-        {/* 02 · Form in popover */}
-        <NumberedSection
-          num={2}
-          title="Form in a popover"
-          description="Inline edit · one commit action · closes on save"
-        >
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button hierarchy="secondary-gray" leadingIcon={<Edit />}>
-                Edit label
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent size="md">
-              <PopoverHeader>
-                <PopoverTitle>Edit label</PopoverTitle>
-                <PopoverDescription>Shown in the decisioning log and every referencing flow.</PopoverDescription>
-              </PopoverHeader>
-              <Field label="Label" htmlFor="popover-label-input">
-                <Input id="popover-label-input" defaultValue="Prime borrower · auto-approve" />
-              </Field>
-              <PopoverFooter>
-                <PopoverClose asChild>
-                  <Button hierarchy="secondary-gray" size="sm">Cancel</Button>
-                </PopoverClose>
-                <PopoverClose asChild>
-                  <Button hierarchy="primary" size="sm">Save</Button>
-                </PopoverClose>
-              </PopoverFooter>
-            </PopoverContent>
-          </Popover>
-        </NumberedSection>
-
-        {/* 03 · Filter popover (controlled) */}
-        <NumberedSection
-          num={3}
-          title="Filter popover"
-          description="Controlled · multi-select · apply on close"
-        >
-          <Popover open={filterOpen} onOpenChange={setFilterOpen}>
-            <PopoverTrigger asChild>
-              <Button hierarchy="secondary-gray" leadingIcon={<Menu />} trailingIcon={<ChevronDown />}>
-                Status {Object.values(filters).filter(Boolean).length > 0 &&
-                  <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-[11px] font-mono text-gray-700">
-                    {Object.values(filters).filter(Boolean).length}
-                  </span>}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent size="sm" align="start">
-              <PopoverHeader>
-                <PopoverTitle>Filter by status</PopoverTitle>
-              </PopoverHeader>
-              <div className="flex flex-col gap-2">
-                {(["active", "draft", "archived"] as const).map((k) => (
-                  <label key={k} className="flex items-center gap-2 text-sm text-gray-800 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
-                      checked={filters[k]}
-                      onChange={(e) => setFilters((f) => ({ ...f, [k]: e.target.checked }))}
-                    />
-                    <span className="capitalize">{k}</span>
-                  </label>
-                ))}
-              </div>
-              <PopoverFooter>
-                <Button hierarchy="link-gray" size="sm" onClick={() => setFilters({ active: false, draft: false, archived: false })}>
-                  Clear
-                </Button>
-                <Button hierarchy="primary" size="sm" onClick={() => setFilterOpen(false)}>Apply</Button>
-              </PopoverFooter>
-            </PopoverContent>
-          </Popover>
-        </NumberedSection>
-
-        {/* 04 · Detail popover */}
-        <NumberedSection
-          num={4}
-          title="Detail popover"
-          description="Read-first · meta + one follow-up action"
-        >
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button hierarchy="link-color" trailingIcon={<InfoCircle />}>
-                View decision meta
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent size="md" withArrow>
-              <PopoverHeader>
-                <PopoverTitle>Decision #DR-24102</PopoverTitle>
-                <PopoverDescription>Auto-approved by rule set &quot;Prime borrower&quot; · 2 min ago</PopoverDescription>
-              </PopoverHeader>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs">
-                <dt className="text-gray-500">Applicant</dt><dd className="text-gray-800 font-medium">APP-88341</dd>
-                <dt className="text-gray-500">Score</dt><dd className="text-gray-800 font-medium">812</dd>
-                <dt className="text-gray-500">Flow version</dt><dd className="text-gray-800 font-medium">v4.2.1</dd>
-              </dl>
-              <PopoverFooter>
-                <Button hierarchy="secondary-gray" size="sm" trailingIcon={<ExternalLink />}>Open in audit log</Button>
-              </PopoverFooter>
-            </PopoverContent>
-          </Popover>
-        </NumberedSection>
+        {POPOVER_PATTERNS.map((p, i) => (
+          <NumberedSection
+            key={p.key}
+            num={i + 1}
+            title={p.title}
+            description={p.desc}
+          >
+            <div className="flex flex-wrap items-center gap-3">{p.render()}</div>
+          </NumberedSection>
+        ))}
       </div>
     </section>
   );
