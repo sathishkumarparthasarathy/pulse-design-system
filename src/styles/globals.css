@@ -2,6 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Dialog shake — fires when a close attempt is blocked (preventClose).
+   Uses the standalone `translate` property (separate from `transform`), so
+   the dialog's own `transform: translate(-50%, -50%)` centering stays intact
+   and the shake pivots around the true center.
+   Also pulses a warning ring on the surface so the alert state reads even
+   if the user's eye is on the overlay. Reduced-motion users get a static
+   ring, no translation. */
+@keyframes pulse-dialog-shake {
+  0%, 100% { translate: 0 0; }
+  20%, 60% { translate: -8px 0; }
+  40%, 80% { translate: 8px 0; }
+}
+@keyframes pulse-dialog-warn-ring {
+  0%, 100% { outline-width: 0; outline-color: rgba(247, 144, 9, 0); }
+  25%      { outline-width: 6px; outline-color: rgba(247, 144, 9, 0.45); }
+}
+.pulse-dialog-shake {
+  /* outline is used instead of box-shadow so we don't collide with
+     Tailwind's shadow-xl variable pattern on DialogContent. Modern browsers
+     follow border-radius, so the ring hugs the dialog's rounded corners. */
+  outline: 0 solid rgba(247, 144, 9, 0);
+  animation:
+    pulse-dialog-shake 0.42s ease-in-out,
+    pulse-dialog-warn-ring 0.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dialog-shake {
+    animation: pulse-dialog-warn-ring 0.6s ease-out;
+    translate: 0 0;
+  }
+}
+
+/* Dialog submitting bar — indeterminate progress sweep along the top edge of
+   the dialog. Orange here is on-system: it's communicating direction / data,
+   not owning the commit moment (the commit itself is the gray-900 Save
+   button that's now in loading state). */
+@keyframes pulse-dialog-progress {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.pulse-dialog-progress {
+  width: 40%;
+  animation: pulse-dialog-progress 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dialog-progress {
+    width: 100%;
+    opacity: 0.4;
+    animation: none;
+  }
+}
+
 @layer base {
   :root {
     /* Surfaces */

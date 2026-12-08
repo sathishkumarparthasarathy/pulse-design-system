@@ -37,26 +37,49 @@ const button = cva(
   {
     variants: {
       hierarchy: {
-        // PRIMARY — Scienaptic brand gradient (brand-500 → brand-600) · the
-        // default "go" action on every screen. Expressive by design: this is
-        // an AI-decisioning product, and the orange gradient is Scienaptic's
-        // brand signature. Used on Submit, Save, Publish, Continue, Create
-        // — anywhere the user is committing to an action.
+        // PRIMARY — gray-900 solid · the default commit action on every
+        // system surface (forms, dialogs, toolbars, table footers). The CTA
+        // owns the attention job; brand orange owns identity, data and
+        // direction elsewhere. Brand orange still appears as the focus ring
+        // (`shadow-ring-brand`) — the "brand kiss" — so the CTA still feels
+        // Scienaptic without competing with status colors on dense screens.
         primary: [
+          "bg-gray-900 text-white border border-gray-900 shadow-xs",
+          "transition-all duration-150 ease-out",
+          "hover:bg-gray-800 hover:border-gray-800",
+          // Hover lift — a soft gray-900 bloom dropped below the button. No
+          // brand color: the three-color rule (orange identity · indigo
+          // illustrations · gray-900 commitment) stays clean. Focus owns the
+          // brand kiss for keyboard users; hover is pure affordance for mouse
+          // users.
+          "hover:shadow-[0_10px_20px_-6px_rgba(16,24,40,0.30)]",
+          "active:bg-gray-950",
+          // Ring shows only for keyboard focus (focus-visible), never after
+          // a mouse click. The orange ring is the brand's one appearance on
+          // this surface.
+          "focus-visible:shadow-ring-brand",
+          "disabled:bg-gray-100 disabled:border-gray-200 disabled:text-gray-400 disabled:shadow-none",
+        ].join(" "),
+
+        // PRIMARY BRAND — Scienaptic brand gradient (brand-400 → brand-600) ·
+        // marketing escape hatch and legacy support. Use for landing pages,
+        // pricing, onboarding first-run, and any surface where the brand
+        // identity must own the commit moment. Never inside dense product
+        // UI, where it fights status colors.
+        "primary-brand": [
           "bg-gradient-to-b from-brand-400 to-brand-600 text-white border border-brand-600 shadow-xs",
           "hover:from-brand-500 hover:to-brand-700 hover:border-brand-700",
-          "focus:shadow-ring-brand",
+          "focus-visible:shadow-ring-brand",
           "disabled:bg-none disabled:bg-gray-100 disabled:border-gray-200 disabled:text-gray-400",
         ].join(" "),
 
-        // PRIMARY SOLID — flat brand-600 fill · reserved for data-dense
-        // contexts where the gradient reads as visual noise: in-table row
-        // actions, dense list rows, inline cell CTAs. The visual is calmer
-        // but the hierarchy is identical to `primary`.
-        "primary-solid": [
+        // PRIMARY BRAND SOLID — flat brand-600 fill · paired with
+        // `primary-brand` for data-dense marketing surfaces where the
+        // gradient reads as visual noise.
+        "primary-brand-solid": [
           "bg-brand-600 text-white border border-brand-600 shadow-xs",
           "hover:bg-brand-700 hover:border-brand-700",
-          "focus:shadow-ring-brand",
+          "focus-visible:shadow-ring-brand",
           "disabled:bg-gray-100 disabled:border-gray-200 disabled:text-gray-400",
         ].join(" "),
 
@@ -77,7 +100,7 @@ const button = cva(
           "hover:from-brand-500 hover:via-brand-600 hover:to-brand-900",
           "hover:shadow-hero-brand-hover hover:-translate-y-0.5",
           "active:translate-y-0 active:shadow-xs",
-          "focus:shadow-ring-brand",
+          "focus-visible:shadow-ring-brand",
           "disabled:bg-none disabled:bg-gray-100 disabled:border-gray-200 disabled:text-gray-400 disabled:shadow-none disabled:translate-y-0",
         ].join(" "),
 
@@ -85,23 +108,27 @@ const button = cva(
         "secondary-navy": [
           "bg-gray-800 text-white border border-gray-800 shadow-xs",
           "hover:bg-gray-900 hover:border-gray-900",
-          "focus:shadow-ring-gray",
+          "focus-visible:shadow-ring-gray",
           "disabled:bg-gray-100 disabled:border-gray-200 disabled:text-gray-400",
         ].join(" "),
 
         // SECONDARY GRAY — white surface, gray border
         "secondary-gray": [
           "bg-white text-gray-700 border border-gray-300 shadow-xs",
-          "hover:bg-gray-50 hover:text-gray-800",
-          "focus:shadow-ring-gray",
-          "disabled:bg-white disabled:text-gray-400 disabled:border-gray-200",
+          "transition-all duration-150 ease-out",
+          "hover:bg-gray-50 hover:text-gray-800 hover:border-gray-400",
+          // Soft gray bloom on hover — matches the family hover language,
+          // quieter so secondary doesn't compete with primary.
+          "hover:shadow-[0_8px_16px_-6px_rgba(16,24,40,0.14)]",
+          "focus-visible:shadow-ring-gray",
+          "disabled:bg-white disabled:text-gray-400 disabled:border-gray-200 disabled:shadow-none",
         ].join(" "),
 
         // SECONDARY COLOR — soft brand surface, brand border
         "secondary-color": [
           "bg-brand-50 text-brand-700 border border-brand-50 shadow-xs",
           "hover:bg-brand-100 hover:text-brand-800",
-          "focus:shadow-ring-brand",
+          "focus-visible:shadow-ring-brand",
           "disabled:bg-white disabled:text-gray-400 disabled:border-gray-200",
         ].join(" "),
 
@@ -136,16 +163,20 @@ const button = cva(
         // DESTRUCTIVE PRIMARY
         "destructive-primary": [
           "bg-error-600 text-white border border-error-600 shadow-xs",
+          "transition-all duration-150 ease-out",
           "hover:bg-error-700 hover:border-error-700",
-          "focus:shadow-ring-error",
-          "disabled:bg-gray-100 disabled:border-gray-200 disabled:text-gray-400",
+          // Soft red bloom on hover — same shape as primary, red carries
+          // the danger signal.
+          "hover:shadow-[0_10px_20px_-6px_rgba(217,45,32,0.34)]",
+          "focus-visible:shadow-ring-error",
+          "disabled:bg-gray-100 disabled:border-gray-200 disabled:text-gray-400 disabled:shadow-none",
         ].join(" "),
 
         // DESTRUCTIVE SECONDARY
         "destructive-secondary": [
           "bg-white text-error-700 border border-error-300 shadow-xs",
           "hover:bg-error-50",
-          "focus:shadow-ring-error",
+          "focus-visible:shadow-ring-error",
           "disabled:bg-white disabled:text-gray-400 disabled:border-gray-200",
         ].join(" "),
 

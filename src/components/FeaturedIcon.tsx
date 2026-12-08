@@ -7,12 +7,15 @@ import { cn } from "@/lib/cn";
  * empty states, and intent callouts. Lives between an icon and a full
  * illustration.
  *
- * Three themes:
- *   - "light"  — solid tonal circle with a single tonal ring (compact)
- *   - "modern" — nested concentric rings (two outer rings + tonal center)
- *                plus an optional radiating background pattern. This is the
- *                premium treatment used by AlertDialog and marketing moments.
- *   - "dark"   — filled solid intent circle, white icon, subtle glow ring
+ * Four themes:
+ *   - "light"   — solid tonal circle with a single tonal ring (compact)
+ *   - "modern"  — nested concentric rings (two outer rings + tonal center)
+ *                 plus an optional radiating background pattern. This is the
+ *                 premium treatment used by AlertDialog and marketing moments.
+ *   - "dark"    — filled solid intent circle, white icon, subtle glow ring
+ *   - "outline" — thin tonal border, no fill, intent-colored icon. Quietest
+ *                 treatment — pairs with dialogs and surfaces where the icon
+ *                 should accompany content without competing for attention.
  *
  * Six intents: gray · brand · info · warning · destructive · success
  * Three sizes: sm (40px) · md (48px) · lg (56px)
@@ -40,9 +43,10 @@ const featuredIconStyles = cva(
         success:     "bg-success-100 text-success-600",
       },
       theme: {
-        light:  "",
-        modern: "",
-        dark:   "",
+        light:   "",
+        modern:  "",
+        dark:    "",
+        outline: "",
       },
     },
     compoundVariants: [
@@ -61,6 +65,15 @@ const featuredIconStyles = cva(
       { theme: "dark", intent: "warning",     className: "!bg-warning-600 !text-white ring-[6px] ring-warning-100" },
       { theme: "dark", intent: "destructive", className: "!bg-error-600 !text-white ring-[6px] ring-error-100" },
       { theme: "dark", intent: "success",     className: "!bg-success-600 !text-white ring-[6px] ring-success-100" },
+
+      // Outline — thin tonal border, no fill, intent-colored icon.
+      // Rounded-xl square (not circle) and a subtle shadow for lift.
+      { theme: "outline", intent: "gray",        className: "!bg-white !rounded-xl border border-gray-200 shadow-xs" },
+      { theme: "outline", intent: "brand",       className: "!bg-white !rounded-xl border border-brand-200 shadow-xs" },
+      { theme: "outline", intent: "info",        className: "!bg-white !rounded-xl border border-brand-200 shadow-xs" },
+      { theme: "outline", intent: "warning",     className: "!bg-white !rounded-xl border border-warning-200 shadow-xs" },
+      { theme: "outline", intent: "destructive", className: "!bg-white !rounded-xl border border-error-200 shadow-xs" },
+      { theme: "outline", intent: "success",     className: "!bg-white !rounded-xl border border-success-200 shadow-xs" },
 
       // Modern — nested rings handled via ::before + ::after and the center fill
       // (the component wraps with the rings in JSX below)

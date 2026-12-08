@@ -61,7 +61,10 @@ export {
   DialogBody,
   DialogFooter,
 } from "./Dialog";
-export type { DialogContentProps, DialogTitleProps, DialogSize } from "./Dialog";
+export type { DialogContentProps, DialogTitleProps, DialogHeaderProps, DialogSize, DialogInitialFocus, DialogIntent } from "./Dialog";
+
+export { AuroraBackdrop, AuroraIcon } from "./AuroraBackdrop";
+export type { AuroraBackdropProps, AuroraIconProps } from "./AuroraBackdrop";
 
 export { FeaturedIcon } from "./FeaturedIcon";
 export type {
@@ -73,7 +76,7 @@ export type {
 } from "./FeaturedIcon";
 
 export { AlertDialog } from "./AlertDialog";
-export type { AlertDialogProps, AlertIntent } from "./AlertDialog";
+export type { AlertDialogProps, AlertIntent, AlertDialogSize } from "./AlertDialog";
 
 export {
   Illustration,

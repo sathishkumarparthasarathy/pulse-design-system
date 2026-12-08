@@ -28,7 +28,20 @@ import {
   Toast,
   AlertDialog,
   type AlertIntent,
+  type AlertDialogSize,
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogBody,
+  DialogFooter,
+  DialogClose,
+  type DialogSize,
   FeaturedIcon,
+  type FeaturedIconIntent,
+  type FeaturedIconTheme,
   Illustration,
   ILLUSTRATIONS,
   ILLUSTRATION_CATEGORIES,
@@ -41,6 +54,7 @@ import {
   Download,
   Upload,
   Plus,
+  Copy,
   Trash,
   ChevronDown,
   ChevronUp,
@@ -79,7 +93,7 @@ type PageId =
   | "buttons" | "button-group" | "social-buttons" | "close-button"
   | "badges" | "badge-groups" | "status-pills" | "forms" | "cards"
   | "avatars" | "tooltips" | "toasts" | "alert-dialogs" | "illustrations"
-  | "dialogs" | "popovers" | "dropdowns";
+  | "dialogs" | "popovers" | "dropdowns" | "brand-ab";
 
 type IconCmp = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 type NavItem =
@@ -108,7 +122,9 @@ const NAV: NavItem[] = [
   { kind: "link", id: "cards",          label: "Cards",           icon: Folder },
   { kind: "link", id: "tooltips",       label: "Tooltips",        icon: InfoCircle },
   { kind: "link", id: "toasts",         label: "Toasts",          icon: Bell },
-  { kind: "link", id: "alert-dialogs",  label: "Alert dialogs",   icon: AlertTriangle },
+  { kind: "link", id: "dialogs",        label: "Dialogs",         icon: Folder },
+  { kind: "group", label: "Lab" },
+  { kind: "link", id: "brand-ab",       label: "Brand A/B",       icon: Stars01 },
 ];
 
 // Adapt the `usePageRoute` validator below to read from the new shape
@@ -1418,16 +1434,16 @@ function ButtonsPage() {
         subtitle="13 patterns · 10 hierarchies × 5 sizes · leading/trailing icons · loading + disabled · destructive trio"
       />
       <div className="space-y-4">
-          {/* 01 · Primary buttons — solid (default) + gradient (opt-in for hero CTAs) */}
-          <NumberedSection num={1} title="Primary buttons" description="Solid for everyday · gradient for hero CTAs" usage={BTN_USAGE[1]}>
-            <SubGroup label="Solid · default for tables, forms, dialogs">
+          {/* 01 · Primary buttons — gray-900 (system default) + brand gradient (marketing opt-in) */}
+          <NumberedSection num={1} title="Primary buttons" description="Gray-900 for every system surface · brand gradient for marketing only" usage={BTN_USAGE[1]}>
+            <SubGroup label="Default · gray-900 · forms, dialogs, toolbars, tables · hierarchy=&quot;primary&quot;">
               {BTN_SIZES.map((s) => (
                 <Button key={s} hierarchy="primary" size={s}>{BTN_SIZE_LABEL[s]}</Button>
               ))}
             </SubGroup>
-            <SubGroup label="Gradient · opt-in for hero/landing CTAs · #FF7918 → #E5610A">
+            <SubGroup label="Marketing opt-in · brand gradient · #FF8C45 → #E5610A · hierarchy=&quot;primary-brand&quot;">
               {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="primary" size={s}>{BTN_SIZE_LABEL[s]}</Button>
+                <Button key={s} hierarchy="primary-brand" size={s}>{BTN_SIZE_LABEL[s]}</Button>
               ))}
             </SubGroup>
           </NumberedSection>
@@ -3064,17 +3080,46 @@ function AlertLiveTrigger({ intent }: { intent: AlertIntent }) {
   );
 }
 
-function AlertLiveTriggerIllustrated() {
+const SIZE_META: Record<AlertDialogSize, { width: string; use: string }> = {
+  sm: { width: "400px", use: "Confirms and results" },
+  md: { width: "560px", use: "Short forms, horizontal layout" },
+  lg: { width: "720px", use: "Review screens, tables" },
+};
+
+function AlertLiveTriggerSize({ size }: { size: AlertDialogSize }) {
+  const [open, setOpen] = React.useState(false);
+  const meta = SIZE_META[size];
+  return (
+    <>
+      <Button hierarchy="secondary-gray" onClick={() => setOpen(true)}>
+        {size} · {meta.width}
+      </Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        intent="info"
+        size={size}
+        title={`Size ${size} · ${meta.width}`}
+        description={`${meta.use}. Height grows with content, up to the screen height minus 32px, then the body scrolls.`}
+        confirmLabel="Got it"
+        onConfirm={() => setOpen(false)}
+      />
+    </>
+  );
+}
+
+function AlertLiveTriggerIllustrated({ size = "sm" }: { size?: AlertDialogSize }) {
   const [open, setOpen] = React.useState(false);
   return (
     <>
       <Button hierarchy="secondary-color" leadingIcon={<Stars01 />} onClick={() => setOpen(true)}>
-        Open illustrated
+        Illustrated {size}
       </Button>
       <AlertDialog
         open={open}
         onOpenChange={setOpen}
         intent="success"
+        size={size}
         illustration="lending-approved"
         title="Loan approved"
         description="Funds of $18,500 will land in your Acme Federal Credit Union checking account within 24 hours."
@@ -3086,6 +3131,230 @@ function AlertLiveTriggerIllustrated() {
   );
 }
 
+function AlertDialogPlayground() {
+  const [headerStyle, setHeaderStyle] = React.useState<"icon" | "illustration">("icon");
+  const [shape, setShape] = React.useState<"rounded" | "pill">("rounded");
+  const [actionsVariant, setActionsVariant] = React.useState<"split" | "single">("split");
+  const [ctaTone, setCtaTone] = React.useState<
+    "intent" | "solid-brand" | "solid-dark" | "glossy-brand" | "glossy-dark"
+  >("intent");
+  const [size, setSize] = React.useState<AlertDialogSize>("sm");
+  const [intent, setIntent] = React.useState<AlertIntent>("info");
+  const [open, setOpen] = React.useState(false);
+
+  const titles: Record<AlertIntent, string> = {
+    info:        "Continue to checkout?",
+    warning:     "Unsaved changes",
+    destructive: "Delete workspace?",
+    success:     "Loan approved",
+  };
+  const descriptions: Record<AlertIntent, string> = {
+    info:        "You'll be redirected to Stripe to complete payment for 12 additional seats.",
+    warning:     "You have unsaved changes to this rule set. Leaving this page will discard them.",
+    destructive: "This will permanently delete the Acme workspace and all 24 of its decision flows. This action cannot be undone.",
+    success:     "Funds of $18,500 will land in your Acme Federal Credit Union checking account within 24 hours.",
+  };
+  const confirmLabels: Record<AlertIntent, string> = {
+    info: "Continue", warning: "Proceed anyway", destructive: "Delete workspace", success: "Done",
+  };
+  const illustrationByIntent: Record<AlertIntent, Parameters<typeof AlertDialog>[0]["illustration"]> = {
+    info:        "lending-curating-offers",
+    warning:     "lending-under-review",
+    destructive: "lending-declined",
+    success:     "lending-approved",
+  };
+
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl shadow-xs mb-6">
+      <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Playground</div>
+          <div className="text-sm text-gray-600 mt-1">
+            Flip the header between icon and illustration · switch size and intent · open to see the real dialog
+          </div>
+        </div>
+        <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">live</code>
+      </div>
+      <div className="p-6 flex flex-col md:flex-row flex-wrap gap-6 items-start">
+        {/* Controls */}
+        <div className="flex flex-col gap-4 min-w-[220px]">
+          {/* Header style segmented */}
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Header</div>
+            <div className="inline-flex p-0.5 bg-gray-100 rounded-lg">
+              {([
+                { v: "icon", label: "Icon" },
+                { v: "illustration", label: "Illustration" },
+              ] as const).map(({ v, label }) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setHeaderStyle(v)}
+                  className={`px-3 py-1.5 text-sm rounded-md font-medium transition-colors ${
+                    headerStyle === v
+                      ? "bg-white text-gray-900 shadow-sm"
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* Shape segmented */}
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Shape</div>
+            <div className="inline-flex p-0.5 bg-gray-100 rounded-lg">
+              {(["rounded", "pill"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setShape(s)}
+                  className={`px-3 py-1.5 text-sm rounded-md font-medium transition-colors ${
+                    shape === s
+                      ? "bg-white text-gray-900 shadow-sm"
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* Actions variant segmented */}
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Actions</div>
+            <div className="inline-flex p-0.5 bg-gray-100 rounded-lg">
+              {([
+                { v: "split",  label: "Split" },
+                { v: "single", label: "Single CTA" },
+              ] as const).map(({ v, label }) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setActionsVariant(v)}
+                  className={`px-3 py-1.5 text-sm rounded-md font-medium transition-colors ${
+                    actionsVariant === v
+                      ? "bg-white text-gray-900 shadow-sm"
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* CTA tone segmented */}
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">CTA tone</div>
+            <div className="inline-flex p-0.5 bg-gray-100 rounded-lg">
+              {([
+                { v: "intent",        label: "Intent" },
+                { v: "solid-brand",   label: "Solid brand" },
+                { v: "solid-dark",    label: "Solid dark" },
+                { v: "glossy-brand",  label: "Glossy brand" },
+                { v: "glossy-dark",   label: "Glossy dark" },
+              ] as const).map(({ v, label }) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setCtaTone(v)}
+                  className={`px-3 py-1.5 text-sm rounded-md font-medium transition-colors ${
+                    ctaTone === v
+                      ? "bg-white text-gray-900 shadow-sm"
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* Size segmented */}
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Size</div>
+            <div className="inline-flex p-0.5 bg-gray-100 rounded-lg">
+              {(["sm", "md", "lg"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setSize(s)}
+                  className={`px-3 py-1.5 text-sm rounded-md font-medium font-mono transition-colors ${
+                    size === s
+                      ? "bg-white text-gray-900 shadow-sm"
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* Intent segmented */}
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Intent</div>
+            <div className="inline-flex p-0.5 bg-gray-100 rounded-lg flex-wrap">
+              {(["info", "warning", "destructive", "success"] as const).map((i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setIntent(i)}
+                  className={`px-3 py-1.5 text-sm rounded-md font-medium transition-colors ${
+                    intent === i
+                      ? "bg-white text-gray-900 shadow-sm"
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                >
+                  {i}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Button hierarchy="primary" onClick={() => setOpen(true)} leadingIcon={<Stars01 />} className="mt-2">
+            Open dialog
+          </Button>
+        </div>
+
+        {/* Live summary */}
+        <div className="flex-1 min-w-[260px] bg-gray-50 border border-gray-200 rounded-lg p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-2">Code</div>
+          <pre className="font-mono text-[12px] text-gray-800 leading-6 overflow-x-auto">
+{`<AlertDialog
+  intent="${intent}"
+  size="${size}"
+  shape="${shape}"${headerStyle === "icon" ? "" : `
+  headerStyle="${headerStyle}"`}${actionsVariant === "split" ? "" : `
+  actionsVariant="single"`}${ctaTone === "intent" ? "" : `
+  ctaTone="solid"`}${headerStyle === "illustration" ? `
+  illustration="${illustrationByIntent[intent]}"` : ""}
+  title="${titles[intent]}"
+  description="${descriptions[intent].slice(0, 54)}…"
+  confirmLabel="${confirmLabels[intent]}"
+  onConfirm={handle}
+/>`}
+          </pre>
+        </div>
+      </div>
+
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        intent={intent}
+        size={size}
+        shape={shape}
+        headerStyle={headerStyle}
+        actionsVariant={actionsVariant}
+        ctaTone={ctaTone}
+        illustration={headerStyle === "illustration" ? illustrationByIntent[intent] : undefined}
+        title={titles[intent]}
+        description={descriptions[intent]}
+        confirmLabel={actionsVariant === "single" ? "See details" : confirmLabels[intent]}
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+
 function AlertDialogsPage() {
   return (
     <section data-page="alert-dialogs">
@@ -3093,6 +3362,8 @@ function AlertDialogsPage() {
         title="Alert dialogs"
         subtitle="Decision primitive · 4 intents · non-dismissable by default · type-to-confirm for destructive"
       />
+
+      <AlertDialogPlayground />
 
       {/* Design principle */}
       <div className="relative mb-6 overflow-hidden rounded-xl border border-gray-200 bg-gradient-to-br from-brand-50/60 via-white to-white">
@@ -3251,6 +3522,69 @@ function AlertDialogsPage() {
         </div>
       </div>
 
+      {/* Sizes */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
+        <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Sizes</div>
+            <div className="text-sm text-gray-600 mt-1">
+              Three widths — sm for confirms, md for short forms, lg for review screens. Height grows with content, capped at the screen height minus 32px
+            </div>
+          </div>
+          <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">size</code>
+        </div>
+        {/* Scale specimens — each box is drawn at its true dialog width so the step reads at a glance */}
+        <div className="px-8 py-10 bg-gray-100 flex items-end gap-6 overflow-x-auto">
+          {(["sm", "md", "lg"] as const).map((sz) => {
+            const meta = SIZE_META[sz];
+            const px = parseInt(meta.width, 10);
+            // Scale down 0.45× so even 720 fits comfortably in the panel
+            const scaled = Math.round(px * 0.45);
+            return (
+              <div key={sz} className="flex flex-col items-center gap-3 shrink-0">
+                <div
+                  className="bg-white border border-gray-100 rounded-2xl overflow-hidden flex flex-col"
+                  style={{
+                    width: scaled,
+                    boxShadow: "0 24px 48px -12px rgba(16,24,40,0.18), 0 0 0 1px rgba(16,24,40,0.04)",
+                  }}
+                  aria-hidden="true"
+                >
+                  <div className="h-3 bg-gradient-to-r from-brand-50 to-transparent" />
+                  <div className="px-4 pt-4">
+                    <div className="h-2 w-3/5 rounded bg-gray-900" />
+                    <div className="h-1.5 w-full rounded bg-gray-300 mt-1.5" />
+                    <div className="h-1.5 w-4/5 rounded bg-gray-300 mt-1" />
+                  </div>
+                  <div className="flex gap-1.5 px-4 pt-4 pb-4 justify-end">
+                    <div className="h-4 w-10 rounded-md bg-white border border-gray-200" />
+                    <div className="h-4 w-10 rounded-md bg-brand-600" />
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="font-mono text-sm text-gray-900 flex items-center justify-center gap-2">
+                    <span>{sz} · {meta.width}</span>
+                    {sz === "sm" && (
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-gray-200 text-gray-700 text-[10px] font-semibold uppercase tracking-wider">
+                        Default
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs text-gray-600 mt-0.5">{meta.use}</div>
+                  <div className="font-mono text-xs text-brand-700 mt-1">size="{sz}"</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {/* Live triggers */}
+        <div className="px-8 py-6 bg-white border-t border-gray-200 flex flex-wrap gap-3 justify-center">
+          <AlertLiveTriggerSize size="sm" />
+          <AlertLiveTriggerSize size="md" />
+          <AlertLiveTriggerSize size="lg" />
+        </div>
+      </div>
+
       {/* Type to confirm */}
       <div className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6">
         <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
@@ -3365,7 +3699,17 @@ function AlertDialogsPage() {
           <AlertLiveTrigger intent="warning" />
           <AlertLiveTrigger intent="destructive" />
           <AlertLiveTrigger intent="success" />
-          <AlertLiveTriggerIllustrated />
+        </div>
+        {/* Illustrated row — click through sm/md/lg to compare the illustration header at each width */}
+        <div className="px-8 pb-10 bg-gray-100">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 text-center mb-3">
+            Illustrated · across sizes
+          </div>
+          <div className="flex flex-wrap gap-3 justify-center">
+            <AlertLiveTriggerIllustrated size="sm" />
+            <AlertLiveTriggerIllustrated size="md" />
+            <AlertLiveTriggerIllustrated size="lg" />
+          </div>
         </div>
       </div>
 
@@ -3406,6 +3750,599 @@ function AlertDialogsPage() {
         </div>
       </div>
     </section>
+  );
+}
+
+/* =========================================================================
+   Dialogs — the base Dialog component, composition-based, no icon header.
+   For intent-tagged confirmations and warnings, use AlertDialog instead.
+   ========================================================================= */
+
+const DIALOG_USAGE: Record<"sizes" | "form" | "details" | "status", BtnUsage> = {
+  sizes: {
+    doItems: [
+      "Pick size by content density — sm for a single field, md for a short form, lg for multi-column, xl for data-dense panels",
+      "Keep the dialog body scrollable; header and footer stay visible",
+    ],
+    dontItems: [
+      "Don't size by importance — a dialog is not more important because it's wider",
+      "Don't stretch a small-content dialog to xl for presence",
+    ],
+  },
+  form: {
+    doItems: [
+      "Use for a short editable task that interrupts the page — rename, edit, invite, settings",
+      "Primary CTA is gray-900 (the system default)",
+      "Autofocus the first editable field",
+    ],
+    dontItems: [
+      "Don't use a dialog for a long form — route to a dedicated page if it needs more than one scroll",
+      "Don't put a destructive action in a form dialog — confirm it in AlertDialog first",
+    ],
+  },
+  details: {
+    doItems: [
+      "Use for read-first content with one commit action — record preview, audit entry, meta",
+      "A single full-width primary CTA (Done / Close) is acceptable when there's no alternative action",
+    ],
+    dontItems: [
+      "Don't use a dialog for a view the user needs to reference while acting on something else — that's a Popover or a Drawer",
+      "Don't open a details dialog on hover — only on click",
+    ],
+  },
+  status: {
+    doItems: [
+      "Use the DialogHeader icon slot for a post-action moment that pairs status with one follow-up action — publish + share link, approve + download report",
+      "Pick `iconIntent` to match the tone — success for completion, brand/info for neutral status, warning for soft caution",
+      "Keep the follow-up to one action — this is not a form",
+    ],
+    dontItems: [
+      "Don't use this for an intent-tagged confirmation (yes/no with consequences) — that's AlertDialog",
+      "Don't stack multiple status icons — one per dialog",
+    ],
+  },
+};
+
+/* ---------- Dialog Playground shared primitives ---------- */
+
+type PgIconKey = "none" | "folder" | "user" | "check" | "edit";
+const PG_ICON_MAP: Record<PgIconKey, React.ComponentType<React.SVGProps<SVGSVGElement>> | null> = {
+  none:   null,
+  folder: Folder,
+  user:   User,
+  check:  CheckCircle,
+  edit:   Edit,
+};
+type PgIconTheme = "outline" | "light" | "modern";
+type PgIntent = "gray" | "brand" | "success" | "warning" | "destructive";
+
+function PgSegment<T extends string>({
+  label, value, options, onChange,
+}: {
+  label: string;
+  value: T;
+  options: readonly { v: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="min-w-0">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">{label}</div>
+      <div className="inline-flex p-0.5 bg-gray-100 rounded-lg flex-nowrap w-full">
+        {options.map(({ v, label }) => (
+          <button
+            key={v}
+            type="button"
+            onClick={() => onChange(v)}
+            className={
+              "flex-1 px-2 py-1 text-xs rounded-md font-medium transition-colors whitespace-nowrap " +
+              (value === v
+                ? "bg-white text-gray-900 shadow-sm"
+                : "text-gray-600 hover:text-gray-800")
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const PG_SIZE_MAX: Record<DialogSize, string> = {
+  sm: "max-w-[400px]", md: "max-w-[480px]", lg: "max-w-[600px]", xl: "max-w-[720px]",
+};
+
+function DialogPreviewCard({
+  size, icon, iconIntent, iconTheme, withDescription, withBody, children,
+}: {
+  size: DialogSize;
+  icon: PgIconKey;
+  iconIntent: PgIntent;
+  iconTheme: PgIconTheme;
+  withDescription: boolean;
+  withBody: boolean;
+  children?: React.ReactNode;
+}) {
+  const Icon = PG_ICON_MAP[icon];
+  return (
+    <div
+      aria-hidden
+      className={
+        "relative w-full " + PG_SIZE_MAX[size] +
+        " mx-auto bg-white rounded-xl shadow-xl border border-gray-200 transition-all duration-200"
+      }
+    >
+      <button
+        type="button"
+        aria-label="Close (preview)"
+        tabIndex={-1}
+        className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-700 pointer-events-none"
+      >
+        <XClose className="h-5 w-5" />
+      </button>
+      <div className="flex flex-col gap-1 px-6 pt-6 pb-4 pr-14">
+        {Icon && (
+          <div className="mb-4">
+            <FeaturedIcon icon={Icon} intent={iconIntent as FeaturedIconIntent} theme={iconTheme as FeaturedIconTheme} size="md" />
+          </div>
+        )}
+        <div className="text-lg font-semibold leading-7 text-gray-900">
+          {iconIntent === "destructive" ? "Delete workspace" :
+           iconIntent === "success"     ? "Flow deployed" :
+           iconIntent === "warning"     ? "Review pending" :
+           iconIntent === "brand"       ? "Rename rule set" :
+                                          "Preview applicant"}
+        </div>
+        {withDescription && (
+          <div className="text-sm text-gray-600 leading-5">
+            {iconIntent === "destructive" ? "This will permanently delete the Acme workspace and every decision flow inside it." :
+             iconIntent === "success"     ? "Prime borrower auto-approve is live. New applications will use this flow immediately." :
+             iconIntent === "warning"     ? "This rule set is pending approval from a second reviewer." :
+             iconIntent === "brand"       ? "The new name will show in the decisioning log and in every flow that references this set." :
+                                            "Auto-approved by rule set \"Prime borrower\" · 2 min ago"}
+          </div>
+        )}
+      </div>
+      {withBody && (
+        <div className="px-6 py-2 text-sm text-gray-700">
+          {children ?? (
+            <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 px-4 py-6 text-center text-xs font-mono text-gray-500">
+              DialogBody — form fields, record meta, or read-only content
+            </div>
+          )}
+        </div>
+      )}
+      <div className="flex gap-3 px-6 pt-4 pb-6 justify-end">
+        <Button hierarchy="secondary-gray" tabIndex={-1} aria-hidden>Cancel</Button>
+        <Button
+          hierarchy={iconIntent === "destructive" ? "destructive-primary" : "primary"}
+          tabIndex={-1}
+          aria-hidden
+        >
+          {iconIntent === "destructive" ? "Delete" :
+           iconIntent === "success"     ? "View flow" :
+           iconIntent === "warning"     ? "Proceed" :
+                                          "Save"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function DialogPlayground() {
+  const [size, setSize] = React.useState<DialogSize>("md");
+  const [icon, setIcon] = React.useState<PgIconKey>("edit");
+  const [iconIntent, setIconIntent] = React.useState<PgIntent>("brand");
+  const [iconTheme, setIconTheme] = React.useState<PgIconTheme>("outline");
+  const [withDescription, setWithDescription] = React.useState(true);
+  const [withBody, setWithBody] = React.useState(true);
+  const [open, setOpen] = React.useState(false);
+  const Icon = PG_ICON_MAP[icon];
+
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl shadow-xs mb-6">
+      <div className="px-6 py-5 border-b border-gray-200 flex items-baseline justify-between gap-4">
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">Playground</div>
+          <div className="text-sm text-gray-600 mt-1">
+            Live preview reflects every control. Open to see the real modal with focus trap and overlay dismiss.
+          </div>
+        </div>
+        <code className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-1 rounded">live</code>
+      </div>
+      <div className="p-6 grid lg:grid-cols-[320px_1fr] gap-6 items-start">
+        {/* Controls */}
+        <div className="flex flex-col gap-4 min-w-0">
+          <PgSegment
+            label="Size"
+            value={size}
+            options={[
+              { v: "sm", label: "sm" }, { v: "md", label: "md" },
+              { v: "lg", label: "lg" }, { v: "xl", label: "xl" },
+            ]}
+            onChange={setSize}
+          />
+          <PgSegment
+            label="Description"
+            value={withDescription ? "on" : "off"}
+            options={[{ v: "on", label: "On" }, { v: "off", label: "Off" }]}
+            onChange={(v) => setWithDescription(v === "on")}
+          />
+          <PgSegment
+            label="Body"
+            value={withBody ? "on" : "off"}
+            options={[{ v: "on", label: "On" }, { v: "off", label: "Off" }]}
+            onChange={(v) => setWithBody(v === "on")}
+          />
+          <PgSegment
+            label="Icon"
+            value={icon}
+            options={[
+              { v: "none",   label: "None" },
+              { v: "folder", label: "Folder" },
+              { v: "user",   label: "User" },
+              { v: "edit",   label: "Edit" },
+              { v: "check",  label: "Check" },
+            ]}
+            onChange={setIcon}
+          />
+          <PgSegment
+            label="Icon intent"
+            value={iconIntent}
+            options={[
+              { v: "gray",        label: "Gray" },
+              { v: "brand",       label: "Brand" },
+              { v: "success",     label: "Success" },
+              { v: "warning",     label: "Warning" },
+              { v: "destructive", label: "Danger" },
+            ]}
+            onChange={setIconIntent}
+          />
+          <PgSegment
+            label="Icon theme"
+            value={iconTheme}
+            options={[
+              { v: "outline", label: "Outline" },
+              { v: "light",   label: "Light" },
+              { v: "modern",  label: "Modern" },
+            ]}
+            onChange={setIconTheme}
+          />
+          <Button hierarchy="primary" onClick={() => setOpen(true)} leadingIcon={<Stars01 />} className="mt-2">
+            Open real modal
+          </Button>
+        </div>
+
+        {/* Live preview */}
+        <div className="bg-gray-100 rounded-lg p-6 min-h-[360px] flex items-center justify-center">
+          <DialogPreviewCard
+            size={size}
+            icon={icon}
+            iconIntent={iconIntent}
+            iconTheme={iconTheme}
+            withDescription={withDescription}
+            withBody={withBody}
+          />
+        </div>
+      </div>
+
+      {/* The real modal */}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent size={size} intent={iconIntent === "destructive" ? "destructive" : "default"}>
+          <DialogHeader
+            {...(Icon ? { icon: Icon, iconIntent: iconIntent as FeaturedIconIntent, iconTheme: iconTheme as FeaturedIconTheme } : {})}
+          >
+            <DialogTitle>
+              {iconIntent === "destructive" ? "Delete workspace" :
+               iconIntent === "success"     ? "Flow deployed" :
+               iconIntent === "warning"     ? "Review pending" :
+               iconIntent === "brand"       ? "Rename rule set" :
+                                              "Preview applicant"}
+            </DialogTitle>
+            {withDescription && (
+              <DialogDescription>
+                {iconIntent === "destructive" ? "This will permanently delete the Acme workspace and every decision flow inside it." :
+                 iconIntent === "success"     ? "Prime borrower auto-approve is live. New applications will use this flow immediately." :
+                 iconIntent === "warning"     ? "This rule set is pending approval from a second reviewer." :
+                 iconIntent === "brand"       ? "The new name will show in the decisioning log and in every flow that references this set." :
+                                                "Auto-approved by rule set \"Prime borrower\" · 2 min ago"}
+              </DialogDescription>
+            )}
+          </DialogHeader>
+          {withBody && (
+            <DialogBody>
+              <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 px-4 py-6 text-center text-xs font-mono text-gray-500">
+                DialogBody — form fields, record meta, or read-only content
+              </div>
+            </DialogBody>
+          )}
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button hierarchy="secondary-gray">Cancel</Button>
+            </DialogClose>
+            <Button
+              hierarchy={iconIntent === "destructive" ? "destructive-primary" : "primary"}
+              onClick={() => setOpen(false)}
+            >
+              {iconIntent === "destructive" ? "Delete" :
+               iconIntent === "success"     ? "View flow" :
+               iconIntent === "warning"     ? "Proceed" :
+                                              "Save"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function DialogsPage() {
+  const [sizeOpen, setSizeOpen] = React.useState<DialogSize | null>(null);
+  return (
+    <section data-page="dialogs">
+      <PageHeader
+        title="Dialogs"
+        subtitle="Composition-based modal · 4 sizes · optional icon slot · gray-900 primary · 16px focus trap · Esc + overlay to dismiss"
+      />
+
+      <DialogPlayground />
+
+      <div className="space-y-4">
+
+        {/* 01 · Sizes */}
+        <NumberedSection
+          num={1}
+          title="Sizes"
+          description="sm 400 · md 480 · lg 600 · xl 720 · pick by content density, not importance"
+          usage={DIALOG_USAGE.sizes}
+        >
+          <SubGroup label="Open each size · same body, different width">
+            {(["sm", "md", "lg", "xl"] as const).map((s) => (
+              <React.Fragment key={s}>
+                <Button hierarchy="secondary-gray" size="md" onClick={() => setSizeOpen(s)}>
+                  Open {s}
+                </Button>
+                <Dialog open={sizeOpen === s} onOpenChange={(open) => !open && setSizeOpen(null)}>
+                  <DialogContent size={s}>
+                    <DialogHeader icon={Folder} iconIntent="gray">
+                      <DialogTitle>Size preview — {s}</DialogTitle>
+                      <DialogDescription>
+                        {s === "sm" && "Single field or a one-line confirmation."}
+                        {s === "md" && "A short form — rename, edit, invite one member."}
+                        {s === "lg" && "A two-column layout or a form with 4–6 fields."}
+                        {s === "xl" && "Data-dense panel — a record preview with meta and a table."}
+                      </DialogDescription>
+                    </DialogHeader>
+                    <DialogBody>
+                      <p className="text-gray-700">
+                        The body scrolls when content overflows. Header and footer stay visible.
+                      </p>
+                    </DialogBody>
+                    <DialogFooter>
+                      <DialogClose asChild>
+                        <Button hierarchy="secondary-gray">Cancel</Button>
+                      </DialogClose>
+                      <Button hierarchy="primary" onClick={() => setSizeOpen(null)}>Save</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </React.Fragment>
+            ))}
+          </SubGroup>
+        </NumberedSection>
+
+        {/* 02 · Form dialog */}
+        <NumberedSection
+          num={2}
+          title="Form dialog"
+          description="Editable task on top of the page · outline brand icon · Cancel/Save · gray-900 primary"
+          usage={DIALOG_USAGE.form}
+        >
+          <SubGroup label="Rename rule set · real Iris shape">
+            <RenameRuleDialog />
+          </SubGroup>
+        </NumberedSection>
+
+        {/* 03 · Details dialog */}
+        <NumberedSection
+          num={3}
+          title="Details dialog"
+          description="Read-first content with one commit action · record preview, audit entry, meta"
+          usage={DIALOG_USAGE.details}
+        >
+          <SubGroup label="Applicant preview · lg width · single Done CTA">
+            <ApplicantPreviewDialog />
+          </SubGroup>
+        </NumberedSection>
+
+        {/* 04 · Status dialog with icon slot */}
+        <NumberedSection
+          num={4}
+          title="Status dialog"
+          description="Post-action moment · DialogHeader icon slot · status + one follow-up action"
+          usage={DIALOG_USAGE.status}
+        >
+          <SubGroup label="Flow deployed · success icon + share link + copy">
+            <FlowDeployedDialog />
+          </SubGroup>
+        </NumberedSection>
+
+      </div>
+    </section>
+  );
+}
+
+function RenameRuleDialog({ withDescription = true }: { withDescription?: boolean }) {
+  const INITIAL = "Prime borrower auto-approve";
+  const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState(INITIAL);
+  const [shake, setShake] = React.useState(false);
+  const [hint, setHint] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
+  const isDirty = name.trim() !== INITIAL;
+
+  // Reset dirty + hint + submitting when the dialog opens or closes clean.
+  React.useEffect(() => {
+    if (open) {
+      setName(INITIAL);
+      setShake(false);
+      setHint(false);
+      setSubmitting(false);
+    }
+  }, [open]);
+
+  const flashHint = () => {
+    setShake(true);
+    setHint(true);
+    window.setTimeout(() => setShake(false), 420);
+    window.setTimeout(() => setHint(false), 2400);
+  };
+
+  const handleSave = () => {
+    setSubmitting(true);
+    // Simulate an async POST. Real consumers await their mutation here.
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setOpen(false);
+    }, 1400);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button hierarchy="secondary-gray" size="md">Open rename dialog</Button>
+      </DialogTrigger>
+      <DialogContent
+        size="md"
+        preventClose={isDirty}
+        onClosePrevented={flashHint}
+        isSubmitting={submitting}
+        className={shake ? "pulse-dialog-shake" : undefined}
+      >
+        <DialogHeader icon={Edit} iconIntent="brand">
+          <DialogTitle>Rename rule set</DialogTitle>
+          {withDescription && (
+            <DialogDescription>
+              The new name will show in the decisioning log and in every flow that references this set.
+            </DialogDescription>
+          )}
+        </DialogHeader>
+        <DialogBody>
+          <Field label="Rule set name" required>
+            <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus disabled={submitting} />
+          </Field>
+          {hint && !submitting && (
+            <div className="mt-3 flex items-start gap-2 text-xs text-warning-700 bg-warning-50 border border-warning-200 rounded-md px-3 py-2">
+              <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden />
+              <span>You have unsaved changes. Save or press the X to close.</span>
+            </div>
+          )}
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button hierarchy="secondary-gray" disabled={submitting}>Cancel</Button>
+          </DialogClose>
+          <Button hierarchy="primary" loading={submitting} onClick={handleSave}>
+            {submitting ? "Saving…" : "Save name"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function FlowDeployedDialog({ withDescription = true }: { withDescription?: boolean }) {
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const link = "iris.scienaptic.com/flows/prime-borrower";
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard refused — surface would retry via a Toast in production */
+    }
+  };
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button hierarchy="secondary-gray" size="md">Open flow deployed dialog</Button>
+      </DialogTrigger>
+      <DialogContent size="md">
+        <DialogHeader icon={CheckCircle} iconIntent="success">
+          <DialogTitle>Flow deployed</DialogTitle>
+          {withDescription && (
+            <DialogDescription>
+              Prime borrower auto-approve is live. Decisions on new applications will use this flow immediately.
+            </DialogDescription>
+          )}
+        </DialogHeader>
+        <DialogBody>
+          <Field label="Shareable link">
+            <div className="flex items-center gap-2">
+              <Input value={link} readOnly className="flex-1" />
+              <Button
+                hierarchy="secondary-gray"
+                size="md"
+                iconOnly
+                aria-label={copied ? "Link copied" : "Copy link"}
+                leadingIcon={copied ? <CheckCircle /> : <Copy />}
+                onClick={copy}
+              />
+            </div>
+          </Field>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button hierarchy="secondary-gray">Close</Button>
+          </DialogClose>
+          <Button hierarchy="primary" onClick={() => setOpen(false)}>View flow</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ApplicantPreviewDialog({ withDescription = true }: { withDescription?: boolean }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button hierarchy="secondary-gray" size="md">Open applicant preview</Button>
+      </DialogTrigger>
+      <DialogContent size="lg">
+        <DialogHeader icon={User} iconIntent="gray">
+          <DialogTitle>Elena Rivera · $42,000</DialogTitle>
+          {withDescription && (
+            <DialogDescription>Auto-approved by rule set &quot;Prime borrower&quot; · 2 min ago</DialogDescription>
+          )}
+        </DialogHeader>
+        <DialogBody>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+            <div>
+              <dt className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-0.5">Credit score</dt>
+              <dd className="text-gray-900 font-medium">782</dd>
+            </div>
+            <div>
+              <dt className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-0.5">Debt-to-income</dt>
+              <dd className="text-gray-900 font-medium">18%</dd>
+            </div>
+            <div>
+              <dt className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-0.5">Loan purpose</dt>
+              <dd className="text-gray-900 font-medium">Auto refinance</dd>
+            </div>
+            <div>
+              <dt className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-0.5">Term</dt>
+              <dd className="text-gray-900 font-medium">60 months</dd>
+            </div>
+          </dl>
+        </DialogBody>
+        <DialogFooter>
+          <Button hierarchy="primary" fullWidth onClick={() => setOpen(false)}>Done</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -3553,6 +4490,733 @@ function IllustrationsPage() {
 }
 
 /* =========================================================================
+   Brand A/B — orange vs clay, same dense decisioning screen
+   Hex values are inlined (not token refs) so each panel can carry a different
+   brand without touching global tokens. This is a judgment tool, not a ship.
+   ========================================================================= */
+
+type BrandScale = {
+  name: string;
+  caption: string;
+  25: string; 50: string; 100: string; 200: string; 300: string;
+  400: string; 500: string; 600: string; 700: string; 800: string; 900: string;
+};
+
+const ORANGE_SCALE: BrandScale = {
+  name: "Orange",
+  caption: "Current Pulse brand · #E5610A at step 600 · saturated, high-attention",
+  25: "#FFF7F0", 50: "#FFEEDD", 100: "#FFDFC2", 200: "#FFC094", 300: "#FFA168",
+  400: "#FF8C45", 500: "#FF7918", 600: "#E5610A", 700: "#BB4D08", 800: "#913C0C", 900: "#6D2D0E",
+};
+
+const CLAY_SCALE: BrandScale = {
+  name: "Clay-orange",
+  caption: "Orange hue (~22°) pulled into a matte, earthy register · #C45B1A at 600 · keeps Pulse orange identity",
+  25: "#FDF5EE", 50: "#FAEADA", 100: "#F5D4B4", 200: "#EDB383", 300: "#E29254",
+  400: "#D47B35", 500: "#CB6820", 600: "#C45B1A", 700: "#A24814", 800: "#7E3810", 900: "#59260A",
+};
+
+function BrandABPanel({
+  scale,
+  ctaOverride,
+}: {
+  scale: BrandScale;
+  /** When set, primary CTAs use this hex instead of scale[600]. The scale still
+   *  drives every brand accent — focus ring, sparkline, link color, count badge —
+   *  so the brand lives through the CTA, not AS the CTA. */
+  ctaOverride?: { bg: string; label: string };
+}) {
+  // Deliberately uses inline `style` over Tailwind so each panel can carry its
+  // own brand hexes without touching the global token layer.
+  const rows = [
+    { name: "Maria Alvarez",   amount: "$24,500", score: 742, status: "In review",   tone: "warning" as const,     action: "Review"       },
+    { name: "James Chen",      amount: "$12,000", score: 681, status: "Flagged",     tone: "destructive" as const, action: "Decline"      },
+    { name: "Priya Nair",      amount: "$38,000", score: 795, status: "Approved",    tone: "success" as const,     action: "Open"         },
+    { name: "Devon Wilkes",    amount: "$5,500",  score: 718, status: "Pending docs",tone: "gray" as const,        action: "Request docs" },
+    { name: "Lina Okonkwo",    amount: "$17,250", score: 760, status: "In review",   tone: "warning" as const,     action: "Review"       },
+  ];
+
+  const pillTone = (t: "warning" | "destructive" | "success" | "gray") => {
+    switch (t) {
+      case "warning":     return { bg: "#FEF6E7", fg: "#B54708", dot: "#F79009" };
+      case "destructive": return { bg: "#FEF3F2", fg: "#B42318", dot: "#F04438" };
+      case "success":     return { bg: "#ECFDF3", fg: "#027A48", dot: "#12B76A" };
+      case "gray":        return { bg: "#F2F4F7", fg: "#344054", dot: "#667085" };
+    }
+  };
+
+  // Mini sparkline — uses the panel's own brand for the accent line.
+  const spark = [38, 42, 41, 48, 55, 51, 60, 64, 62, 71, 74, 78];
+  const sparkPath = (() => {
+    const w = 180, h = 44, max = 80, min = 30;
+    return spark.map((v, i) => {
+      const x = (i / (spark.length - 1)) * w;
+      const y = h - ((v - min) / (max - min)) * h;
+      return `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    }).join(" ");
+  })();
+
+  return (
+    <div className="flex flex-col gap-4 min-w-0">
+      {/* Panel header */}
+      <div className="flex items-end justify-between">
+        <div>
+          <div className="text-xl font-semibold text-gray-900">{scale.name}</div>
+          <div className="text-[13px] text-gray-500 mt-0.5 max-w-[320px]">{scale.caption}</div>
+        </div>
+        <div className="flex gap-1">
+          {([25, 100, 300, 500, 600, 700, 900] as const).map((step) => (
+            <div key={step} className="flex flex-col items-center gap-1">
+              <div
+                className="h-6 w-6 rounded"
+                style={{ background: scale[step], border: step === 25 ? "1px solid #E3E8EF" : undefined }}
+              />
+              <div className="font-mono text-[10px] text-gray-500">{step}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Inline alert strip — brand-tinted */}
+      <div
+        className="flex items-start gap-3 px-4 py-3 rounded-lg border"
+        style={{ background: scale[25], borderColor: scale[200] }}
+      >
+        <div
+          className="mt-0.5 h-5 w-5 rounded-full flex items-center justify-center shrink-0"
+          style={{ background: scale[600], color: "white" }}
+        >
+          <InfoCircle className="h-3 w-3" />
+        </div>
+        <div className="flex-1 text-[13px]" style={{ color: scale[900] }}>
+          <span className="font-semibold">3 flows</span> require approver sign-off before 5:00 pm today.
+        </div>
+        <button
+          className="text-[13px] font-semibold"
+          style={{ color: scale[700] }}
+        >
+          View all
+        </button>
+      </div>
+
+      {/* Card with table */}
+      <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
+        {/* Card header */}
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-200">
+          <div className="flex items-center gap-2.5">
+            <div className="text-[15px] font-semibold text-gray-900">Pending decisions</div>
+            <span
+              className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-semibold"
+              style={{ background: scale[50], color: scale[700] }}
+            >
+              7
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {/* Secondary CTA — outline */}
+            <button className="h-9 px-3.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-[13px] font-semibold hover:bg-gray-50">
+              Filter
+            </button>
+            {/* Primary CTA — solid brand (or override) */}
+            <button
+              className="h-9 px-3.5 rounded-lg text-white text-[13px] font-semibold"
+              style={{ background: ctaOverride?.bg ?? scale[600] }}
+            >
+              New flow
+            </button>
+          </div>
+        </div>
+
+        {/* Table rows */}
+        <table className="w-full text-[13px]">
+          <thead>
+            <tr className="text-left text-[11px] uppercase tracking-wider text-gray-500 bg-gray-50/70">
+              <th className="px-5 py-2.5 font-semibold">Applicant</th>
+              <th className="px-3 py-2.5 font-semibold">Amount</th>
+              <th className="px-3 py-2.5 font-semibold">Score</th>
+              <th className="px-3 py-2.5 font-semibold">Status</th>
+              <th className="px-5 py-2.5 font-semibold text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => {
+              const tone = pillTone(r.tone);
+              return (
+                <tr key={i} className="border-t border-gray-100 hover:bg-gray-50/60">
+                  <td className="px-5 py-3 font-medium text-gray-900">{r.name}</td>
+                  <td className="px-3 py-3 font-mono text-gray-700">{r.amount}</td>
+                  <td className="px-3 py-3 font-mono text-gray-700">{r.score}</td>
+                  <td className="px-3 py-3">
+                    <span
+                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                      style={{ background: tone.bg, color: tone.fg }}
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full" style={{ background: tone.dot }} />
+                      {r.status}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3 text-right">
+                    <button
+                      className="text-[13px] font-semibold"
+                      style={{ color: scale[700] }}
+                    >
+                      {r.action} →
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+
+        {/* Card footer — primary + secondary CTAs + sparkline */}
+        <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-t border-gray-200 bg-gray-50/40">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="shrink-0">
+              <div className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold">Approval rate · 30d</div>
+              <div className="text-[18px] font-semibold tabular-nums" style={{ color: scale[700] }}>
+                78.2%
+              </div>
+            </div>
+            <svg width="180" height="44" viewBox="0 0 180 44" className="shrink-0">
+              <path d={sparkPath} fill="none" stroke={scale[500]} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={`${sparkPath} L180 44 L0 44 Z`} fill={scale[500]} opacity="0.12" />
+            </svg>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button className="h-10 px-4 rounded-lg bg-white border border-gray-300 text-gray-700 text-[13px] font-semibold hover:bg-gray-50">
+              Decline all
+            </button>
+            <button
+              className="h-10 px-4 rounded-lg text-white text-[13px] font-semibold"
+              style={{ background: ctaOverride?.bg ?? scale[600] }}
+            >
+              Approve all (5)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Pure brand swatch strip for direct comparison */}
+      <div
+        className="rounded-lg px-4 py-3 flex items-center justify-between"
+        style={{ background: ctaOverride?.bg ?? scale[600] }}
+      >
+        <div className="text-white text-[13px] font-semibold tracking-wide">
+          {ctaOverride?.label ?? `Primary CTA · solid · #${scale[600].slice(1).toUpperCase()}`}
+        </div>
+        <div className="flex gap-1.5">
+          <span className="font-mono text-[11px] text-white/80 px-2 py-0.5 bg-white/10 rounded">AA</span>
+          <span className="font-mono text-[11px] text-white/80 px-2 py-0.5 bg-white/10 rounded">text white</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Where orange lives · annotated inventory screen ---------- */
+
+const ORANGE = "#E5610A";
+const ORANGE_50 = "#FFEEDD";
+const ORANGE_200 = "#FFC094";
+const ORANGE_700 = "#BB4D08";
+const GRAY_900 = "#121926";
+
+/** A small numbered dot that marks an orange surface on the mock screen.
+ *  Keeps the inventory legible by anchoring every number to a real UI element. */
+function Mark({ n, position = "br" }: { n: number; position?: "br" | "tr" | "tl" | "bl" }) {
+  const posClass = {
+    br: "-right-2 -bottom-2",
+    tr: "-right-2 -top-2",
+    tl: "-left-2 -top-2",
+    bl: "-left-2 -bottom-2",
+  }[position];
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute ${posClass} inline-flex items-center justify-center h-[18px] min-w-[18px] px-[5px] rounded-full font-mono text-[10px] font-bold text-white shadow-sm ring-2 ring-white`}
+      style={{ background: ORANGE }}
+    >
+      {n}
+    </span>
+  );
+}
+
+const ORANGE_SURFACES: { n: number; group: string; label: string; detail: string }[] = [
+  { n: 1,  group: "Identity",     label: "Logo mark + wordmark",              detail: "Scienaptic S + PULSE wordmark — always brand, never gray" },
+  { n: 2,  group: "Identity",     label: "Active nav item",                   detail: "Warm pill behind active, orange text, brand icon" },
+  { n: 3,  group: "Identity",     label: "Notification count badge",          detail: "Unread/pending count on nav items" },
+  { n: 4,  group: "Identity",     label: "Section eyebrow",                   detail: "Small-caps overline above major sections" },
+  { n: 5,  group: "Information",  label: "Info-brand alert strip",            detail: "Soft orange tint, brand icon in filled dot, orange link" },
+  { n: 6,  group: "Data",         label: "KPI number tint",                   detail: "Headline number uses brand-700 for the primary metric" },
+  { n: 7,  group: "Data",         label: "Sparkline + area fill",             detail: "Brand hue for primary trend line, brand at 12% opacity for fill" },
+  { n: 8,  group: "Information",  label: "Count badge on card header",        detail: "Soft orange chip for inline counts (e.g. '7 pending')" },
+  { n: 9,  group: "Interaction",  label: "Row action link",                   detail: "Every table-row action link is brand (Review →, Decline →, Open →)" },
+  { n: 10, group: "Interaction",  label: "Focus ring",                        detail: "Orange ring on every focused control — the most-seen brand surface for keyboard users" },
+  { n: 11, group: "Interaction",  label: "Hover gleam on gray CTA",           detail: "Subtle orange glow underlay on hover — brand kisses the CTA without owning it" },
+  { n: 12, group: "Decisioning",  label: "Approval status accent",            detail: "Score arc, risk ring, AI reasoning underline — product-specific brand moments" },
+  { n: 13, group: "Illustration", label: "Illustration tint",                 detail: "All 47 illustrations carry warm brand hues as their accent color" },
+  { n: 14, group: "Marketing",    label: "Hero CTA (marketing only)",         detail: "Landing page, pricing, onboarding — the gradient/glossy variants live here" },
+];
+
+function WhereOrangeLivesSection() {
+  return (
+    <div className="mt-14">
+      <div className="mb-5 flex items-end justify-between">
+        <div>
+          <div
+            className="text-[11px] font-semibold uppercase tracking-[0.14em] mb-1"
+            style={{ color: ORANGE_700 }}
+          >
+            Brand inventory
+          </div>
+          <h2 className="text-[22px] font-semibold text-gray-900">Where orange lives · 14 surfaces</h2>
+          <p className="text-[13px] text-gray-500 mt-1 max-w-[640px]">
+            One realistic decisioning module, every brand surface marked. Gray-900 owns the one commitment moment; orange owns everything else. ~20 brand surfaces per screen · 1–3 gray CTAs.
+          </p>
+        </div>
+        <div className="flex items-center gap-3 text-[11px] text-gray-500">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-full" style={{ background: ORANGE }} />
+            Orange · brand
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-full" style={{ background: GRAY_900 }} />
+            Gray-900 · CTA
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 2xl:grid-cols-[1fr_360px] gap-6">
+        {/* ============ Mock app screen ============ */}
+        <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-xs">
+          <div className="grid grid-cols-[180px_1fr]">
+            {/* --- Sidebar --- */}
+            <aside className="bg-gray-50 border-r border-gray-200 p-3 flex flex-col gap-1">
+              {/* 1. Logo */}
+              <div className="relative inline-flex items-center gap-2 pl-2 pr-3 py-2 mb-3">
+                <span
+                  className="inline-flex items-center justify-center h-7 w-7 rounded-md text-white text-[13px] font-bold"
+                  style={{ background: ORANGE }}
+                >
+                  S
+                </span>
+                <div className="leading-tight">
+                  <div className="text-[13px] font-bold text-gray-900">PULSE</div>
+                  <div className="text-[9px] uppercase tracking-wider text-gray-500 font-semibold">Scienaptic</div>
+                </div>
+                <Mark n={1} position="tr" />
+              </div>
+
+              {/* 4. Section eyebrow */}
+              <div className="relative px-2 mb-1">
+                <div
+                  className="text-[9.5px] font-semibold uppercase tracking-[0.14em]"
+                  style={{ color: ORANGE_700 }}
+                >
+                  Workflows
+                </div>
+                <Mark n={4} position="tr" />
+              </div>
+
+              {/* 2. Active nav item */}
+              <div
+                className="relative inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] font-semibold"
+                style={{ background: ORANGE_50, color: ORANGE_700 }}
+              >
+                <File className="h-3.5 w-3.5" />
+                Decisioning
+                <Mark n={2} position="br" />
+              </div>
+              <div className="inline-flex items-center gap-2 px-2.5 py-1.5 text-[13px] text-gray-600">
+                <Folder className="h-3.5 w-3.5 text-gray-400" />
+                Rulesets
+              </div>
+
+              {/* 3. Count badge on nav item */}
+              <div className="relative inline-flex items-center gap-2 px-2.5 py-1.5 text-[13px] text-gray-600">
+                <Bell className="h-3.5 w-3.5 text-gray-400" />
+                Inbox
+                <span
+                  className="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white"
+                  style={{ background: ORANGE }}
+                >
+                  12
+                </span>
+                <Mark n={3} position="br" />
+              </div>
+
+              <div className="inline-flex items-center gap-2 px-2.5 py-1.5 text-[13px] text-gray-600">
+                <BarChart className="h-3.5 w-3.5 text-gray-400" />
+                Reports
+              </div>
+            </aside>
+
+            {/* --- Main --- */}
+            <div className="p-5 min-w-0">
+              {/* Breadcrumb */}
+              <div className="flex items-center gap-2 text-[12px] text-gray-500 mb-4">
+                <span>Workflows</span>
+                <span>/</span>
+                <span className="font-medium" style={{ color: ORANGE_700 }}>Auto Lending</span>
+              </div>
+
+              {/* 5. Info-brand alert strip */}
+              <div
+                className="relative flex items-start gap-3 px-4 py-3 rounded-lg border mb-5"
+                style={{ background: ORANGE_50, borderColor: ORANGE_200 }}
+              >
+                <div
+                  className="mt-0.5 h-5 w-5 rounded-full flex items-center justify-center shrink-0"
+                  style={{ background: ORANGE, color: "white" }}
+                >
+                  <InfoCircle className="h-3 w-3" />
+                </div>
+                <div className="flex-1 text-[13px]" style={{ color: ORANGE_700 }}>
+                  <span className="font-semibold">3 flows</span> require approver sign-off before 5:00 pm today.
+                </div>
+                <button className="text-[13px] font-semibold" style={{ color: ORANGE_700 }}>
+                  View all
+                </button>
+                <Mark n={5} position="tr" />
+              </div>
+
+              {/* KPI row */}
+              <div className="grid grid-cols-3 gap-3 mb-5">
+                {/* 6 + 7. KPI with sparkline */}
+                <div className="relative rounded-lg border border-gray-200 bg-white p-3">
+                  <div
+                    className="text-[10px] font-semibold uppercase tracking-wider mb-1"
+                    style={{ color: ORANGE_700 }}
+                  >
+                    Approval rate
+                  </div>
+                  <div className="flex items-end gap-2">
+                    <div className="text-[22px] font-semibold tabular-nums" style={{ color: ORANGE_700 }}>
+                      78.2%
+                    </div>
+                    <svg width="90" height="30" viewBox="0 0 90 30" className="mb-1">
+                      <path
+                        d="M0 22 L10 20 L20 21 L30 16 L40 13 L50 15 L60 10 L70 8 L80 6 L90 4"
+                        fill="none"
+                        stroke={ORANGE}
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M0 22 L10 20 L20 21 L30 16 L40 13 L50 15 L60 10 L70 8 L80 6 L90 4 L90 30 L0 30 Z"
+                        fill={ORANGE}
+                        opacity="0.12"
+                      />
+                    </svg>
+                  </div>
+                  <Mark n={6} position="tl" />
+                  <Mark n={7} position="br" />
+                </div>
+                <div className="rounded-lg border border-gray-200 bg-white p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+                    Avg decision time
+                  </div>
+                  <div className="text-[22px] font-semibold tabular-nums text-gray-900">3.4s</div>
+                </div>
+                <div className="rounded-lg border border-gray-200 bg-white p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+                    Flagged today
+                  </div>
+                  <div className="text-[22px] font-semibold tabular-nums text-error-600">12</div>
+                </div>
+              </div>
+
+              {/* Card with table */}
+              <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+                  <div className="relative flex items-center gap-2">
+                    <div className="text-[14px] font-semibold text-gray-900">Pending decisions</div>
+                    {/* 8. Count badge */}
+                    <span
+                      className="relative inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-semibold"
+                      style={{ background: ORANGE_50, color: ORANGE_700 }}
+                    >
+                      7
+                      <Mark n={8} position="tr" />
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button className="h-8 px-3 rounded-md bg-white border border-gray-300 text-gray-700 text-[12px] font-semibold">
+                      Filter
+                    </button>
+                    {/* Gray-900 CTA · marked below in group */}
+                    <button
+                      className="h-8 px-3 rounded-md text-white text-[12px] font-semibold"
+                      style={{ background: GRAY_900 }}
+                    >
+                      New flow
+                    </button>
+                  </div>
+                </div>
+
+                <table className="w-full text-[12.5px]">
+                  <thead>
+                    <tr className="text-left text-[10.5px] uppercase tracking-wider text-gray-500 bg-gray-50/60">
+                      <th className="px-4 py-2 font-semibold">Applicant</th>
+                      <th className="px-2 py-2 font-semibold">Amount</th>
+                      <th className="px-2 py-2 font-semibold">Score</th>
+                      <th className="px-2 py-2 font-semibold">Status</th>
+                      <th className="px-4 py-2 font-semibold text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      { name: "Maria Alvarez", amount: "$24,500", score: 742, status: "In review",   tone: "warning" as const,     action: "Review", withMark: true },
+                      { name: "James Chen",    amount: "$12,000", score: 681, status: "Flagged",     tone: "destructive" as const, action: "Decline", withMark: false },
+                      { name: "Priya Nair",    amount: "$38,000", score: 795, status: "Approved",    tone: "success" as const,     action: "Open",    withMark: false },
+                      { name: "Devon Wilkes",  amount: "$5,500",  score: 718, status: "Pending docs",tone: "gray" as const,        action: "Request", withMark: false },
+                    ].map((r, i) => {
+                      const tone = (() => {
+                        switch (r.tone) {
+                          case "warning":     return { bg: "#FEF6E7", fg: "#B54708", dot: "#F79009" };
+                          case "destructive": return { bg: "#FEF3F2", fg: "#B42318", dot: "#F04438" };
+                          case "success":     return { bg: "#ECFDF3", fg: "#027A48", dot: "#12B76A" };
+                          case "gray":        return { bg: "#F2F4F7", fg: "#344054", dot: "#667085" };
+                        }
+                      })();
+                      return (
+                        <tr key={i} className="border-t border-gray-100">
+                          <td className="px-4 py-2.5 font-medium text-gray-900">{r.name}</td>
+                          <td className="px-2 py-2.5 font-mono text-gray-700">{r.amount}</td>
+                          <td className="px-2 py-2.5 font-mono text-gray-700">{r.score}</td>
+                          <td className="px-2 py-2.5">
+                            <span
+                              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                              style={{ background: tone.bg, color: tone.fg }}
+                            >
+                              <span className="h-1.5 w-1.5 rounded-full" style={{ background: tone.dot }} />
+                              {r.status}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2.5 text-right">
+                            <span className="relative inline-block">
+                              <button
+                                className="text-[12.5px] font-semibold"
+                                style={{ color: ORANGE_700 }}
+                              >
+                                {r.action} →
+                              </button>
+                              {r.withMark && <Mark n={9} position="tr" />}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+
+                {/* Card footer with gray CTA + orange focus state demo */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 border-t border-gray-200 bg-gray-50/40">
+                  <div className="flex items-center gap-2 text-[11px] text-gray-500">
+                    <span className="font-semibold text-gray-700">5 selected</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button className="h-9 px-3.5 rounded-md bg-white border border-gray-300 text-gray-700 text-[12.5px] font-semibold">
+                      Decline all
+                    </button>
+                    {/* 10. Focus ring state (mocked as always-on for inventory) */}
+                    <div className="relative">
+                      <button
+                        className="h-9 px-3.5 rounded-md text-white text-[12.5px] font-semibold outline-none"
+                        style={{
+                          background: GRAY_900,
+                          boxShadow: `0 0 0 3px ${ORANGE}33, 0 0 0 1px ${ORANGE}`,
+                        }}
+                      >
+                        Approve all (5)
+                      </button>
+                      <Mark n={10} position="tr" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Hover + decisioning accents + illustration tile row */}
+              <div className="grid grid-cols-3 gap-3 mt-5">
+                {/* 11. Hover gleam */}
+                <div className="relative rounded-lg border border-gray-200 bg-white p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-2">
+                    On hover
+                  </div>
+                  <div className="relative inline-block">
+                    <button
+                      className="h-10 px-4 rounded-lg text-white text-[12.5px] font-semibold"
+                      style={{
+                        background: GRAY_900,
+                        boxShadow: `0 10px 24px -8px ${ORANGE}55`,
+                      }}
+                    >
+                      Primary action
+                    </button>
+                    <Mark n={11} position="br" />
+                  </div>
+                </div>
+                {/* 12. Decisioning accent */}
+                <div className="relative rounded-lg border border-gray-200 bg-white p-3 flex items-center gap-3">
+                  <svg width="46" height="46" viewBox="0 0 46 46">
+                    <circle cx="23" cy="23" r="18" fill="none" stroke="#EEF2F6" strokeWidth="4" />
+                    <circle
+                      cx="23"
+                      cy="23"
+                      r="18"
+                      fill="none"
+                      stroke={ORANGE}
+                      strokeWidth="4"
+                      strokeDasharray={`${0.78 * 113.1} ${113.1}`}
+                      strokeLinecap="round"
+                      transform="rotate(-90 23 23)"
+                    />
+                  </svg>
+                  <div>
+                    <div className="text-[18px] font-semibold text-gray-900 tabular-nums">78</div>
+                    <div className="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Confidence</div>
+                  </div>
+                  <Mark n={12} position="tr" />
+                </div>
+                {/* 13. Illustration tile */}
+                <div className="relative rounded-lg border border-gray-200 bg-white p-3 flex items-center justify-center overflow-hidden">
+                  <Illustration id="lending-approved" size={100} />
+                  <Mark n={13} position="tr" />
+                </div>
+              </div>
+
+              {/* 14. Marketing hero CTA sample */}
+              <div className="relative mt-5 rounded-lg p-4 flex items-center justify-between overflow-hidden"
+                   style={{ background: "linear-gradient(135deg, #FFEEDD 0%, #FFFFFF 60%)", border: `1px solid ${ORANGE_200}` }}>
+                <div>
+                  <div className="text-[10px] font-semibold uppercase tracking-wider mb-1" style={{ color: ORANGE_700 }}>
+                    Marketing surface
+                  </div>
+                  <div className="text-[14px] font-semibold text-gray-900">Start your free trial</div>
+                </div>
+                <button
+                  className="h-10 px-4 rounded-lg text-white text-[13px] font-semibold"
+                  style={{
+                    background: `linear-gradient(180deg, #FF8C45 0%, ${ORANGE} 100%)`,
+                    boxShadow: `inset 0 1px 0 rgba(255,255,255,0.28), 0 10px 24px -6px ${ORANGE}55`,
+                  }}
+                >
+                  Start free trial
+                </button>
+                <Mark n={14} position="tr" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ============ Legend ============ */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-3">
+            Orange surfaces · {ORANGE_SURFACES.length}
+          </div>
+          <div className="flex flex-col gap-3">
+            {ORANGE_SURFACES.map((s) => (
+              <div key={s.n} className="flex gap-2.5">
+                <span
+                  className="shrink-0 inline-flex items-center justify-center h-[18px] min-w-[18px] px-[5px] rounded-full font-mono text-[10px] font-bold text-white mt-0.5"
+                  style={{ background: ORANGE }}
+                >
+                  {s.n}
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[12.5px] font-semibold text-gray-900 leading-tight">
+                    {s.label}
+                    <span className="ml-1.5 text-[10px] font-medium uppercase tracking-wider text-gray-500">
+                      · {s.group}
+                    </span>
+                  </div>
+                  <div className="text-[11.5px] text-gray-600 leading-snug mt-0.5">{s.detail}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-5 pt-4 border-t border-gray-200">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="shrink-0 inline-flex items-center justify-center h-[18px] w-[18px] rounded-full text-white text-[10px] font-bold"
+                style={{ background: GRAY_900 }}
+              >
+                ■
+              </span>
+              <div className="text-[12.5px] font-semibold text-gray-900">
+                Gray-900 · commitment moment
+              </div>
+            </div>
+            <div className="text-[11.5px] text-gray-600 mt-1 ml-7 leading-snug">
+              Primary CTA on system surfaces — dialogs, forms, toolbars, table footers. 1–3 instances per screen. Nothing else is gray-900.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BrandABPage() {
+  return (
+    <section data-page="brand-ab">
+      <PageHeader
+        title="Brand A/B — two CTA systems"
+        subtitle="Same dense decisioning screen, two primary-CTA strategies · judge at real density before committing"
+      />
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+        <BrandABPanel scale={ORANGE_SCALE} />
+        {/* Gray CTA, orange brand accent — brand lives THROUGH the CTA, not AS it.
+            Keeps ORANGE_SCALE as the accent so sparkline, count badge, link color,
+            approval number and alert strip all still carry the Pulse brand. */}
+        <div className="relative">
+          <div className="absolute -top-2 right-0 text-[10px] font-semibold uppercase tracking-wider text-white bg-gray-900 px-2 py-0.5 rounded">
+            Proposed
+          </div>
+          <BrandABPanel
+            scale={{
+              ...ORANGE_SCALE,
+              name: "Gray-900 CTA · orange accent",
+              caption: "Near-black primary CTA (#121926) · orange lives in sparkline, count badge, link color, alert strip · the Linear/Vercel pattern for enterprise",
+            }}
+            ctaOverride={{ bg: "#121926", label: "Primary CTA · solid · #121926  (brand still shows up everywhere else)" }}
+          />
+        </div>
+      </div>
+
+      <WhereOrangeLivesSection />
+
+      <div className="mt-10 rounded-xl border border-gray-200 bg-gray-50/60 p-6">
+        <div className="text-[13px] font-semibold text-gray-900 mb-3">What to look at, in order</div>
+        <ol className="text-[13px] text-gray-700 space-y-2 list-decimal list-inside">
+          <li>
+            <span className="font-semibold">The CTA against the warning pill.</span> Does the primary still win the attention race, or does the amber pill start to compete?
+          </li>
+          <li>
+            <span className="font-semibold">The sparkline + approval number in the footer.</span> Does the brand color still read as "data" there, or does it get lost?
+          </li>
+          <li>
+            <span className="font-semibold">The tinted alert strip.</span> Does the scale feel internally coherent (25 → 200 → 600) or stretched?
+          </li>
+          <li>
+            <span className="font-semibold">Fatigue.</span> Look away, come back after 30s. Which side do your eyes prefer for a 6-hour session?
+          </li>
+          <li>
+            <span className="font-semibold">Brand recall.</span> Which side would you recognize in a screenshot without the Pulse logo?
+          </li>
+        </ol>
+        <div className="mt-4 text-[12px] text-gray-500">
+          If clay wins: the change is one edit in <code className="font-mono bg-gray-100 px-1 py-0.5 rounded">src/tokens/primitives/colors.ts</code>. Everything downstream — buttons, pills, focus rings, chart accents — rolls forward on its own. That's the point of the code-first chain.
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================================
    Root
    ========================================================================= */
 
@@ -3584,8 +5248,10 @@ export function Showcase() {
             {page === "cards" && <CardsPage />}
             {page === "tooltips" && <TooltipsPage />}
             {page === "toasts" && <ToastsPage />}
+            {page === "dialogs" && <DialogsPage />}
             {page === "alert-dialogs" && <AlertDialogsPage />}
             {page === "illustrations" && <IllustrationsPage />}
+            {page === "brand-ab" && <BrandABPage />}
           </main>
         </div>
 
