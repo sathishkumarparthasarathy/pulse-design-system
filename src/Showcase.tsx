@@ -364,31 +364,17 @@ function OverviewPage({ go }: { go: (p: PageId) => void }) {
       <a
         href="#dropdowns"
         onClick={(e) => { e.preventDefault(); go("dropdowns"); }}
-        className="group flex items-center gap-3 max-w-2xl mb-6 pl-3 pr-3.5 py-3 bg-white border border-brand-100 rounded-[10px] shadow-xs hover:bg-brand-25 hover:border-brand-200 hover:-translate-y-0.5 hover:shadow-sm transition-all"
+        className="group flex items-center gap-3 max-w-2xl mb-10 pl-3 pr-3.5 py-3 bg-white border border-brand-100 rounded-[10px] shadow-xs hover:bg-brand-25 hover:border-brand-200 hover:-translate-y-0.5 hover:shadow-sm transition-all"
       >
         <span className="inline-flex items-center h-5 px-[7px] text-[11px] font-semibold tracking-wide bg-brand-50 text-brand-700 rounded-[5px]">New</span>
         <span className="flex-1 min-w-0 text-sm font-medium text-gray-900">Dialog, Popover, and Dropdown added to the library.</span>
         <svg className="w-4 h-4 text-brand-700 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
       </a>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
-        <Card interactive elevation="xs" onClick={() => go("colors")}>
-          <CardContent>
-            <div className="text-sm font-semibold text-gray-900">Start with foundations</div>
-            <div className="text-sm text-gray-600 mt-1">Colors, type, spacing, shadows, gradients, icons</div>
-          </CardContent>
-        </Card>
-        <Card interactive elevation="xs" onClick={() => go("buttons")}>
-          <CardContent>
-            <div className="text-sm font-semibold text-gray-900">Browse components</div>
-            <div className="text-sm text-gray-600 mt-1">16 components, from buttons to dropdowns</div>
-          </CardContent>
-        </Card>
-      </div>
 
-      {/* Design principle — the three-color rule everything in Pulse follows.
-          Bigger heading, cards sit visibly above the page surface, 2px lift
-          on hover. No tilt, no scroll-triggered fade-in. */}
-      <div className="max-w-5xl mt-16">
+      {/* 02 · Design principle — the three-color rule everything in Pulse follows.
+          Sits second (right after the hero + release banner) so the rule is the
+          first thing a designer meets before any component. */}
+      <div className="max-w-5xl mb-12">
         <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Design principle</div>
         <h2 className="text-display-md font-semibold text-gray-900 tracking-tight mb-3">The three-color rule</h2>
         <p className="text-text-lg text-gray-600 mb-8 max-w-2xl">
@@ -426,6 +412,22 @@ function OverviewPage({ go }: { go: (p: PageId) => void }) {
           Read the full decision record
           <ArrowRight className="h-4 w-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
         </a>
+      </div>
+
+      {/* 03 · Jump-in cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
+        <Card interactive elevation="xs" onClick={() => go("colors")}>
+          <CardContent>
+            <div className="text-sm font-semibold text-gray-900">Start with foundations</div>
+            <div className="text-sm text-gray-600 mt-1">Colors, type, spacing, shadows, gradients, icons</div>
+          </CardContent>
+        </Card>
+        <Card interactive elevation="xs" onClick={() => go("buttons")}>
+          <CardContent>
+            <div className="text-sm font-semibold text-gray-900">Browse components</div>
+            <div className="text-sm text-gray-600 mt-1">16 components, from buttons to dropdowns</div>
+          </CardContent>
+        </Card>
       </div>
     </section>
   );
