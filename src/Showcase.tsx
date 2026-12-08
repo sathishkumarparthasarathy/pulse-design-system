@@ -81,7 +81,7 @@ import {
   icons as iconRegistry,
   type IconName,
 } from "@/components";
-import { colors } from "@/tokens";
+import { colors, gradients } from "@/tokens";
 
 /* =========================================================================
    Sidebar layout
@@ -106,6 +106,7 @@ const NAV: NavItem[] = [
   { kind: "link", id: "colors",         label: "Colors",          icon: Stars01 },
   { kind: "link", id: "typography",     label: "Typography",      icon: File },
   { kind: "link", id: "icons",          label: "Icons",           icon: HelpCircle },
+  { kind: "link", id: "gradients",      label: "Gradients",       icon: Stars01 },
   { kind: "link", id: "spacing-grids",  label: "Spacing & grids", icon: Grid },
   { kind: "link", id: "shadows-blurs",  label: "Shadows & blurs", icon: Eye },
   { kind: "group", label: "P0 · Delivered Dec 8" },
@@ -1157,6 +1158,106 @@ function ShadowsBlursPage() {
           ))}
         </div>
       </div>
+    </section>
+  );
+}
+
+/* ---------------- Gradients page ---------------- */
+
+type GradientCategory = { label: string; description: string; keys: readonly string[] };
+
+const GRADIENT_CATEGORIES: readonly GradientCategory[] = [
+  {
+    label: "Brand",
+    description: "Single-hue progressions of brand orange — hero CTAs, badges, and the marketing opt-in `primary-brand` button",
+    keys: ["brand-vertical", "brand-horizontal", "brand-diagonal", "brand-soft", "brand-deep", "brand-fade"],
+  },
+  {
+    label: "Multi-color · warm",
+    description: "Warm mixes that sit next to brand orange — hero backgrounds, illustration washes",
+    keys: ["sunset", "sunrise", "ember", "peach"],
+  },
+  {
+    label: "Multi-color · cool",
+    description: "Complementary cool mixes — AI thinking states, data-viz chrome, premium surfaces",
+    keys: ["aurora", "ocean", "twilight", "midnight"],
+  },
+  {
+    label: "Mesh",
+    description: "Multi-stop radial washes — long hero backgrounds, empty-state canvases",
+    keys: ["mesh-warm", "mesh-cool", "mesh-mono"],
+  },
+  {
+    label: "Spotlight · radial",
+    description: "Soft tonal spots for cards, section tops, decorative halos",
+    keys: ["spot-brand", "spot-cool", "halo-brand"],
+  },
+  {
+    label: "Background fades",
+    description: "Subtle top-to-bottom tints for page surfaces — pair with white content cards",
+    keys: ["bg-warm", "bg-cool", "bg-neutral"],
+  },
+  {
+    label: "Conic",
+    description: "Loader rings, decorative discs, animated chrome",
+    keys: ["conic-brand", "conic-warm"],
+  },
+];
+
+function GradientCard({ name, css }: { name: string; css: string }) {
+  const tailwindToken = `bg-[image:var(--none)] bg-gradient-${name}`;
+  const cssDecl = `background-image: ${css};`;
+  return (
+    <button
+      type="button"
+      className="group flex flex-col text-left transition-transform hover:-translate-y-0.5 focus:outline-none"
+      onClick={() => navigator.clipboard?.writeText(cssDecl)}
+      title={`Copy: ${cssDecl}`}
+    >
+      <span
+        className="block h-28 w-full rounded-xl ring-1 ring-black/5 shadow-xs"
+        style={{ backgroundImage: css, backgroundRepeat: "no-repeat", backgroundSize: "cover" }}
+      />
+      <span className="mt-3 px-0.5 space-y-1">
+        <span className="block text-sm font-mono font-semibold text-gray-800 leading-none">{name}</span>
+        <span className="block text-[11px] font-mono text-gray-500 leading-tight truncate" title={tailwindToken}>
+          bg-gradient-{name}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+function GradientsPage() {
+  return (
+    <section data-page="gradients">
+      <PageHeader
+        title="Gradients"
+        subtitle="25 tokens · 7 categories · brand-anchored on #FF7918 · click any swatch to copy CSS"
+      />
+
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs p-6 mb-6">
+        <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Design principle</div>
+        <p className="text-base text-gray-700 max-w-3xl">
+          Gradients carry <strong>brand identity</strong> on marketing and hero surfaces — never inside dense product UI,
+          where they fight status colors. The brand set stays close to orange; multi-color sets borrow from the warm side first.
+          Reach for <strong>mesh</strong> and <strong>spotlight</strong> when a surface needs softness without a solid wash.
+        </p>
+      </div>
+
+      {GRADIENT_CATEGORIES.map((cat) => (
+        <div key={cat.label} className="bg-white border border-gray-200 rounded-xl shadow-xs mt-6 first:mt-0">
+          <div className="px-6 py-5 border-b border-gray-200">
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">{cat.label}</div>
+            <div className="text-sm text-gray-600 mt-1">{cat.description}</div>
+          </div>
+          <div className="px-8 py-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
+            {cat.keys.map((key) => (
+              <GradientCard key={key} name={key} css={(gradients as Record<string, string>)[key]} />
+            ))}
+          </div>
+        </div>
+      ))}
     </section>
   );
 }
@@ -5262,6 +5363,7 @@ export function Showcase() {
             {page === "cards" && <CardsPage />}
             {page === "tooltips" && <TooltipsPage />}
             {page === "toasts" && <ToastsPage />}
+            {page === "gradients" && <GradientsPage />}
             {page === "dialogs" && <DialogsPage />}
             {/* alert-dialogs has no nav entry by design — AlertDialog is reached
                 from the Dialog docs. The route stays so deep links keep working. */}
