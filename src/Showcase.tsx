@@ -246,15 +246,22 @@ function Sidebar({ active, onChange }: { active: PageId; onChange: (p: PageId) =
       {/* Nav — tight row heights + hairline scrollbar so the whole thing
           reads at a glance without feeling like a long list */}
       <nav className="pulse-sidebar-scroll flex-1 overflow-y-auto px-2 pb-4">
-        {filtered.map((item, i) => {
+        {(() => {
+          let groupSeen = 0;
+          return filtered.map((item, i) => {
           if (item.kind === "group") {
             const GroupIcon = item.icon;
+            const isFirst = groupSeen === 0;
+            groupSeen += 1;
             return (
               <div
                 key={`g-${i}`}
-                className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-500 px-2.5 pt-3 pb-1"
+                className={
+                  "flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-500 px-2.5 pb-2 " +
+                  (isFirst ? "pt-4" : "mt-4 pt-4 border-t border-gray-100")
+                }
               >
-                {GroupIcon && <GroupIcon className="h-3 w-3 shrink-0 text-gray-400" />}
+                {GroupIcon && <GroupIcon className="h-3.5 w-3.5 shrink-0 text-gray-400" />}
                 {item.label}
               </div>
             );
@@ -280,7 +287,8 @@ function Sidebar({ active, onChange }: { active: PageId; onChange: (p: PageId) =
               )}
             </button>
           );
-        })}
+          });
+        })()}
       </nav>
     </aside>
   );
