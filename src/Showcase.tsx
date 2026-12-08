@@ -4213,6 +4213,7 @@ function DialogPlayground() {
  * popover rows and dropdown rows share one visual language.
  */
 
+/** Figma popover switch — 32×18, 14px knob, brand-500 when on, gray-300 when off. */
 function PgSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
@@ -4221,16 +4222,11 @@ function PgSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boole
       type="button"
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors",
-        checked ? "bg-brand-600" : "bg-gray-200"
+        "relative inline-flex h-[18px] w-[32px] shrink-0 items-center rounded-full px-[2px] transition-colors",
+        checked ? "bg-[#FF7918] justify-end" : "bg-gray-300 justify-start"
       )}
     >
-      <span
-        className={cn(
-          "inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform",
-          checked ? "translate-x-[18px]" : "translate-x-0.5"
-        )}
-      />
+      <span className="inline-block h-[14px] w-[14px] rounded-full bg-white shadow-xs" />
     </button>
   );
 }
@@ -4283,15 +4279,16 @@ function PgCheckbox({ state }: { state: boolean | "indeterminate" }) {
   );
 }
 
+/** Figma popover radio — 16px, 1.5px border, brand-500 ring + 8px dot when on. */
 function PgRadio({ checked }: { checked: boolean }) {
   return (
     <span
       className={cn(
-        "relative flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
-        checked ? "border-brand-600" : "border-gray-300"
+        "relative flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-[1.5px]",
+        checked ? "border-[#FF7918]" : "border-gray-300"
       )}
     >
-      {checked && <span className="h-2 w-2 rounded-full bg-brand-600" />}
+      {checked && <span className="h-2 w-2 rounded-full bg-[#FF7918]" />}
     </span>
   );
 }
@@ -4304,10 +4301,14 @@ const COMBOBOX_CONTACTS = [
   { initials: "VM", name: "Vikram Menon",  email: "vikram@scienaptic.ai" },
 ];
 
-/** Soft-gray initials chip — matches the Figma popover avatar treatment. */
-function InitialsChip({ letters }: { letters: string }) {
+/** Soft-gray initials chip — matches Figma's `avatar` node (gray-100 fill,
+ *  gray-700 letters, 11px semibold w/ 0.22px tracking). Sizes map to the
+ *  Figma node sizes: combobox/switch-account rows = 32px, switch-account
+ *  mini = 28px, account header = 40px. */
+function InitialsChip({ letters, size = 32 }: { letters: string; size?: 28 | 32 | 40 }) {
+  const dim = size === 28 ? "h-7 w-7" : size === 40 ? "h-10 w-10" : "h-8 w-8";
   return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-[11px] font-semibold text-gray-700">
+    <span className={cn("flex shrink-0 items-center justify-center rounded-full bg-[#eef2f6] text-[11px] font-semibold text-[#364152] tracking-[0.22px]", dim)}>
       {letters}
     </span>
   );
@@ -4325,29 +4326,35 @@ function ComboboxPopover() {
           Assign reviewer
         </Button>
       </PopoverTrigger>
-      <PopoverContent size="md" className="!p-2">
-        <div className="relative mb-1 px-1 pt-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+      {/* Figma: p-[10px], rounded-md, border gray-200, w-288 */}
+      <PopoverContent size="md" className="!p-[10px] !rounded-[8px]">
+        {/* Search — Figma: h-34, px-10, border gray-200, rounded-6, gap-6 */}
+        <div className="flex items-center gap-[6px] h-[34px] px-[10px] w-full border border-[#e3e8ef] rounded-[6px]">
+          <Search className="h-[14px] w-[14px] text-[#697586] shrink-0" />
           <input
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search by name or email"
-            className="w-full h-9 pl-8 pr-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 placeholder:text-gray-400"
+            className="flex-1 min-w-0 bg-transparent border-0 outline-none text-[13px] leading-[19.5px] text-gray-900 placeholder:text-[#697586]"
           />
         </div>
-        <div className="mt-2 max-h-72 overflow-y-auto">
+        {/* Contact options — Figma: pt-8, gap-2 between rows */}
+        <div className="flex flex-col gap-[2px] w-full pt-[8px]">
           {rows.map((c) => (
-            <button key={c.initials} className={cn(listItemTone({ tone: "default" }), "py-2")}>
+            <button
+              key={c.initials}
+              className="flex items-center gap-[12px] w-full px-[10px] py-[8px] rounded-[8px] text-left hover:bg-gray-50 focus:bg-gray-50 outline-none"
+            >
               <InitialsChip letters={c.initials} />
-              <span className="flex-1 min-w-0 text-left">
-                <span className="block truncate text-sm font-semibold text-gray-900">{c.name}</span>
-                <span className="block truncate text-xs text-gray-500">{c.email}</span>
+              <span className="flex-1 min-w-0 flex flex-col gap-px">
+                <span className="truncate text-[14px] leading-[18.2px] font-semibold text-[#121926]">{c.name}</span>
+                <span className="truncate text-[13px] leading-[16.9px] text-[#697586]">{c.email}</span>
               </span>
             </button>
           ))}
           {rows.length === 0 && (
-            <div className="px-2.5 py-6 text-center text-xs text-gray-500">No matches</div>
+            <div className="px-[10px] py-6 text-center text-xs text-gray-500">No matches</div>
           )}
         </div>
       </PopoverContent>
@@ -4376,21 +4383,23 @@ function MultiSelectPopover() {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent size="md" align="start">
-        <div className="text-sm font-semibold text-gray-900 mb-2 px-1">Status</div>
-        <div className="flex flex-col gap-0.5">
-          {STATUS_OPTIONS.map((o) => (
-            <button
-              key={o.key}
-              type="button"
-              onClick={() => setState((s) => ({ ...s, [o.key]: !s[o.key] }))}
-              className={cn(listItemTone({ tone: "default" }), "py-2")}
-            >
-              <PgCheckbox state={state[o.key]} />
-              <span className="flex-1 text-left text-sm text-gray-900">{o.label}</span>
-            </button>
-          ))}
+      {/* Figma: p-[16px], rounded-md */}
+      <PopoverContent size="md" align="start" className="!p-[16px] !rounded-[8px]">
+        {/* Section label — Figma: pt-8 pb-4 px-10, 11px semibold w/ 0.55px tracking */}
+        <div className="pt-[8px] pb-[4px] px-[10px] w-full">
+          <p className="text-[11px] leading-[16.5px] font-semibold text-[#697586] tracking-[0.55px]">Status</p>
         </div>
+        {STATUS_OPTIONS.map((o) => (
+          <button
+            key={o.key}
+            type="button"
+            onClick={() => setState((s) => ({ ...s, [o.key]: !s[o.key] }))}
+            className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px] text-left hover:bg-gray-50 focus:bg-gray-50 outline-none"
+          >
+            <PgCheckbox state={state[o.key]} />
+            <span className="flex-1 text-[14px] leading-[21px] text-[#364152]">{o.label}</span>
+          </button>
+        ))}
       </PopoverContent>
     </Popover>
   );
@@ -4412,24 +4421,45 @@ function TogglesPopover() {
           Editor preferences
         </Button>
       </PopoverTrigger>
-      <PopoverContent size="md">
-        <div className="flex flex-col divide-y divide-gray-100">
-          {TOGGLE_ROWS.map((r) => (
-            <div key={r.key} className="flex items-start gap-3 py-3 first:pt-1 last:pb-1">
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold text-gray-900">{r.label}</div>
-                <div className="text-xs text-gray-500 mt-0.5">{r.desc}</div>
-              </div>
-              <PgSwitch checked={vals[r.key]} onChange={(v) => setVals((s) => ({ ...s, [r.key]: v }))} />
+      {/* Figma: p-[16px] */}
+      <PopoverContent size="md" className="!p-[16px] !rounded-[8px]">
+        {TOGGLE_ROWS.map((r) => (
+          <div
+            key={r.key}
+            className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px]"
+          >
+            <div className="flex-1 min-w-0 flex flex-col gap-px">
+              <div className="text-[14px] leading-[21px] text-[#364152]">{r.label}</div>
+              <div className="text-[12px] leading-[18px] text-[#697586]">{r.desc}</div>
             </div>
-          ))}
-        </div>
+            <PgSwitch checked={vals[r.key]} onChange={(v) => setVals((s) => ({ ...s, [r.key]: v }))} />
+          </div>
+        ))}
       </PopoverContent>
     </Popover>
   );
 }
 
 /* -- Pattern 4 · Account -- */
+function AccountRow({ icon: Icon, label }: { icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; label: string }) {
+  return (
+    <button className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px] hover:bg-gray-50 focus:bg-gray-50 outline-none">
+      <Icon className="h-4 w-4 text-[#697586] shrink-0" />
+      <span className="flex-1 text-left text-[14px] leading-[21px] text-[#364152]">{label}</span>
+    </button>
+  );
+}
+
+/** Divider that extends slightly into the section padding — matches Figma's
+ *  `Divider spacing` node (h-13 wrapper, line left -4, w-262). */
+function AccountDivider() {
+  return (
+    <div className="relative h-[13px] w-full">
+      <div className="absolute top-[6px] -left-[4px] right-[-4px] h-px bg-[#e3e8ef]" />
+    </div>
+  );
+}
+
 function AccountPopover() {
   const [dark, setDark] = React.useState(false);
   const [account, setAccount] = React.useState<"sk" | "priya">("sk");
@@ -4437,66 +4467,72 @@ function AccountPopover() {
     <Popover>
       <PopoverTrigger asChild>
         <Button hierarchy="secondary-gray">
-          <InitialsChip letters="SK" />
+          <InitialsChip letters="SK" size={28} />
           <span>PRO account</span>
           <ChevronDown />
         </Button>
       </PopoverTrigger>
-      <PopoverContent size="md" align="end" className="!p-2">
-        {/* Header */}
-        <div className="flex items-center gap-3 p-2 pb-3 border-b border-gray-100">
-          <InitialsChip letters="SK" />
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold text-gray-900 truncate">PRO account</div>
-            <div className="text-xs text-gray-500 truncate">Renews 10 August 2028</div>
+      {/* Figma: no p, gap-8 between sections */}
+      <PopoverContent size="md" align="end" className="!p-0 !rounded-[8px] flex flex-col gap-[8px]">
+        {/* account-header — Figma: pt-14 pb-12 px-14, border-b gray-200 */}
+        <div className="flex items-center gap-[12px] pt-[14px] pb-[12px] px-[14px] border-b border-[#e3e8ef]">
+          <InitialsChip letters="SK" size={40} />
+          <div className="flex-1 min-w-0">
+            <div className="text-[14px] leading-[21px] font-semibold text-[#121926] truncate">PRO account</div>
+            <div className="text-[12px] leading-[18px] text-[#697586] truncate">Renews 10 August 2028</div>
           </div>
         </div>
-        {/* Action rows */}
-        <div className="pt-2">
-          <button className={cn(listItemTone({ tone: "default" }), "py-2")}>
-            <User className="h-4 w-4 text-gray-500" />
-            <span className="flex-1 text-left">View profile</span>
-          </button>
-          <button className={cn(listItemTone({ tone: "default" }), "py-2")}>
-            <Settings className="h-4 w-4 text-gray-500" />
-            <span className="flex-1 text-left">Settings</span>
+        {/* Account actions — Figma: pb-16 px-16 */}
+        <div className="flex flex-col pb-[16px] px-[16px] w-full">
+          <AccountRow icon={User} label="View profile" />
+          <AccountRow icon={Settings} label="Settings" />
+          {/* Dark mode row — Figma row-toggle. Row is a div so the inner
+              switch-button isn't nested in another button. */}
+          <div className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px]">
+            <Moon className="h-4 w-4 text-[#697586] shrink-0" />
+            <span className="flex-1 text-[14px] leading-[21px] text-[#364152]">Dark mode</span>
+            <PgSwitch checked={dark} onChange={setDark} />
+          </div>
+
+          <AccountDivider />
+
+          {/* Section label "Switch account" */}
+          <div className="pt-[8px] pb-[4px] px-[10px]">
+            <p className="text-[11px] leading-[16.5px] font-semibold text-[#697586] tracking-[0.55px]">Switch account</p>
+          </div>
+
+          {/* row-account 1 — 28px avatar, 14px medium, 11px regular email */}
+          <button
+            onClick={() => setAccount("sk")}
+            className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px] hover:bg-gray-50 focus:bg-gray-50 outline-none"
+          >
+            <InitialsChip letters="SK" size={28} />
+            <span className="flex-1 min-w-0 text-left">
+              <span className="block truncate text-[14px] leading-[21px] font-medium text-[#121926]">Sathish Kumar</span>
+              <span className="block truncate text-[11px] leading-[16.5px] text-[#697586]">sathish@scienaptic.ai</span>
+            </span>
+            <PgRadio checked={account === "sk"} />
           </button>
           <button
-            onClick={() => setDark((v) => !v)}
-            className={cn(listItemTone({ tone: "default" }), "py-2")}
+            onClick={() => setAccount("priya")}
+            className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px] hover:bg-gray-50 focus:bg-gray-50 outline-none"
           >
-            <Moon className="h-4 w-4 text-gray-500" />
-            <span className="flex-1 text-left">Dark mode</span>
-            <PgSwitch checked={dark} onChange={setDark} />
+            <InitialsChip letters="PN" size={28} />
+            <span className="flex-1 min-w-0 text-left">
+              <span className="block truncate text-[14px] leading-[21px] font-medium text-[#121926]">Priya Nair</span>
+              <span className="block truncate text-[11px] leading-[16.5px] text-[#697586]">priya@scienaptic.ai</span>
+            </span>
+            <PgRadio checked={account === "priya"} />
           </button>
-        </div>
-        <div className="my-2 border-t border-gray-100" />
-        {/* Switch account */}
-        <div className="text-xs font-semibold text-gray-500 px-2.5 pb-1">Switch account</div>
-        <button onClick={() => setAccount("sk")} className={cn(listItemTone({ tone: "default" }), "py-2")}>
-          <InitialsChip letters="SK" />
-          <span className="flex-1 min-w-0 text-left">
-            <span className="block truncate text-sm font-semibold text-gray-900">Sathish Kumar</span>
-            <span className="block truncate text-xs text-gray-500">sathish@scienaptic.ai</span>
-          </span>
-          <PgRadio checked={account === "sk"} />
-        </button>
-        <button onClick={() => setAccount("priya")} className={cn(listItemTone({ tone: "default" }), "py-2")}>
-          <InitialsChip letters="PN" />
-          <span className="flex-1 min-w-0 text-left">
-            <span className="block truncate text-sm font-semibold text-gray-900">Priya Nair</span>
-            <span className="block truncate text-xs text-gray-500">priya@scienaptic.ai</span>
-          </span>
-          <PgRadio checked={account === "priya"} />
-        </button>
-        <button className={cn(listItemTone({ tone: "default" }), "py-2 mt-1")}>
-          <Plus className="h-4 w-4 text-gray-500" />
-          <span className="flex-1 text-left">Add account</span>
-        </button>
-        <div className="mt-2 pt-2 border-t border-gray-100">
-          <Button hierarchy="secondary-gray" size="sm" fullWidth leadingIcon={<LogOut />}>
-            Sign out
-          </Button>
+          <AccountRow icon={Plus} label="Add account" />
+
+          <AccountDivider />
+
+          {/* footer-button — Figma: h-36 border gray-300 shadow-xs, 13px semibold */}
+          <button className="flex items-center justify-center gap-[8px] h-[36px] w-full px-[12px] rounded-[8px] border border-[#cdd5df] bg-white shadow-xs hover:bg-gray-50 focus:bg-gray-50 outline-none">
+            <LogOut className="h-4 w-4 text-[#364152] shrink-0" />
+            <span className="text-[13px] leading-[19.5px] font-semibold text-[#364152]">Sign out</span>
+          </button>
         </div>
       </PopoverContent>
     </Popover>
@@ -4524,25 +4560,27 @@ function WorkspacePopover() {
           Teams
         </Button>
       </PopoverTrigger>
-      <PopoverContent size="md" className="!p-2">
-        <div className="text-sm font-semibold text-gray-900 px-2.5 py-1.5">Teams</div>
-        <div className="flex flex-col">
-          {teams.map((t, i) => (
-            <button
-              key={t.name}
-              onClick={() => toggleAt(i)}
-              className={cn(listItemTone({ tone: "default" }), "py-2")}
-            >
-              <PgCheckbox state={t.state} />
-              <span className="flex-1 text-left truncate text-sm text-gray-900">{t.name}</span>
-              {t.hasSubNav && <ChevronRight className="h-4 w-4 text-gray-400" />}
-            </button>
-          ))}
+      {/* Figma: p-[16px] */}
+      <PopoverContent size="md" className="!p-[16px] !rounded-[8px]">
+        {/* Section label — "Teams" */}
+        <div className="pt-[8px] pb-[4px] px-[10px] w-full">
+          <p className="text-[11px] leading-[16.5px] font-semibold text-[#697586] tracking-[0.55px]">Teams</p>
         </div>
-        <div className="my-2 border-t border-gray-100" />
-        <button className={cn(listItemTone({ tone: "default" }), "py-2")}>
-          <Plus className="h-4 w-4 text-gray-500" />
-          <span className="flex-1 text-left">Create team</span>
+        {teams.map((t, i) => (
+          <button
+            key={t.name}
+            onClick={() => toggleAt(i)}
+            className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px] text-left hover:bg-gray-50 focus:bg-gray-50 outline-none"
+          >
+            <PgCheckbox state={t.state} />
+            <span className="flex-1 truncate text-[14px] leading-[21px] text-[#364152]">{t.name}</span>
+            {t.hasSubNav && <ChevronRight className="h-[14px] w-[14px] text-[#697586]" />}
+          </button>
+        ))}
+        <AccountDivider />
+        <button className="flex items-center gap-[10px] w-full px-[10px] py-[7px] rounded-[6px] hover:bg-gray-50 focus:bg-gray-50 outline-none">
+          <Plus className="h-4 w-4 text-[#697586] shrink-0" />
+          <span className="flex-1 text-left text-[14px] leading-[21px] text-[#364152]">Create team</span>
         </button>
       </PopoverContent>
     </Popover>
