@@ -5693,7 +5693,7 @@ function WhereOrangeLivesSection() {
                 </div>
                 {/* 13. Illustration tile */}
                 <div className="relative rounded-lg border border-gray-200 bg-white p-3 flex items-center justify-center overflow-hidden">
-                  <Illustration id="lending-approved" size={100} />
+                  <Illustration name="lending-approved" size="md" />
                   <Mark n={13} position="tr" />
                 </div>
               </div>

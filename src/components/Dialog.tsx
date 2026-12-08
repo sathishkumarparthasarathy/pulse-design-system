@@ -210,7 +210,7 @@ export const DialogContent = React.forwardRef<
   // isSubmitting forces preventClose on — Esc / overlay click stop working
   // until the submit resolves. The X also disappears to match.
   const effectivePreventClose = preventClose || isSubmitting;
-  const innerRef = React.useRef<HTMLDivElement>(null);
+  const innerRef = React.useRef<HTMLDivElement | null>(null);
   const setRefs = React.useCallback(
     (node: HTMLDivElement | null) => {
       innerRef.current = node;
@@ -226,7 +226,7 @@ export const DialogContent = React.forwardRef<
   // always a mistake. Fires after render once per open so consumers see it in
   // console but production bundles stay quiet.
   React.useEffect(() => {
-    if (intent !== "destructive" || process.env.NODE_ENV === "production") return;
+    if (intent !== "destructive" || import.meta.env.PROD) return;
     const root = innerRef.current;
     const footer = root?.querySelector("[data-dialog-footer]");
     const primary = footer?.querySelector("button:last-of-type");
