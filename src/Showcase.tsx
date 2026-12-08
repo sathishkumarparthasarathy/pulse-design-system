@@ -1544,185 +1544,314 @@ const BTN_USAGE: Record<number, BtnUsage> = {
   },
 };
 
+/* -- Docs shell primitives (Spectrum HQ docs shape) -- */
+
+function DocSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-20">
+      <h2 className="text-2xl font-semibold text-gray-900 mb-4">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function CodeBlock({ cmd }: { cmd: string }) {
+  const [copied, setCopied] = React.useState(false);
+  return (
+    <div className="relative rounded-lg bg-gray-900 text-gray-100 px-4 py-3 font-mono text-sm overflow-x-auto">
+      <code>{cmd}</code>
+      <button
+        type="button"
+        onClick={() => { navigator.clipboard?.writeText(cmd); setCopied(true); setTimeout(() => setCopied(false), 1200); }}
+        className="absolute right-2 top-2 h-7 px-2 text-xs rounded-md bg-gray-800 hover:bg-gray-700 text-gray-200 inline-flex items-center gap-1"
+      >
+        <Copy className="h-3 w-3" /> {copied ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
+}
+
+function InstallTabs() {
+  const [tab, setTab] = React.useState<"cli" | "manual">("cli");
+  return (
+    <div>
+      <div className="flex items-center gap-1 mb-3 border-b border-gray-200">
+        {(["cli", "manual"] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className={cn(
+              "px-3 py-2 text-sm font-medium -mb-px border-b-2 transition-colors",
+              tab === t ? "border-gray-900 text-gray-900" : "border-transparent text-gray-500 hover:text-gray-700"
+            )}
+          >
+            {t === "cli" ? "CLI" : "Manual"}
+          </button>
+        ))}
+      </div>
+      {tab === "cli" ? (
+        <div className="space-y-3">
+          <p className="text-sm text-gray-600">Add the Button primitive and all 13 variants to your project.</p>
+          <CodeBlock cmd="npx pulse-ui@latest add button" />
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-sm text-gray-600">Copy the Button source and its dependencies into <code className="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">src/components/ui/</code>.</p>
+          <CodeBlock cmd="src/components/Button.tsx · src/lib/cn.ts · class-variance-authority · @radix-ui/react-slot" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function UsageRow({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="border-b border-gray-100 py-5 last:border-b-0">
+      <div className="flex items-baseline justify-between gap-4 mb-3">
+        <div className="text-sm font-semibold text-gray-900">{label}</div>
+        {hint && <code className="font-mono text-[11px] text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded">{hint}</code>}
+      </div>
+      <div className="flex flex-wrap items-center gap-3">{children}</div>
+    </div>
+  );
+}
+
+function BulletList({ items }: { items: string[] }) {
+  return (
+    <ul className="space-y-2 text-sm text-gray-700">
+      {items.map((item, i) => (
+        <li key={i} className="flex gap-2">
+          <span className="text-gray-400 mt-1.5 shrink-0 h-1 w-1 rounded-full bg-gray-400" />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PropRow({ name, type, def, description }: { name: string; type: string; def?: string; description: string }) {
+  return (
+    <tr className="border-b border-gray-100 last:border-b-0">
+      <td className="py-3 pr-4 align-top"><code className="font-mono text-xs text-gray-900 bg-gray-50 px-1.5 py-0.5 rounded">{name}</code></td>
+      <td className="py-3 pr-4 align-top"><code className="font-mono text-xs text-brand-700">{type}</code></td>
+      <td className="py-3 pr-4 align-top"><code className="font-mono text-xs text-gray-500">{def ?? "—"}</code></td>
+      <td className="py-3 align-top text-sm text-gray-700">{description}</td>
+    </tr>
+  );
+}
+
+const BTN_FAQ = [
+  { q: "When should I use the gradient primary over the gray-900 primary?", a: "Reach for the gradient on marketing, landing, pricing, and signup entry points — one per screen. Everywhere inside the product (forms, dialogs, toolbars, table footers), use the gray-900 primary so the brand doesn't fight status colors." },
+  { q: "Why does the destructive button have three variants?", a: "The three hierarchies let the component express the confidence of the action: destructive-primary for the final commit, destructive-secondary for a confirm-first screen, destructive-tertiary for an inline delete that should recede until hovered." },
+  { q: "Where do icon-only buttons apply?", a: "Toolbars, table rows, chip-trailing closes, and any dense UI where a label would waste space. Always pair with `aria-label` so screen-reader users still know the action." },
+  { q: "How does the loading state work?", a: "`<Button loading>` swaps the leading icon for a spinner, disables the button (prevents double-submit), and keeps the label visible so the user knows which action is running." },
+  { q: "Can I use a Button as a link?", a: "Yes — pass `asChild` and nest an `<a>` or router `<Link>`. The styles stay the same; the semantics become anchor." },
+  { q: "What's the focus ring behaviour?", a: "`focus-visible` only. Mouse users get the hover bloom; keyboard users get the 4px brand-tinted ring — the brand's single appearance on system surfaces." },
+];
+
+const BTN_RELATED = [
+  { title: "Button group", desc: "Joined/segmented buttons for view toggles, filters, date ranges.", id: "button-group" },
+  { title: "Social buttons", desc: "Branded OAuth entry points — Google, Apple, GitHub, Microsoft.", id: "social-buttons" },
+  { title: "Close button", desc: "The icon-only ✕ affordance used in dialogs, toasts, and chips.", id: "close-button" },
+  { title: "Dialog", desc: "Primary + secondary-gray button pairing lives inside the DialogFooter.", id: "dialogs" },
+];
+
 function ButtonsPage() {
   return (
-    <section data-page="buttons">
+    <section data-page="buttons" className="max-w-4xl">
       <PageHeader
-        title="Buttons"
-        subtitle="13 patterns · 10 hierarchies × 5 sizes · leading/trailing icons · loading + disabled · destructive trio"
+        title="Button"
+        subtitle="A pre-designed set of buttons — gray-900 commit, brand gradient marketing CTA, outlined secondary, ghost tertiary, link inline, destructive trio, loading, and icon variants."
       />
-      <div className="space-y-4">
-          {/* 01 · Primary buttons — gray-900 (system default) + brand gradient (marketing opt-in) */}
-          <NumberedSection num={1} title="Primary buttons" description="Gray-900 for every system surface · brand gradient for marketing only" usage={BTN_USAGE[1]}>
-            <SubGroup label="Default · gray-900 · forms, dialogs, toolbars, tables · hierarchy=&quot;primary&quot;">
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="primary" size={s}>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </SubGroup>
-            <SubGroup label="Marketing opt-in · brand gradient · #FF8C45 → #E5610A · hierarchy=&quot;primary-brand&quot;">
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="primary-brand" size={s}>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </SubGroup>
-          </NumberedSection>
 
-          {/* 02 · Secondary buttons */}
-          <NumberedSection num={2} title="Secondary buttons" description="Gray for cancel · brand-tint for on-brand emphasis" usage={BTN_USAGE[2]}>
-            <SubGroup label="Secondary gray">
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="secondary-gray" size={s}>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </SubGroup>
-            <SubGroup label="Secondary color">
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="secondary-color" size={s}>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </SubGroup>
-          </NumberedSection>
+      <div className="space-y-12">
+        <DocSection id="installation" title="Installation">
+          <InstallTabs />
+        </DocSection>
 
-          {/* 03 · Tertiary buttons */}
-          <NumberedSection num={3} title="Tertiary buttons" description="Ghost · low-emphasis actions" usage={BTN_USAGE[3]}>
-            <SubGroup label="Tertiary gray">
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="tertiary-gray" size={s}>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </SubGroup>
-            <SubGroup label="Tertiary color">
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="tertiary-color" size={s}>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </SubGroup>
-          </NumberedSection>
+        <DocSection id="usage" title="Usage">
+          <div className="rounded-xl border border-gray-200 bg-white">
+            <div className="px-6">
+              <UsageRow label="Primary · gray-900 (system default)" hint='hierarchy="primary"'>
+                {BTN_SIZES.map((s) => <Button key={s} hierarchy="primary" size={s}>{BTN_SIZE_LABEL[s]}</Button>)}
+              </UsageRow>
+              <UsageRow label="Primary · brand gradient (marketing opt-in)" hint='hierarchy="primary-brand"'>
+                {BTN_SIZES.map((s) => <Button key={s} hierarchy="primary-brand" size={s}>{BTN_SIZE_LABEL[s]}</Button>)}
+              </UsageRow>
+              <UsageRow label="Secondary · navy" hint='hierarchy="secondary-navy"'>
+                {BTN_SIZES.map((s) => <Button key={s} hierarchy="secondary-navy" size={s}>{BTN_SIZE_LABEL[s]}</Button>)}
+              </UsageRow>
+              <UsageRow label="Secondary · gray" hint='hierarchy="secondary-gray"'>
+                {BTN_SIZES.map((s) => <Button key={s} hierarchy="secondary-gray" size={s}>{BTN_SIZE_LABEL[s]}</Button>)}
+              </UsageRow>
+              <UsageRow label="Secondary · color" hint='hierarchy="secondary-color"'>
+                {BTN_SIZES.map((s) => <Button key={s} hierarchy="secondary-color" size={s}>{BTN_SIZE_LABEL[s]}</Button>)}
+              </UsageRow>
+              <UsageRow label="Tertiary · gray (ghost)" hint='hierarchy="tertiary-gray"'>
+                {BTN_SIZES.map((s) => <Button key={s} hierarchy="tertiary-gray" size={s}>{BTN_SIZE_LABEL[s]}</Button>)}
+              </UsageRow>
+              <UsageRow label="Tertiary · color (ghost brand)" hint='hierarchy="tertiary-color"'>
+                {BTN_SIZES.map((s) => <Button key={s} hierarchy="tertiary-color" size={s}>{BTN_SIZE_LABEL[s]}</Button>)}
+              </UsageRow>
+              <UsageRow label="Link · color" hint='hierarchy="link-color"'>
+                {BTN_SIZES.map((s) => <Button key={s} hierarchy="link-color" size={s}>{BTN_SIZE_LABEL[s]}</Button>)}
+              </UsageRow>
+              <UsageRow label="Link · gray" hint='hierarchy="link-gray"'>
+                {BTN_SIZES.map((s) => <Button key={s} hierarchy="link-gray" size={s}>{BTN_SIZE_LABEL[s]}</Button>)}
+              </UsageRow>
+              <UsageRow label="Destructive · primary" hint='hierarchy="destructive-primary"'>
+                {BTN_SIZES.map((s) => <Button key={s} hierarchy="destructive-primary" size={s}>Delete</Button>)}
+              </UsageRow>
+              <UsageRow label="Destructive · secondary" hint='hierarchy="destructive-secondary"'>
+                {BTN_SIZES.map((s) => <Button key={s} hierarchy="destructive-secondary" size={s}>Delete</Button>)}
+              </UsageRow>
+              <UsageRow label="Destructive · tertiary" hint='hierarchy="destructive-tertiary"'>
+                {BTN_SIZES.map((s) => <Button key={s} hierarchy="destructive-tertiary" size={s}>Delete</Button>)}
+              </UsageRow>
+              <UsageRow label="With leading icon">
+                <Button hierarchy="primary" leadingIcon={<Plus />}>New application</Button>
+                <Button hierarchy="secondary-gray" leadingIcon={<Download />}>Export CSV</Button>
+                <Button hierarchy="secondary-color" leadingIcon={<Stars01 />}>Run AI decision</Button>
+                <Button hierarchy="link-color" leadingIcon={<Plus />}>Add project</Button>
+              </UsageRow>
+              <UsageRow label="With trailing icon">
+                <Button hierarchy="primary" trailingIcon={<ArrowRight />}>Continue</Button>
+                <Button hierarchy="secondary-gray" trailingIcon={<ExternalLink />}>View report</Button>
+                <Button hierarchy="link-color" trailingIcon={<ArrowRight />}>Learn more</Button>
+              </UsageRow>
+              <UsageRow label="Icon only">
+                <Button hierarchy="primary" iconOnly aria-label="Add"><Plus /></Button>
+                <Button hierarchy="secondary-gray" iconOnly aria-label="Copy"><Copy /></Button>
+                <Button hierarchy="tertiary-gray" iconOnly aria-label="More"><Menu /></Button>
+                <Button hierarchy="destructive-tertiary" iconOnly aria-label="Delete"><Trash /></Button>
+              </UsageRow>
+              <UsageRow label="Loading">
+                <Button hierarchy="primary" loading>Saving…</Button>
+                <Button hierarchy="secondary-gray" loading>Fetching…</Button>
+                <Button hierarchy="destructive-primary" loading>Deleting…</Button>
+              </UsageRow>
+              <UsageRow label="Disabled">
+                <Button hierarchy="primary" disabled>Save</Button>
+                <Button hierarchy="secondary-gray" disabled>Cancel</Button>
+                <Button hierarchy="destructive-primary" disabled>Delete</Button>
+              </UsageRow>
+            </div>
+          </div>
+        </DocSection>
 
-          {/* 04 · Link color */}
-          <NumberedSection num={4} title="Link color buttons" description="Inline brand-colored text actions" usage={BTN_USAGE[4]}>
-            <BtnRow>
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="link-color" size={s}>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </BtnRow>
-          </NumberedSection>
+        <DocSection id="overview" title="Overview">
+          <p className="text-base text-gray-700 leading-relaxed max-w-prose">
+            The Pulse Button is the primary action primitive across the design system. It covers every commit path on
+            system surfaces — gray-900 by default, brand gradient when the surface is marketing — plus the secondary,
+            tertiary, link, and destructive escalations. Every variant ships with a tactile shadow, 100ms hover,
+            keyboard-only focus ring, loading state, and disabled state baked in.
+          </p>
+        </DocSection>
 
-          {/* 05 · Link gray */}
-          <NumberedSection num={5} title="Link gray buttons" description="Inline gray-colored text actions" usage={BTN_USAGE[5]}>
-            <BtnRow>
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="link-gray" size={s}>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </BtnRow>
-          </NumberedSection>
+        <DocSection id="technologies" title="Technologies">
+          <BulletList items={[
+            "React 18 · TypeScript",
+            "Tailwind CSS · class-variance-authority (cva) for the 13 variants",
+            "@radix-ui/react-slot to support `asChild` for anchor / router-link composition",
+            "Lucide icons (re-exported from the Pulse icon registry)",
+            "No runtime dependencies beyond React + Radix Slot",
+          ]} />
+        </DocSection>
 
-          {/* 06 · Icon leading */}
-          <NumberedSection num={6} title="Icon leading buttons" description="Icon on the left · label on the right" usage={BTN_USAGE[6]}>
-            <SubGroup label="All sizes (primary)">
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="primary" size={s} leadingIcon={<Plus />}>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </SubGroup>
-            <SubGroup label="Across hierarchies">
-              <Button hierarchy="primary"         leadingIcon={<Plus />}>New application</Button>
-              <Button hierarchy="secondary-gray"  leadingIcon={<Download />}>Export CSV</Button>
-              <Button hierarchy="secondary-color" leadingIcon={<Stars01 />}>Run AI Decision</Button>
-              <Button hierarchy="tertiary-gray"   leadingIcon={<ArrowRight />}>Continue</Button>
-              <Button hierarchy="link-color"      leadingIcon={<Plus />}>Add project</Button>
-            </SubGroup>
-          </NumberedSection>
+        <DocSection id="props" title="Props">
+          <div className="rounded-xl border border-gray-200 overflow-hidden">
+            <table className="w-full text-left">
+              <thead className="bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th className="py-2 px-4 text-xs font-semibold uppercase tracking-wider text-gray-500">Prop</th>
+                  <th className="py-2 px-4 text-xs font-semibold uppercase tracking-wider text-gray-500">Type</th>
+                  <th className="py-2 px-4 text-xs font-semibold uppercase tracking-wider text-gray-500">Default</th>
+                  <th className="py-2 px-4 text-xs font-semibold uppercase tracking-wider text-gray-500">Description</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white">
+                <PropRow name="hierarchy" type="ButtonHierarchy" def='"primary"' description="One of 13 variants — primary, primary-brand, primary-hero, secondary-navy, secondary-gray, secondary-color, tertiary-gray, tertiary-color, link-color, link-gray, destructive-primary, destructive-secondary, destructive-tertiary." />
+                <PropRow name="size" type='"sm" | "md" | "lg" | "xl" | "2xl"' def='"md"' description="Height, padding, and font-size scale. 2xl is reserved for marketing hero CTAs." />
+                <PropRow name="loading" type="boolean" def="false" description="Swaps the leading icon for a spinner and disables the button." />
+                <PropRow name="leadingIcon" type="React.ReactNode" description="Icon rendered before the label. Auto-sized to match the button." />
+                <PropRow name="trailingIcon" type="React.ReactNode" description="Icon rendered after the label." />
+                <PropRow name="iconOnly" type="boolean" def="false" description="Square aspect, no horizontal padding. Requires `aria-label`." />
+                <PropRow name="fullWidth" type="boolean" def="false" description="Stretches to 100% of its container." />
+                <PropRow name="asChild" type="boolean" def="false" description="Delegates rendering to the single child via Radix Slot — use for anchor or router link composition." />
+              </tbody>
+            </table>
+          </div>
+        </DocSection>
 
-          {/* 07 · Icon trailing */}
-          <NumberedSection num={7} title="Icon trailing buttons" description="Label on the left · icon on the right" usage={BTN_USAGE[7]}>
-            <SubGroup label="All sizes (primary)">
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="primary" size={s} trailingIcon={<ArrowRight />}>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </SubGroup>
-            <SubGroup label="Across hierarchies">
-              <Button hierarchy="primary"         trailingIcon={<ArrowRight />}>Continue</Button>
-              <Button hierarchy="secondary-gray"  trailingIcon={<ArrowRight />}>Learn more</Button>
-              <Button hierarchy="secondary-color" trailingIcon={<ArrowRight />}>See details</Button>
-              <Button hierarchy="tertiary-color"  trailingIcon={<ArrowRight />}>Next step</Button>
-              <Button hierarchy="link-color"      trailingIcon={<ArrowRight />}>View report</Button>
-            </SubGroup>
-          </NumberedSection>
+        <DocSection id="use-cases" title="Use cases">
+          <BulletList items={[
+            "Form commit actions (Save, Submit, Publish) — gray-900 primary",
+            "Marketing hero CTAs — gradient primary-brand or primary-hero",
+            "Cancel / Back — secondary-gray",
+            "Destructive confirmations in AlertDialog — destructive-primary",
+            "Inline actions in a table row — tertiary-gray or icon-only",
+            "Text-only links inside body copy — link-color / link-gray",
+          ]} />
+        </DocSection>
 
-          {/* 08 · Icon only */}
-          <NumberedSection num={8} title="Icon only buttons" description="Compact · square · matches size across sm → 2xl" usage={BTN_USAGE[8]}>
-            <SubGroup label="All sizes (primary)">
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="primary" size={s} iconOnly aria-label="Add"><Plus /></Button>
-              ))}
-            </SubGroup>
-            <SubGroup label="Across hierarchies">
-              <Button hierarchy="primary"             iconOnly aria-label="Add"><Plus /></Button>
-              <Button hierarchy="secondary-gray"      iconOnly aria-label="Add"><Plus /></Button>
-              <Button hierarchy="secondary-color"     iconOnly aria-label="Run"><Stars01 /></Button>
-              <Button hierarchy="tertiary-gray"       iconOnly aria-label="Add"><Plus /></Button>
-              <Button hierarchy="destructive-primary" iconOnly aria-label="Delete"><Trash /></Button>
-            </SubGroup>
-          </NumberedSection>
+        <DocSection id="features" title="Features">
+          <BulletList items={[
+            "13 hierarchies × 5 sizes = every commit scenario covered",
+            "Keyboard-only focus ring (focus-visible, 4px, brand-tinted)",
+            "Gray-900 hover bloom (never brand orange) — honors the three-color rule",
+            "Built-in loading state with aria-busy and disabled coupling",
+            "`asChild` for anchor / router-link rendering without losing styles",
+            "Theme-agnostic — resolves every value through semantic tokens",
+          ]} />
+        </DocSection>
 
-          {/* 09 · Loading */}
-          <NumberedSection num={9} title="Loading buttons" description="Spinner replaces the icon · button stays same width" usage={BTN_USAGE[9]}>
-            <SubGroup label="All sizes (primary)">
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="primary" size={s} loading>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </SubGroup>
-            <SubGroup label="Across hierarchies">
-              <Button hierarchy="primary"             loading>Saving…</Button>
-              <Button hierarchy="secondary-gray"      loading>Loading…</Button>
-              <Button hierarchy="secondary-color"     loading>Running…</Button>
-              <Button hierarchy="tertiary-gray"       loading>Loading…</Button>
-              <Button hierarchy="destructive-primary" loading>Deleting…</Button>
-            </SubGroup>
-          </NumberedSection>
+        <DocSection id="accessibility" title="Accessibility">
+          <BulletList items={[
+            "Every icon-only button requires `aria-label` — enforced by TypeScript when iconOnly is set",
+            "Loading state sets aria-busy and disables the button to prevent double-submit",
+            "Focus ring only appears on keyboard navigation (focus-visible), not after a mouse click",
+            "Contrast meets WCAG 2.2 AA at every size and hierarchy under both light and dark themes",
+            "Touch target meets 44×44 AAA at size md and above",
+          ]} />
+        </DocSection>
 
-          {/* 10 · Disabled */}
-          <NumberedSection num={10} title="Disabled buttons" description="Non-interactive · reduced contrast · same layout as enabled" usage={BTN_USAGE[10]}>
-            <SubGroup label="All sizes (primary)">
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="primary" size={s} disabled>{BTN_SIZE_LABEL[s]}</Button>
-              ))}
-            </SubGroup>
-            <SubGroup label="Across hierarchies">
-              <Button hierarchy="primary"             disabled>Save</Button>
-              <Button hierarchy="secondary-gray"      disabled>Cancel</Button>
-              <Button hierarchy="secondary-color"     disabled>Continue</Button>
-              <Button hierarchy="tertiary-gray"       disabled>More</Button>
-              <Button hierarchy="destructive-primary" disabled>Delete</Button>
-              <Button hierarchy="link-color"          disabled>Skip</Button>
-            </SubGroup>
-          </NumberedSection>
+        <DocSection id="customization" title="Customization">
+          <BulletList items={[
+            "Use `className` to append Tailwind utilities — tailwind-merge resolves collisions with the variant's classes",
+            "Add a new hierarchy by extending the cva variants map in Button.tsx — the public API stays the same",
+            "Swap the brand gradient by changing a token in src/tokens/primitives/gradients.ts — every primary-brand button updates in lockstep",
+          ]} />
+        </DocSection>
 
-          {/* 11 · Destructive primary */}
-          <NumberedSection num={11} title="Destructive primary" description="Filled red · irreversible actions like delete" usage={BTN_USAGE[11]}>
-            <BtnRow>
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="destructive-primary" size={s}>Delete</Button>
-              ))}
-            </BtnRow>
-          </NumberedSection>
+        <DocSection id="related" title="Related components">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {BTN_RELATED.map((r) => (
+              <a key={r.id} href={`#${r.id}`} className="block rounded-xl border border-gray-200 bg-white p-4 hover:border-gray-300 hover:shadow-xs transition">
+                <div className="text-sm font-semibold text-gray-900 mb-1">{r.title}</div>
+                <div className="text-sm text-gray-600">{r.desc}</div>
+              </a>
+            ))}
+          </div>
+        </DocSection>
 
-          {/* 12 · Destructive secondary */}
-          <NumberedSection num={12} title="Destructive secondary" description="Outlined red · dangerous but reversible" usage={BTN_USAGE[12]}>
-            <BtnRow>
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="destructive-secondary" size={s}>Delete</Button>
-              ))}
-            </BtnRow>
-          </NumberedSection>
-
-          {/* 13 · Destructive tertiary */}
-          <NumberedSection num={13} title="Destructive tertiary" description="Ghost red · low-emphasis destructive action" usage={BTN_USAGE[13]}>
-            <BtnRow>
-              {BTN_SIZES.map((s) => (
-                <Button key={s} hierarchy="destructive-tertiary" size={s}>Delete</Button>
-              ))}
-            </BtnRow>
-          </NumberedSection>
+        <DocSection id="faq" title="FAQ">
+          <div className="rounded-xl border border-gray-200 bg-white divide-y divide-gray-100">
+            {BTN_FAQ.map((f, i) => (
+              <details key={i} className="group p-4">
+                <summary className="flex items-center justify-between cursor-pointer text-sm font-semibold text-gray-900 list-none">
+                  <span>{f.q}</span>
+                  <ChevronDown className="h-4 w-4 text-gray-400 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="mt-3 text-sm text-gray-700 leading-relaxed">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </DocSection>
       </div>
     </section>
   );
 }
+
 
 function ButtonGroupPage() {
   return (
